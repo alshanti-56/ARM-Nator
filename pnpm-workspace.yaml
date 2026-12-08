@@ -55,7 +55,6 @@ overrides:
   'glob@>=10.0.0 <14.0.6': 15.0.3
   'copy-webpack-plugin>serialize-javascript': 7.1.5
   'app-builder-lib>tar': 8.1.5
-  'node-gyp>tar': 8.1.5
   '@esbuild-kit/core-utils>esbuild': 0.28.2
 
 patchedDependencies:

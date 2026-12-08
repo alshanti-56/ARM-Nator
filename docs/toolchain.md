@@ -30,8 +30,12 @@ upgrades; `pnpm install` reports those, and they should then be removed. The
 range and parent-scoped entries lift build and test tooling (`minimatch`,
 `glob`, `tar`, `serialize-javascript`, and `esbuild` under the deprecated
 `@esbuild-kit` loader used by `drizzle-kit`) to patched majors with the same
-API. The remaining `pnpm audit` finding is `glob@7` inside `@electron/asar` and
-`rimraf`, which needs an upstream release because glob 8+ changed its API.
+API. `tar` 8 is applied only under `app-builder-lib`: `node-gyp` 12/13 still
+extract Electron headers through the stream form that `tar` 8 removed ("extract
+needs input or file"). Local builds hide that because cached headers or the
+`better-sqlite3` prebuilds skip extraction; CI does not. The remaining
+`pnpm audit` findings are `tar@7` under `node-gyp` and `glob@7` inside
+`@electron/asar` and `rimraf`; both need upstream releases.
 
 ## Native artifacts
 
