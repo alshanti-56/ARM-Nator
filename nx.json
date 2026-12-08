@@ -15,18 +15,6 @@
       "dependsOn": ["^build"],
       "inputs": ["production", "^production"]
     },
-    "@nx/eslint:lint": {
-      "cache": true,
-      "inputs": [
-        "default",
-        "^default",
-        "{workspaceRoot}/.eslintrc.json",
-        "{workspaceRoot}/.eslintignore",
-        "{workspaceRoot}/eslint.config.mjs",
-        "{workspaceRoot}/tools/eslint-rules/**/*",
-        "{workspaceRoot}/tools/eslint/**/*"
-      ]
-    },
     "lint": {
       "cache": true,
       "inputs": [
@@ -50,6 +38,58 @@
       "options": {
         "targetName": "lint"
       }
+    },
+    {
+      "plugin": "@nx/jest/plugin",
+      "options": {
+        "targetName": "test"
+      },
+      "include": [
+        "libs/player/util/**/*",
+        "libs/providers/stalker/data-access/**/*",
+        "libs/providers/stalker/feature/**/*",
+        "libs/providers/xtream/feature/**/*"
+      ]
+    },
+    {
+      "plugin": "@nx/eslint/plugin",
+      "options": {
+        "cwd": "workspaceRoot",
+        "targetName": "lint"
+      },
+      "include": [
+        "apps/desktop-ui/**/*",
+        "libs/browser/core/**/*",
+        "libs/player/core/**/*",
+        "libs/player/ui/**/*",
+        "libs/player/util/**/*",
+        "libs/providers/catalog/feature/**/*",
+        "libs/providers/import/feature/**/*",
+        "libs/providers/shared/data-access/**/*",
+        "libs/providers/shared/playlist-state/**/*",
+        "libs/providers/shared/playlist-ui/**/*",
+        "libs/providers/shared/playlist-util/**/*",
+        "libs/providers/shared/ui/**/*",
+        "libs/providers/shared/util/**/*",
+        "libs/providers/stalker/data-access/**/*",
+        "libs/providers/stalker/feature/**/*",
+        "libs/providers/xtream/data-access/**/*",
+        "libs/providers/xtream/feature/**/*",
+        "libs/services/**/*",
+        "libs/settings/data-access/**/*",
+        "libs/settings/ui/**/*",
+        "libs/shared/interfaces/**/*",
+        "libs/shared/logging/**/*",
+        "libs/tools/core/**/*",
+        "libs/tools/feature/**/*",
+        "libs/ui/components/**/*",
+        "libs/ui/pipes/**/*",
+        "libs/ui/shared-portals/**/*",
+        "libs/workspace/dashboard/data-access/**/*",
+        "libs/workspace/dashboard/feature/**/*",
+        "libs/workspace/shell/feature/**/*",
+        "libs/workspace/shell/util/**/*"
+      ]
     }
   ],
   "generators": {
@@ -68,5 +108,8 @@
     }
   },
   "defaultProject": "desktop-ui",
-  "analytics": false
+  "analytics": false,
+  "affected": {
+    "legacy": true
+  }
 }

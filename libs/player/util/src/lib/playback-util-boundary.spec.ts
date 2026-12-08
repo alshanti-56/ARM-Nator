@@ -3,7 +3,9 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import ts from 'typescript';
 
-const PROJECT_SOURCE_ROOT = join(process.cwd(), 'libs/player/util/src');
+// Resolve from this file so the check works whatever directory Jest runs in.
+const WORKSPACE_ROOT = join(__dirname, '../../../../..');
+const PROJECT_SOURCE_ROOT = join(WORKSPACE_ROOT, 'libs/player/util/src');
 const FORBIDDEN_IMPORT_PREFIXES = [
     '@angular/',
     '@iptvnator/ui/',
@@ -343,5 +345,5 @@ function formatViolation(
     detail: string
 ): string {
     const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart());
-    return `${relative(process.cwd(), sourceFile.fileName)}:${line + 1}: ${detail}`;
+    return `${relative(WORKSPACE_ROOT, sourceFile.fileName)}:${line + 1}: ${detail}`;
 }

@@ -1,16 +1,20 @@
 {
-    "name": "shared-logging",
-    "$schema": "../../../node_modules/nx/schemas/project-schema.json",
-    "sourceRoot": "libs/shared/logging/src",
-    "projectType": "library",
-    "tags": [
-        "scope:shared",
-        "domain:shared-runtime",
-        "type:util"
-    ],
-    "targets": {
-        "lint": {
-            "executor": "@nx/eslint:lint"
-        }
+  "name": "shared-logging",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/logging/src",
+  "projectType": "library",
+  "tags": ["scope:shared", "domain:shared-runtime", "type:util"],
+  "targets": {
+    "lint": {
+      "inputs": [
+        "default",
+        "^default",
+        "{workspaceRoot}/.eslintrc.json",
+        "{workspaceRoot}/.eslintignore",
+        "{workspaceRoot}/eslint.config.mjs",
+        "{workspaceRoot}/tools/eslint-rules/**/*",
+        "{workspaceRoot}/tools/eslint/**/*"
+      ]
     }
+  }
 }
