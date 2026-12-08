@@ -22,8 +22,9 @@ Use the project README for supported features and this file for delivery state.
   Nx `test` target, `pnpm lint` (0 errors, file-length warnings only),
   `pnpm build`, `pnpm test:native-switch` with a generated H.264/mono AAC
   fixture (3 MPV/KSPlayer switches), `pnpm package`, and a `pnpm dev` launch
-  against the real catalogue. `pnpm audit` reports one moderate finding
-  (`glob@7` in `@electron/asar`/`rimraf`); see [toolchain](toolchain.md).
+  against the real catalogue. `pnpm audit` still reports `tar@7` under
+  `node-gyp` and `glob@7` under `@electron/asar`/`rimraf`; both need upstream
+  releases. See [toolchain](toolchain.md).
 - Native builds need Xcode's Metal Toolchain component
   (`xcodebuild -downloadComponent MetalToolchain`) plus Homebrew `meson` and
   `pkgconf` for the Embedded MPV runtime.
