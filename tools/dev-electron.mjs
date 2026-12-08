@@ -211,20 +211,34 @@ function spawnGroup(command, args, options = {}) {
     });
 }
 
-async function stopProcess(child) {
-    if (!child?.pid) return;
+function signalGroup(child, signal) {
     try {
-        process.kill(-child.pid, 'SIGTERM');
+        process.kill(-child.pid, signal);
     } catch {
-        child.kill('SIGTERM');
+        child.kill(signal);
     }
-    await new Promise((resolve) => {
-        const timeout = setTimeout(resolve, 3000);
-        child.once('exit', () => {
+}
+
+function waitForChildExit(exited, timeoutMs) {
+    return new Promise((resolve) => {
+        const timeout = setTimeout(() => resolve(false), timeoutMs);
+        exited.then(() => {
             clearTimeout(timeout);
-            resolve();
+            resolve(true);
         });
     });
+}
+
+// Wait until the process has really exited. Electron holds the single-instance
+// lock until it exits, and it flushes playback progress before quitting, so a
+// replacement started earlier would lose the lock and quit immediately.
+async function stopProcess(child) {
+    if (!child?.pid || child.exitCode !== null || child.signalCode !== null) return;
+    const exited = new Promise((resolve) => child.once('exit', resolve));
+    signalGroup(child, 'SIGTERM');
+    if (await waitForChildExit(exited, 10000)) return;
+    signalGroup(child, 'SIGKILL');
+    await waitForChildExit(exited, 3000);
 }
 
 function waitForPort(port, timeoutMs = 60000) {

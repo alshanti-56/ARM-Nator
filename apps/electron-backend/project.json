@@ -229,7 +229,7 @@
                 "^default"
             ],
             "options": {
-                "command": "TSX_TSCONFIG_PATH=tsconfig.base.json node --import tsx --test 'apps/**/*.spec.ts' 'libs/**/*.spec.ts'",
+                "command": "node tools/testing/run-node-tests.mjs",
                 "cwd": "{workspaceRoot}"
             }
         }

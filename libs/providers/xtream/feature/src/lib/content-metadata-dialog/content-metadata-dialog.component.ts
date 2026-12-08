@@ -220,7 +220,7 @@ export class ContentMetadataDialogComponent {
     });
   }
   isExpandable(entry: MetadataDisplayEntry): boolean {
-    return /^[\[{]/.test(entry.value.trim()) || entry.value.length > 200;
+    return /^[[{]/.test(entry.value.trim()) || entry.value.length > 200;
   }
   formattedValue(entry: MetadataDisplayEntry): string {
     try {

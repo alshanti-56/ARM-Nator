@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { StalkerAccountInfoService } from '@arm-nator/providers/stalker/data-access';
@@ -44,7 +43,6 @@ describe('StalkerAccountInfoComponent', () => {
         await TestBed.configureTestingModule({
             imports: [
                 StalkerAccountInfoComponent,
-                NoopAnimationsModule,
             ],
             providers: [
                 ...provideTranslateService(),
@@ -203,7 +201,6 @@ describe('StalkerAccountInfoComponent', () => {
         await TestBed.configureTestingModule({
             imports: [
                 StalkerAccountInfoComponent,
-                NoopAnimationsModule,
             ],
             providers: [
                 ...provideTranslateService(),

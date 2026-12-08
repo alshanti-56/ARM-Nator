@@ -6,7 +6,7 @@ provides search and refinement tools, and plays streams through several local
 and browser-based engines.
 
 This document describes the current repository rather than a historical
-roadmap. The package version in this checkout is `0.31.0`.
+roadmap. The package version in this checkout is `0.34.0`.
 See the [documentation guide](docs/README.md) for operational references and
 the current development handoff.
 
