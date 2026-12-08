@@ -57,6 +57,5 @@ original build and should not be treated as verification of later changes.
 - [Player orchestration](../apps/desktop-ui/src/app/services/player.service.ts)
   supplies prepare/cancel/release callbacks and logs the selected engine/reason.
 
-The Graphify app map is a navigation aid. Source verification and focused
-loopback tests establish these specific paths; they do not diagnose an earlier
+Source verification and focused loopback tests establish these specific paths; they do not diagnose an earlier
 real-provider rejection or guarantee all provider authentication schemes.

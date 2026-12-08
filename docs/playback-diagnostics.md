@@ -107,6 +107,5 @@ Auto playback records `automatic-playback-decision` with the original source,
 session ID, selected engine, and reason. Preparation records `auto-media-inspected`;
 a controlled cookie retry uses `auto-cookie-challenge-retry`.
 
-See [the current handoff](NEXT-SESSION.md) and [delivery record](delivery.json)
-for the latest installed build and the scope of its verification. Historical
+See [the current handoff](NEXT-SESSION.md) for the latest installed build and the scope of its verification. Historical
 suite totals and provider comparisons remain in the documentation archive.

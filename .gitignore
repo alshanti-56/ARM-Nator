@@ -77,7 +77,7 @@ Thumbs.db
 .agent
 # Agent config stays local, except the skills the repo owns. Claude Code only
 # discovers skills under .claude/skills/, so the release skills are committed
-# there as well as under .codex/skills/. Personal skills in .claude/skills/
+# there. Personal skills in .claude/skills/
 # remain ignored — each shared skill is opted in by name.
 .claude/*
 !.claude/skills/
@@ -86,9 +86,7 @@ Thumbs.db
 !.claude/skills/release-notes/**
 !.claude/skills/release-cut/
 !.claude/skills/release-cut/**
-.codex/*
-!.codex/skills/
-!.codex/skills/**
+.codex/
 .plans
 
 # Native Electron addons
@@ -106,3 +104,6 @@ entities.json
 
 # Local implementation ledgers, snapshots and synthetic data
 .superpowers/
+
+# macOS Finder metadata
+.DS_Store

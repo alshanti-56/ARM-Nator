@@ -31,7 +31,6 @@
     "embedded-mpv:build": "nx run electron-backend:build-embedded-mpv",
     "ksplayer-metal:build": "nx run electron-backend:build-ksplayer-metal",
     "player-backend:compare": "electron tools/player-backend-comparison.mjs",
-    "graphify:runs": "node tools/graphify-runs.mjs",
     "player:fixtures": "node tools/player-stream-fixtures.mjs",
     "clean": "rm -rf dist tmp apps/electron-backend/native/build",
     "preinstall": "node tools/verify-environment.mjs"

@@ -35,8 +35,6 @@ Use the project README for supported features and this file for delivery state.
   (SHA-256 `8f9c6a2fff02fb9af989a23dbb5c68ddb55b715343097fafc63ef7cd2a3f9e06`),
   ad-hoc signed, built 9 December 2026. It has not been installed in place of
   an existing copy.
-- [delivery.json](delivery.json) still records the 18 October 0.31.0
-  installation; it was not updated by the dependency upgrade.
 
 ## Supported source boundary
 
@@ -99,39 +97,8 @@ Use CUA for GUI actions. Avoid DevTools during native transparency QA because
 it makes Electron windows opaque. Verify a packaged result before calling it
 installed, and distinguish focused checks from full-suite acceptance.
 
-Update this handoff in place. Keep one [documentation guide](README.md) and one
-current delivery record. Historical originals and reports are recoverable from
-the sibling archive described in the guide; screenshot/log evidence and build
-backups remain in their original locations.
+Update this handoff in place. Keep one [documentation guide](README.md).
+Historical originals and reports are recoverable from the sibling archive
+described in the guide; screenshot/log evidence and build backups remain in
+their original locations.
 
-## Graphify navigation
-
-Graphify is installed through uv. Its saved interpreter pointer was corrected
-to the current user's uv tool environment. The 18 October structural app-code
-map is in `graphify-out/app-code-20261018/` (198 files, 2,644 nodes, 5,991 edges),
-with HTML, report, raw extraction and health diagnostics. The full repository
-graph at `graphify-out/graph.json` was left unchanged. The scoped map excludes
-library internals and semantic document/image extraction; one native header
-was not parsed and out-of-scope references remain unresolved. Use it for
-navigation and verify runtime claims in code and the packaged app.
-
-The expanded structural code map is in
-`graphify-out/repository-code-20261018/`: 1,148 code/config files across apps,
-all ten library areas, tools, scripts and root configuration; 11,140 nodes,
-26,962 edges and 456 communities. Use
-`GRAPHIFY_OUT="$PWD/graphify-out/repository-code-20261018"` with the installed
-Graphify executable to query this map. Its HTML is a community overview; the
-JSON retains individual symbols. Both previous graphs remain unchanged.
-Documentation, HTML templates, workflow YAML, images, dependencies and build
-outputs are outside this structural pass. The Word plan could not be converted
-and was left untouched. Health diagnostics retain 130 dangling edges, 115
-self-loops and 1,383 collapsed undirected relations; raw edges remain available
-in `extraction.json`. The KSPlayer ABI header passed strict compiler syntax
-checks in C17, C++17 and Objective-C++17. A throwaway-copy reproduction isolated
-Graphify's conditional extern-C parsing limitation; its C extractor also omits
-plain prototypes. The expanded map now supplements 22 declarations from Clang
-AST, with exact source lines and no invented calls. See
-`native-header-audit.json` and `audit-native-header.py` in the map directory.
-`build-map.py` validates the header hash before including this supplement; rerun
-the audit if the header changes. App source and the installed Graphify package
-were unchanged. Older maps retain the original omission.

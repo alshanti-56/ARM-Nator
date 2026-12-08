@@ -179,9 +179,8 @@ libs/
 ├── tools/                       Direct Play and credential tester features
 └── ui/                          Reusable presentation components
 
-tools/                           Build, packaging, fixture, and graph helpers
+tools/                           Build, packaging, and fixture helpers
 vendor/                          Vendored Embedded MPV arm64 runtime inputs
-graphify-out/                    Local/generated Graphify working data when present
 ```
 
 Keep Angular features thin. Put provider-specific state in the matching
@@ -340,15 +339,6 @@ pnpm build
 The native build requires the vendored MPV runtime to be present. Packaged
 builds also validate the embedded runtime and macOS arm64 packaging inputs.
 
-## Graphify
-
-Graphify is a navigation aid for file and symbol relationships. Its output is
-local/generated data and is not the product status source. When the Graphify
-tool is available, refresh it after substantial code changes with:
-
-```bash
-graphify update
-```
 
 Do not put machine-specific absolute paths in project documentation.
 
@@ -362,9 +352,7 @@ When changing a feature:
 3. Keep Electron and native code behind typed preload/IPC boundaries.
 4. Add or update targeted verification for playback, database, or provider
    changes.
-5. Keep generated artifacts and local Graphify output out of the canonical
-   product description.
-6. Keep `README.md` current for supported behavior and `docs/NEXT-SESSION.md`
+5. Keep `README.md` current for supported behavior and `docs/NEXT-SESSION.md`
    current for installed state, verification limits, and remaining work. Update
    existing guides instead of adding a report for every session; follow
    [the documentation guide](docs/README.md).
