@@ -50,6 +50,13 @@ overrides:
   'rollup@4.52.3': 4.70.0
   'smol-toml@1.6.0': 1.9.1
   'yaml@1.10.2': 1.10.3
+  # Patched majors for build/test tooling advisories (same API surface).
+  'minimatch@>=9.0.0 <11.0.10': 11.0.12
+  'glob@>=10.0.0 <14.0.6': 15.0.3
+  'copy-webpack-plugin>serialize-javascript': 7.1.5
+  'app-builder-lib>tar': 8.1.5
+  'node-gyp>tar': 8.1.5
+  '@esbuild-kit/core-utils>esbuild': 0.28.2
 
 patchedDependencies:
   nx-electron@22.0.0: patches/nx-electron@22.0.0.patch
@@ -73,3 +80,5 @@ minimumReleaseAgeExclude:
   - '@typescript-eslint/utils@8.75.0'
   - '@typescript-eslint/visitor-keys@8.75.0'
   - typescript-eslint@8.75.0
+  - glob@15.0.3
+  - minimatch@11.0.12

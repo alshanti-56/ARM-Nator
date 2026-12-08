@@ -1,16 +1,41 @@
 # Current handoff
 
-Last updated: 18 October 2026. This file replaces earlier session handoffs.
+Last updated: 9 December 2026. This file replaces earlier session handoffs.
 Use the project README for supported features and this file for delivery state.
+
+## Dependency and toolchain upgrade (December 2026)
+
+- Node 26.14.0 and pnpm 12.26.0; every direct dependency on its latest stable
+  release, including Nx 24, Electron 45 and Angular 22.3. TypeScript stays on
+  6.0 because Angular 22 does not support TypeScript 7.
+- Nx 24 replaced the `@nx/eslint:lint` and `@nx/jest:jest` executors with
+  inferred tasks registered in `nx.json`. Inferred Jest tasks run in each
+  project directory, so specs must not resolve paths from `process.cwd()`.
+- `@angular/animations` and `@angular/platform-browser-dynamic` were removed;
+  no component used animation triggers.
+- `electron-backend:test` runs `tools/testing/run-node-tests.mjs`, the same
+  Node-test selection as `pnpm test`.
+- `tools/dev-electron.mjs` now waits for the previous Electron process to exit
+  (SIGKILL after 10 seconds) before starting the next one. Starting early lost
+  the single-instance lock and the new window quit.
+- Verified on 9 December: `pnpm test` (772 passed), `pnpm test:angular`, every
+  Nx `test` target, `pnpm lint` (0 errors, file-length warnings only),
+  `pnpm build`, `pnpm test:native-switch` with a generated H.264/mono AAC
+  fixture (3 MPV/KSPlayer switches), `pnpm package`, and a `pnpm dev` launch
+  against the real catalogue. `pnpm audit` reports one moderate finding
+  (`glob@7` in `@electron/asar`/`rimraf`); see [toolchain](toolchain.md).
+- Native builds need Xcode's Metal Toolchain component
+  (`xcodebuild -downloadComponent MetalToolchain`) plus Homebrew `meson` and
+  `pkgconf` for the Embedded MPV runtime.
 
 ## Installed application
 
-- Application: `dist/executables/mac-arm64/ARM-Nator.app`.
-- Version: `0.31.0`.
-- app.asar SHA-256: `75d1b448d7bbe945a7d7a31f7f33c673074162d3f82ad72b1dee17e3e69962f6`.
-- Latest verified installation: [delivery.json](delivery.json).
-- Rollback: `dist/executables/backups/stalker-counts-20261018/`.
-- The documentation cleanup did not rebuild, replace, or change the app.
+- Packaged build: `dist/executables/arm-nator-0.34.0-mac-arm64.dmg`
+  (SHA-256 `8f9c6a2fff02fb9af989a23dbb5c68ddb55b715343097fafc63ef7cd2a3f9e06`),
+  ad-hoc signed, built 9 December 2026. It has not been installed in place of
+  an existing copy.
+- [delivery.json](delivery.json) still records the 18 October 0.31.0
+  installation; it was not updated by the dependency upgrade.
 
 ## Supported source boundary
 

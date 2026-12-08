@@ -24,6 +24,15 @@ fallback of `oxc-parser` (never installed on darwin-arm64).
 The local `nx-electron` patch is registered there as well. Review those
 exceptions when upgrading the named packages; do not broaden them globally.
 
+`overrides` pins patched versions of transitive packages that have security
+advisories. Entries keyed by an exact old version stop matching once the parent
+upgrades; `pnpm install` reports those, and they should then be removed. The
+range and parent-scoped entries lift build and test tooling (`minimatch`,
+`glob`, `tar`, `serialize-javascript`, and `esbuild` under the deprecated
+`@esbuild-kit` loader used by `drizzle-kit`) to patched majors with the same
+API. The remaining `pnpm audit` finding is `glob@7` inside `@electron/asar` and
+`rimraf`, which needs an upstream release because glob 8+ changed its API.
+
 ## Native artifacts
 
 Use `pnpm dev` for ordinary development. The existing fingerprint checks reuse

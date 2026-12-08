@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { provideTranslateService } from '@ngx-translate/core';
 import { StalkerStore } from '@arm-nator/providers/stalker/data-access';
 import { PlaylistsService } from '@arm-nator/services';
@@ -19,7 +18,6 @@ describe('FavoritesButtonComponent', () => {
         await TestBed.configureTestingModule({
             imports: [
                 FavoritesButtonComponent,
-                NoopAnimationsModule,
             ],
             providers: [
                 ...provideTranslateService(),

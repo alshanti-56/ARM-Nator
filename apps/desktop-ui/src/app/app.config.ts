@@ -18,7 +18,6 @@ import {
     provideZoneChangeDetection,
 } from '@angular/core';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
-import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideEffects } from '@ngrx/effects';
 import { provideRouterStore, routerReducer } from '@ngrx/router-store';
@@ -84,7 +83,6 @@ export const appConfig: ApplicationConfig = {
         { provide: OverlayContainer, useClass: FullscreenOverlayContainer },
         provideZoneChangeDetection({ eventCoalescing: true }),
         provideRouter(routes, withComponentInputBinding()),
-        provideAnimations(),
         provideHttpClient(withXhr(), withInterceptorsFromDi()),
         provideStore({
             router: routerReducer,
