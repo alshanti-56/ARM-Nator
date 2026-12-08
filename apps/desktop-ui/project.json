@@ -1,118 +1,121 @@
 {
-    "name": "desktop-ui",
-    "$schema": "../../node_modules/nx/schemas/project-schema.json",
-    "projectType": "application",
-    "prefix": "app",
-    "sourceRoot": "apps/desktop-ui/src",
-    "tags": [
-        "scope:app",
-        "domain:desktop-ui",
-        "type:app"
-    ],
-    "targets": {
-        "build": {
-            "executor": "@angular/build:application",
-            "outputs": [
-                "{workspaceRoot}/dist/apps/desktop-ui"
-            ],
-            "options": {
-                "outputPath": {
-                    "base": "dist/apps/desktop-ui",
-                    "browser": ""
-                },
-                "polyfills": [
-                    "zone.js"
-                ],
-                "tsConfig": "apps/desktop-ui/tsconfig.app.json",
-                "inlineStyleLanguage": "scss",
-                "assets": [
-                    "apps/desktop-ui/src/favicon.ico",
-                    "apps/desktop-ui/src/assets"
-                ],
-                "styles": [
-                    "apps/desktop-ui/src/tailwind.css",
-                    "apps/desktop-ui/src/styles.scss",
-                    "apps/desktop-ui/src/m3-theme.scss"
-                ],
-                "allowedCommonJsDependencies": [
-                    "mpegts.js",
-                    "shaka-player",
-                    "global/window",
-                    "global/document",
-                    "mux.js/lib/tools/parse-sidx",
-                    "mux.js/lib/utils/clock",
-                    "keycode",
-                    "safe-json-parse/tuple",
-                    "@xmldom/xmldom",
-                    "url-toolkit"
-                ]
-            },
-            "configurations": {
-                "production": {
-                    "baseHref": "./",
-                    "budgets": [
-                        {
-                            "type": "initial",
-                            "maximumWarning": "4.5mb",
-                            "maximumError": "5mb"
-                        },
-                        {
-                            "type": "anyComponentStyle",
-                            "maximumWarning": "12.5kb",
-                            "maximumError": "16kb"
-                        }
-                    ],
-                    "optimization": {
-                        "scripts": true,
-                        "styles": {
-                            "minify": true,
-                            "inlineCritical": false,
-                            "removeSpecialComments": true
-                        },
-                        "fonts": true
-                    },
-                    "outputHashing": "all",
-                    "fileReplacements": [
-                        {
-                            "replace": "apps/desktop-ui/src/environments/environment.ts",
-                            "with": "apps/desktop-ui/src/environments/environment.prod.ts"
-                        }
-                    ]
-                },
-                "development": {
-                    "optimization": false,
-                    "extractLicenses": false,
-                    "sourceMap": true
-                }
-            },
-            "defaultConfiguration": "production"
+  "name": "desktop-ui",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "prefix": "app",
+  "sourceRoot": "apps/desktop-ui/src",
+  "tags": ["scope:app", "domain:desktop-ui", "type:app"],
+  "targets": {
+    "build": {
+      "executor": "@angular/build:application",
+      "outputs": ["{workspaceRoot}/dist/apps/desktop-ui"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": {
+          "base": "dist/apps/desktop-ui",
+          "browser": ""
         },
-        "serve": {
-            "continuous": true,
-            "executor": "@angular/build:dev-server",
-            "configurations": {
-                "production": {
-                    "buildTarget": "desktop-ui:build:production"
-                },
-                "development": {
-                    "buildTarget": "desktop-ui:build:development"
-                }
+        "polyfills": ["zone.js"],
+        "tsConfig": "apps/desktop-ui/tsconfig.app.json",
+        "inlineStyleLanguage": "scss",
+        "assets": [
+          "apps/desktop-ui/src/favicon.ico",
+          "apps/desktop-ui/src/assets"
+        ],
+        "styles": [
+          "apps/desktop-ui/src/tailwind.css",
+          "apps/desktop-ui/src/styles.scss",
+          "apps/desktop-ui/src/m3-theme.scss"
+        ],
+        "allowedCommonJsDependencies": [
+          "mpegts.js",
+          "shaka-player",
+          "global/window",
+          "global/document",
+          "mux.js/lib/tools/parse-sidx",
+          "mux.js/lib/utils/clock",
+          "keycode",
+          "safe-json-parse/tuple",
+          "@xmldom/xmldom",
+          "url-toolkit"
+        ]
+      },
+      "configurations": {
+        "production": {
+          "baseHref": "./",
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "4.5mb",
+              "maximumError": "5mb"
             },
-            "defaultConfiguration": "development",
-            "options": {
-                "proxyConfig": "apps/desktop-ui/proxy.conf.json",
-                "prebundle": true,
-                "port": 4300
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "12.5kb",
+              "maximumError": "16kb"
             }
-        },
-        "extract-i18n": {
-            "executor": "@angular/build:extract-i18n",
-            "options": {
-                "buildTarget": "desktop-ui:build"
+          ],
+          "optimization": {
+            "scripts": true,
+            "styles": {
+              "minify": true,
+              "inlineCritical": false,
+              "removeSpecialComments": true
+            },
+            "fonts": true
+          },
+          "outputHashing": "all",
+          "fileReplacements": [
+            {
+              "replace": "apps/desktop-ui/src/environments/environment.ts",
+              "with": "apps/desktop-ui/src/environments/environment.prod.ts"
             }
+          ]
         },
-        "lint": {
-            "executor": "@nx/eslint:lint"
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
         }
+      }
+    },
+    "serve": {
+      "continuous": true,
+      "executor": "@angular/build:dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "proxyConfig": "apps/desktop-ui/proxy.conf.json",
+        "prebundle": true,
+        "port": 4300
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "desktop-ui:build:production"
+        },
+        "development": {
+          "buildTarget": "desktop-ui:build:development"
+        }
+      },
+      "readyWhen": {
+        "signal": true
+      }
+    },
+    "extract-i18n": {
+      "executor": "@angular/build:extract-i18n",
+      "options": {
+        "buildTarget": "desktop-ui:build"
+      }
+    },
+    "lint": {
+      "inputs": [
+        "default",
+        "^default",
+        "{workspaceRoot}/.eslintrc.json",
+        "{workspaceRoot}/.eslintignore",
+        "{workspaceRoot}/eslint.config.mjs",
+        "{workspaceRoot}/tools/eslint-rules/**/*",
+        "{workspaceRoot}/tools/eslint/**/*"
+      ]
     }
+  }
 }

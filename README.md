@@ -70,7 +70,7 @@ Production builds prepare the pinned Embedded MPV runtime automatically when it 
 not already staged. Runtime compilation requires
 macOS on Apple Silicon plus `meson`, `ninja`, and `pkg-config`.
 The production `build` and `package` lifecycle hooks verify the pinned
-environment and rebuild Electron-native dependencies for Electron 44 before
+environment and rebuild Electron-native dependencies for Electron 45 before
 they run. Development reuses the native player artifacts already present in
 `apps/electron-backend/native/build/Release/` so normal renderer restarts do
 not rebuild Swift, Metal, and MPV toolchains.

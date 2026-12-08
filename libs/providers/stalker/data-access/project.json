@@ -1,21 +1,27 @@
 {
-    "name": "providers-stalker-data-access",
-    "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
-    "sourceRoot": "libs/providers/stalker/data-access/src",
-    "prefix": "lib",
-    "projectType": "library",
-    "tags": ["scope:providers", "domain:stalker", "type:data-access"],
-    "targets": {
-        "test": {
-            "executor": "@nx/jest:jest",
-            "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-            "options": {
-                "jestConfig": "libs/providers/stalker/data-access/jest.config.ts",
-                "tsConfig": "libs/providers/stalker/data-access/tsconfig.spec.json"
-            }
-        },
-        "lint": {
-            "executor": "@nx/eslint:lint"
-        }
+  "name": "providers-stalker-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/providers/stalker/data-access/src",
+  "prefix": "lib",
+  "projectType": "library",
+  "tags": ["scope:providers", "domain:stalker", "type:data-access"],
+  "targets": {
+    "test": {
+      "outputs": [
+        "{workspaceRoot}/coverage/{projectRoot}",
+        "{workspaceRoot}/coverage/libs/portal/stalker/data-access"
+      ]
+    },
+    "lint": {
+      "inputs": [
+        "default",
+        "^default",
+        "{workspaceRoot}/.eslintrc.json",
+        "{workspaceRoot}/.eslintignore",
+        "{workspaceRoot}/eslint.config.mjs",
+        "{workspaceRoot}/tools/eslint-rules/**/*",
+        "{workspaceRoot}/tools/eslint/**/*"
+      ]
     }
+  }
 }

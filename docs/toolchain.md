@@ -18,8 +18,9 @@ requirements for the current checkout.
 ## Compatibility exceptions
 
 Strict engine and peer checks remain enabled. `pnpm-workspace.yaml` contains
-narrow version-specific exceptions for `ngx-indexed-db` Angular peers and
-`nx-electron` Nx peers, plus the latter's build dependency extensions.
+narrow version-specific exceptions for `nx-electron` Nx peers, plus its build
+dependency extensions, and for the `@emnapi` peers of the optional wasm32
+fallback of `oxc-parser` (never installed on darwin-arm64).
 The local `nx-electron` patch is registered there as well. Review those
 exceptions when upgrading the named packages; do not broaden them globally.
 

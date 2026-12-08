@@ -1,17 +1,21 @@
 {
-    "name": "workspace-dashboard-data-access",
-    "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
-    "sourceRoot": "libs/workspace/dashboard/data-access/src",
-    "prefix": "lib",
-    "projectType": "library",
-    "tags": [
-        "scope:workspace",
-        "domain:workspace",
-        "type:data-access"
-    ],
-    "targets": {
-        "lint": {
-            "executor": "@nx/eslint:lint"
-        }
+  "name": "workspace-dashboard-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/workspace/dashboard/data-access/src",
+  "prefix": "lib",
+  "projectType": "library",
+  "tags": ["scope:workspace", "domain:workspace", "type:data-access"],
+  "targets": {
+    "lint": {
+      "inputs": [
+        "default",
+        "^default",
+        "{workspaceRoot}/.eslintrc.json",
+        "{workspaceRoot}/.eslintignore",
+        "{workspaceRoot}/eslint.config.mjs",
+        "{workspaceRoot}/tools/eslint-rules/**/*",
+        "{workspaceRoot}/tools/eslint/**/*"
+      ]
     }
+  }
 }
