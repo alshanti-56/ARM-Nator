@@ -13,6 +13,7 @@ import {
   VLC_PLAYER_PATH,
 } from "../services/store.service";
 import { normalizePlayerPathForStore } from "./external-player-launch-context";
+import { assertMainWindowSender } from "./trusted-sender";
 import {
   externalPlayerSessions,
   traceExternalPlayer,
@@ -234,7 +235,7 @@ ipcMain.handle("RELEASE_MPEGTS_PROXY_SESSION", (event, sessionId: string) => {
 ipcMain.handle(
   "OPEN_MPV_PLAYER",
   async (
-    _event,
+    event,
     url: string,
     title: string,
     thumbnail?: string,
@@ -245,8 +246,9 @@ ipcMain.handle(
     startTime?: number,
     headers?: Record<string, string>,
     subtitleUrl?: string,
-  ) =>
-    openMpvPlayer({
+  ) => {
+    assertMainWindowSender(event, "OPEN_MPV_PLAYER");
+    return openMpvPlayer({
       url,
       title,
       thumbnail,
@@ -257,12 +259,14 @@ ipcMain.handle(
       startTime,
       headers,
       subtitleUrl,
-    }),
+    });
+  },
 );
 
 ipcMain.handle(
   "SET_MPV_PLAYER_PATH",
-  (_event, mpvPlayerPath: string | null | undefined) => {
+  (event, mpvPlayerPath: string | null | undefined) => {
+    assertMainWindowSender(event, "SET_MPV_PLAYER_PATH");
     const normalizedPlayerPath = normalizePlayerPathForStore(mpvPlayerPath);
     traceExternalPlayer("set mpv player path", {
       playerPath: normalizedPlayerPath,
@@ -278,7 +282,7 @@ ipcMain.handle("SET_MPV_REUSE_INSTANCE", (_event, reuseInstance: boolean) => {
 ipcMain.handle(
   "OPEN_VLC_PLAYER",
   async (
-    _event,
+    event,
     url: string,
     title: string,
     thumbnail?: string,
@@ -289,8 +293,9 @@ ipcMain.handle(
     startTime?: number,
     headers?: Record<string, string>,
     subtitleUrl?: string,
-  ) =>
-    openVlcPlayer({
+  ) => {
+    assertMainWindowSender(event, "OPEN_VLC_PLAYER");
+    return openVlcPlayer({
       url,
       title,
       thumbnail,
@@ -301,12 +306,14 @@ ipcMain.handle(
       startTime,
       headers,
       subtitleUrl,
-    }),
+    });
+  },
 );
 
 ipcMain.handle(
   "SET_VLC_PLAYER_PATH",
-  (_event, vlcPlayerPath: string | null | undefined) => {
+  (event, vlcPlayerPath: string | null | undefined) => {
+    assertMainWindowSender(event, "SET_VLC_PLAYER_PATH");
     const normalizedPlayerPath = normalizePlayerPathForStore(vlcPlayerPath);
     traceExternalPlayer("set vlc player path", {
       playerPath: normalizedPlayerPath,
