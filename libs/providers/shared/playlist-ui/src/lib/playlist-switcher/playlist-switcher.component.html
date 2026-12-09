@@ -150,11 +150,6 @@
               [class]="getStatusClass(playlist._id)"
             ></span>
           }
-          @if (
-            playlist.autoRefresh && !playlist.serverUrl && !playlist.macAddress
-          ) {
-            <mat-icon class="auto-refresh-indicator">autorenew</mat-icon>
-          }
         </div>
 
         <div class="playlist-details">

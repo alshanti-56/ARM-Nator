@@ -1,7 +1,6 @@
 import { inject, Injectable } from "@angular/core";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import { Router } from "@angular/router";
-import { isDashChannel, isDashStreamUrl } from "@arm-nator/providers/shared/util";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
 import { Store } from "@ngrx/store";
 import { StorageMap } from "@ngx-pwa/local-storage";
@@ -22,7 +21,6 @@ import {
 import {
   OPEN_MPV_PLAYER,
   OPEN_VLC_PLAYER,
-  Channel,
   Playlist,
   PlaylistMeta,
   STORE_KEY,
@@ -30,17 +28,8 @@ import {
   Settings,
 } from "@arm-nator/shared/interfaces";
 import { ChannelActions, FavoritesActions, PlaylistActions } from "./actions";
-import {
-  selectActive,
-  selectActivePlaylistId,
-  selectChannels,
-  selectFavorites,
-} from "./selectors";
-import {
-  buildExternalPlayerPayload,
-  shouldAutoLaunchExternalPlayer,
-} from "./external-player-payload.util";
-import { persistPlaylistUpdate } from "./playlist-update.effect-handler";
+import { selectActivePlaylistId, selectFavorites } from "./selectors";
+import { shouldAutoLaunchExternalPlayer } from "./external-player-payload.util";
 
 @Injectable({ providedIn: "any" })
 export class PlaylistEffects {
@@ -180,37 +169,6 @@ export class PlaylistEffects {
     );
   });
 
-  private async openWithConfiguredExternalPlayer(
-    playbackUrl: string,
-    activeChannel: Channel | undefined | null,
-  ): Promise<void> {
-    if (isDashStreamUrl(playbackUrl) || isDashChannel(activeChannel)) {
-      return;
-    }
-
-    const payload = buildExternalPlayerPayload(activeChannel, playbackUrl);
-    if (!payload) {
-      return;
-    }
-
-    const settings = (await firstValueFrom(
-      this.storage.get(STORE_KEY.Settings),
-    )) as Partial<Settings> | undefined;
-    if (!settings || Object.keys(settings).length === 0) {
-      return;
-    }
-    const player = (settings.livePlayer ?? settings.player) as
-      VideoPlayer | undefined;
-    if (player === VideoPlayer.MPV) {
-      this.dataService.sendIpcEvent(OPEN_MPV_PLAYER, payload);
-      return;
-    }
-
-    if (player === VideoPlayer.VLC) {
-      this.dataService.sendIpcEvent(OPEN_VLC_PLAYER, payload);
-    }
-  }
-
   removePlaylist$ = createEffect(
     () => {
       return this.actions$.pipe(
@@ -220,18 +178,6 @@ export class PlaylistEffects {
             this.playlistsService.deletePlaylist(action.playlistId),
           );
         }),
-      );
-    },
-    { dispatch: false },
-  );
-
-  updatePlaylist$ = createEffect(
-    () => {
-      return this.actions$.pipe(
-        ofType(PlaylistActions.updatePlaylist),
-        switchMap((action) =>
-          persistPlaylistUpdate(this.playlistsService, action),
-        ),
       );
     },
     { dispatch: false },
@@ -291,45 +237,6 @@ export class PlaylistEffects {
     { dispatch: false },
   );
 
-  updateManyPlaylists$ = createEffect(
-    () => {
-      return this.actions$.pipe(
-        ofType(PlaylistActions.updateManyPlaylists),
-        switchMap((action) =>
-          this.playlistsService.updateManyPlaylists(action.playlists),
-        ),
-      );
-    },
-    { dispatch: false },
-  );
-
-  setAdjacentChannelAsActive$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(ChannelActions.setAdjacentChannelAsActive),
-      withLatestFrom(
-        this.store.select(selectChannels),
-        this.store.select(selectActive),
-      ),
-      filter(([, , activeChannel]) => activeChannel != null),
-      map(([action, channels, activeChannel]) => {
-        const activeChannelSafe = activeChannel as Channel;
-        let adjacentChannel: Channel = activeChannelSafe;
-        const index = channels.findIndex(
-          (channel) => channel.id === activeChannelSafe.id,
-        );
-        if (action.direction === "next") {
-          if (index !== channels.length - 1)
-            adjacentChannel = channels[index + 1];
-        } else if (action.direction === "previous") {
-          if (index > 0) adjacentChannel = channels[index - 1];
-        }
-        return ChannelActions.setActiveChannelSuccess({
-          channel: adjacentChannel,
-        });
-      }),
-    );
-  });
-
   private navigateToPlaylist(playlist: Playlist): void {
     if (playlist.macAddress || playlist.portalUrl || playlist.isFullStalkerPortal) {
       void this.router.navigate(["/workspace", "stalker", playlist._id, "itv"]);
@@ -338,9 +245,6 @@ export class PlaylistEffects {
 
     if (playlist.serverUrl) {
       void this.router.navigate(["/workspace", "xtreams", playlist._id]);
-      return;
     }
-
-    void this.router.navigate(["/workspace", "playlists", playlist._id]);
   }
 }

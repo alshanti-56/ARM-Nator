@@ -13,7 +13,6 @@ export type PlaylistMeta = Pick<
     | 'origin'
     | 'filePath'
     | 'updateDate'
-    | 'updateState'
     | 'position'
     | 'autoRefresh'
     | 'favorites'

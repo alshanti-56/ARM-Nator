@@ -2,7 +2,6 @@ export * from "./lib/channel-drm.interface";
 export * from "./lib/credential-tester.interface";
 export * from "./lib/channel.interface";
 export * from "./lib/browser-view.interface";
-export * from "./lib/channel.model";
 export * from "./lib/dev-logger.util";
 export * from "./lib/embedded-mpv-session.interface";
 export * from "./lib/video-picture-settings.interface";

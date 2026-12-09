@@ -3,10 +3,7 @@ import type { PlaybackRequestPolicy } from './playback-recovery.interface';
 import { ChannelDrm } from './channel-drm.interface';
 import type { AutoPlaybackPreparation } from './portal-playback.interface';
 
-/**
- * Represents channel object
- * TODO: define channel interface in iptv-parser library
- */
+/** A playable stream handed to the player engines. */
 export interface Channel {
     seekPreviews?: SeekPreviewSource;
     seekPreviewCacheKey?: string;

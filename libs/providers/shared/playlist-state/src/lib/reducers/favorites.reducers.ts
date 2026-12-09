@@ -34,7 +34,6 @@ export const favoritesReducers = [
     }),
     on(
         FavoritesActions.setFavorites,
-        FavoritesActions.hydrateFavorites,
         (state, action): PlaylistState => {
             const selectedId = state.playlists.selectedId;
             const playlist = state.playlists.entities[selectedId];

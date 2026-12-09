@@ -109,9 +109,9 @@ a downloadable media stream and may fail in a generic player engine.
 - Renderer: one Angular desktop application.
 - Main process: Electron services, typed IPC, SQLite access, workers, browser
   views, and native Embedded MPV integration.
-- Active source types: Xtream and Stalker portal. M3U channel-playlist URL/file
-  import is not exposed in Add Source. Direct playback of an individual HLS
-  `.m3u8` stream is a separate supported playback capability.
+- Active source types: Xtream and Stalker portal. M3U channel-playlist import
+  is not supported and its leftover code has been removed. Direct playback of
+  an individual HLS `.m3u8` stream is a separate supported playback capability.
 - Active player engines: ArtPlayer, ArtPlayer2, HTML5, Embedded MPV, KSPlayer, external MPV, and VLC.
 - Browser and YouTube are Electron-hosted features. A normal browser is only
   supported for the development loopback bridge; there is no separate PWA

@@ -12,15 +12,6 @@ export interface PlaylistPayload {
 }
 
 /**
- * An interface that describe the possible states of the playlist update/refresh process
- */
-export enum PlaylistUpdateState {
-    UPDATED,
-    IN_PROGRESS,
-    NOT_UPDATED,
-}
-
-/**
  * Describes playlist interface
  */
 export interface Playlist {
@@ -42,9 +33,7 @@ export interface Playlist {
     filePath?: string;
     autoRefresh: boolean;
     updateDate?: number;
-    updateState?: PlaylistUpdateState;
     position?: number;
-    isTemporary?: boolean;
     serverUrl?: string;
     username?: string;
     password?: string;

@@ -1,5 +1,4 @@
 import { on } from '@ngrx/store';
-import { Channel } from '@arm-nator/shared/interfaces';
 import { PlaylistActions } from '../actions';
 import { playlistsAdapter } from '../playlists.state';
 import { PlaylistState } from '../state';
@@ -28,36 +27,6 @@ export const playlistReducers = [
                         ? ''
                         : playlists.selectedId,
             },
-        };
-    }),
-    on(PlaylistActions.updatePlaylist, (state, action): PlaylistState => {
-        const playlist = action.playlist;
-        const isActivePlaylist =
-            state.playlists.selectedId === action.playlistId;
-        const currentPlaylist = state.playlists.entities[action.playlistId];
-        return {
-            ...state,
-            channels: isActivePlaylist
-                ? (playlist.playlist?.items as Channel[] | undefined) ?? []
-                : state.channels,
-            channelsLoading: isActivePlaylist ? false : state.channelsLoading,
-            playlists: playlistsAdapter.updateOne(
-                {
-                    id: action.playlistId,
-                    changes: {
-                        ...playlist,
-                        _id: action.playlistId,
-                        updateDate: Date.now(),
-                        count: playlist.playlist?.items?.length ?? 0,
-                        userAgent: playlist.userAgent,
-                        favorites: currentPlaylist?.favorites ?? [],
-                        autoRefresh:
-                            currentPlaylist?.autoRefresh ??
-                            playlist.autoRefresh,
-                    },
-                },
-                state.playlists
-            ),
         };
     }),
     on(PlaylistActions.addPlaylist, (state, action): PlaylistState => {
@@ -143,21 +112,6 @@ export const playlistReducers = [
                             : {}),
                     },
                 },
-                state.playlists
-            ),
-        };
-    }),
-    on(PlaylistActions.updateManyPlaylists, (state, action): PlaylistState => {
-        return {
-            ...state,
-            playlists: playlistsAdapter.updateMany(
-                action.playlists.map((updatedPlaylist) => ({
-                    id: updatedPlaylist._id,
-                    changes: {
-                        ...updatedPlaylist,
-                        updateDate: Date.now(),
-                    },
-                })),
                 state.playlists
             ),
         };

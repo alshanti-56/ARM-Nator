@@ -20,7 +20,6 @@ function createPlaylist(
         importDate: '',
         filePath: '',
         updateDate: '',
-        updateState: '',
         position: 0,
         autoRefresh: false,
         favorites: [],

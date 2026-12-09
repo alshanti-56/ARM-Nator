@@ -12,22 +12,16 @@ import {
     switchMap,
 } from 'rxjs';
 import {
-    Channel,
     DbStores,
     Playlist,
     PlaylistMeta,
     PlaylistMetaUpdate,
     PlaylistRecentlyViewedItem,
-    PlaylistUpdateState,
     StalkerPortalItem,
 } from '@arm-nator/shared/interfaces';
 import { PLAYLIST_DELETE_CLEANUP } from './playlist-delete-cleanup.token';
 import { RuntimeCapabilitiesService } from './runtime-capabilities.service';
 import { SOURCE_PLAYBACK_FACADE } from './source-playback/source-playback-facade.token';
-
-type PlaylistRawItem = {
-    raw?: string;
-};
 
 const SQLITE_PLAYLIST_MIGRATION_FLAG = 'playlist-storage-indexeddb-to-sqlite-v1';
 
@@ -116,12 +110,6 @@ export class PlaylistsService {
     return playlistMeta;
   }
 
-  private toAutoUpdatePlaylistMeta(playlist: Playlist): Playlist {
-    const playlistMeta = this.toPlaylistMeta(playlist);
-    delete playlistMeta.favorites;
-    return playlistMeta;
-  }
-
   private async migrateIndexedDbPlaylistsToSqlite(): Promise<void> {
     try {
       const electron = this.electronApi;
@@ -178,7 +166,6 @@ export class PlaylistsService {
       referrer: playlist.referrer,
       origin: playlist.origin,
       updateDate: playlist.updateDate,
-      updateState: playlist.updateState,
       position: playlist.position,
       serverUrl: playlist.serverUrl,
       username: playlist.username,
@@ -309,59 +296,6 @@ export class PlaylistsService {
     }
   }
 
-  /**
-   * Canonical refresh merge shared by the single-playlist update flow and
-   * the auto-refresh batch. The refreshed payload only contributes
-   * refresh-owned data (parsed content and count); user-owned
-   * state on the freshly read row — favorites, recently viewed, ordering,
-   * hidden groups — must survive the refresh write.
-   */
-  private mergeRefreshedPlaylist(
-    currentPlaylist: Playlist | undefined,
-    updatedPlaylist: Playlist,
-    playlistId: string,
-  ): Playlist {
-    return {
-      ...currentPlaylist,
-      ...updatedPlaylist,
-      _id: playlistId,
-      count:
-        updatedPlaylist.playlist?.items?.length ??
-        currentPlaylist?.count ??
-        updatedPlaylist.count,
-      updateDate: Date.now(),
-      updateState: PlaylistUpdateState.UPDATED,
-      ...(currentPlaylist
-        ? {
-            favorites: currentPlaylist.favorites,
-            recentlyViewed: currentPlaylist.recentlyViewed,
-            position: currentPlaylist.position,
-            hiddenStalkerCategoryIds: currentPlaylist.hiddenStalkerCategoryIds,
-          }
-        : {}),
-      autoRefresh: currentPlaylist?.autoRefresh ?? updatedPlaylist.autoRefresh,
-    };
-  }
-
-  updatePlaylist(
-    playlistId: string,
-    updatedPlaylist: Playlist,
-    operationId?: string,
-  ) {
-    return this.serializePlaylistWrite(playlistId, async () => {
-      const currentPlaylist = await firstValueFrom(
-        this.getPlaylistById(playlistId, operationId),
-      );
-      const mergedPlaylist = this.mergeRefreshedPlaylist(
-        currentPlaylist,
-        updatedPlaylist,
-        playlistId,
-      );
-
-      return this.persistPlaylistMutation(mergedPlaylist, operationId);
-    });
-  }
-
   getPlaylistById(id: string, operationId?: string) {
     return this.runOnSqlite(async () => {
       const electron = this.electronApi;
@@ -464,85 +398,6 @@ export class PlaylistsService {
         favorites,
       });
     });
-  }
-
-  /**
-   * Applies an atomic favorites update: the current favorites are read
-   * inside the per-playlist write queue, so overlapping calls cannot work
-   * from stale snapshots. Callers should pass a pure transform instead of
-   * precomputing the next favorites array from an earlier read.
-   */
-  transformPlaylistFavorites(
-    playlistId: string,
-    transform: (
-      currentFavorites: NonNullable<Playlist["favorites"]>,
-    ) => NonNullable<Playlist["favorites"]>,
-  ): Observable<Playlist> {
-    if (!playlistId) {
-      throw new Error("Playlist ID is required");
-    }
-
-    return this.serializePlaylistWrite(playlistId, async () => {
-      const playlist = await firstValueFrom(this.getPlaylistById(playlistId));
-      if (!playlist) {
-        throw new Error(`Playlist not found: ${playlistId}`);
-      }
-
-      const currentFavorites = Array.isArray(playlist.favorites)
-        ? playlist.favorites
-        : [];
-      const nextPlaylist: Playlist = {
-        ...playlist,
-        favorites: transform(currentFavorites),
-      };
-
-      await this.persistPlaylistMutation(nextPlaylist);
-      return nextPlaylist;
-    });
-  }
-
-  updateManyPlaylists(playlists: Playlist[]) {
-    if (playlists.length === 0) {
-      return of([]);
-    }
-
-    // Auto-refresh payloads are snapshots taken before the refresh ran,
-    // so each row goes through the same per-playlist queue and canonical
-    // refresh merge as the single-playlist update flow: a batch write
-    // cannot clobber a concurrent collection or metadata mutation.
-    return combineLatest(
-      playlists.map((playlist) =>
-        this.serializePlaylistWrite(playlist._id, async () => {
-          const current = await firstValueFrom(
-            this.getPlaylistById(playlist._id),
-          );
-          // The merge takes autoRefresh from the current row first,
-          // so disabling auto-refresh while a refresh is in flight
-          // is not reverted by the completing batch write.
-          const nextPlaylist = this.mergeRefreshedPlaylist(
-            current,
-            playlist,
-            playlist._id,
-          );
-
-          await this.persistPlaylistMutation(nextPlaylist);
-          return nextPlaylist;
-        }),
-      ),
-    );
-  }
-
-  getFavoriteChannels(playlistId: string) {
-    return this.getPlaylistById(playlistId).pipe(
-      map((data) =>
-        ((data.playlist?.items ?? []) as Channel[]).filter((channel) =>
-          data.favorites?.some(
-            (favorite) =>
-              typeof favorite === "string" && favorite === channel.id,
-          ),
-        ),
-      ),
-    );
   }
 
   getPortalFavorites(playlistId: string): Observable<StalkerPortalItem[]> {
@@ -675,16 +530,6 @@ export class PlaylistsService {
     return this.upsertManySqlitePlaylists(playlists);
   }
 
-  getPlaylistsForAutoUpdate() {
-    return this.getAllData().pipe(
-      map((playlists: Playlist[]) => {
-        return playlists
-          .filter((item) => item.autoRefresh)
-          .map((playlist) => this.toAutoUpdatePlaylistMeta(playlist));
-      }),
-    );
-  }
-
   setFavorites(playlistId: string, favorites: string[]) {
     return this.serializePlaylistWrite(playlistId, async () => {
       const playlist = await firstValueFrom(this.getPlaylistById(playlistId));
@@ -694,20 +539,6 @@ export class PlaylistsService {
         favorites,
       });
     });
-  }
-
-  getRawPlaylistById(id: string) {
-    return this.getPlaylistById(id).pipe(
-      map((playlist) => {
-        return (
-          `${playlist.playlist?.header?.raw ?? ""}` +
-          "\n" +
-          ((playlist.playlist?.items ?? []) as PlaylistRawItem[])
-            .map((item) => item.raw)
-            .join("\n")
-        );
-      }),
-    );
   }
 
   getAllData() {

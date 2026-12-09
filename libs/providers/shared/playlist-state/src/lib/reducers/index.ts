@@ -19,8 +19,5 @@ export const selectPlaylistId = (state: PlaylistState) =>
     state.playlists?.selectedId;
 
 export const selectActiveReducer = (state: PlaylistState) => state.active;
-export const selectChannelsLoadingReducer = (state: PlaylistState) =>
-    state.channelsLoading;
-export const selectChannelsReducer = (state: PlaylistState) => state.channels;
 export const selectPlaylistsLoadingFlagReducer = (state: PlaylistState) =>
     state.playlists?.allPlaylistsLoaded;

@@ -38,10 +38,13 @@ Use the project README for supported features and this file for delivery state.
 
 ## Supported source boundary
 
-Add Source exposes Xtream and Stalker. M3U channel-playlist URL/file import
-is not connected. Individual `.m3u8` playback through Direct Play remains
-separate from source import. Generic channel/group components are shared with
-the player sidebar; their presence does not establish M3U import support.
+Add Source exposes Xtream and Stalker. M3U channel-playlist import is not
+supported. On 9 December 2026 its leftover code was removed: the M3U channel
+list in the playlist state, M3U refresh/auto-update/raw-export service methods,
+the unused radio audio player and the auto-refresh badge. Database columns and
+backup fields from that era (`autoRefresh`, `filename`, `url`, `filePath`, the
+playlist payload) are kept so existing databases and backups still load.
+Individual `.m3u8` playback through Direct Play is unaffected.
 
 ## Latest verified changes
 
@@ -86,8 +89,6 @@ Evidence remains in `.superpowers/sdd/stalker-category-counts-20261018/`.
   decoding, and systematic dropped-frame measurements lack broad acceptance.
 - Broad provider compatibility is incremental. A 401/recovery alone does not
   establish why a server rejected a request; retain request-level evidence.
-- M3U source import is unavailable. No code removal or M3U restoration was
-  performed during documentation cleanup.
 
 ## Working conventions
 

@@ -3,9 +3,8 @@ import { isDashChannel } from '@arm-nator/providers/shared/util';
 
 /**
  * Decides whether activating a channel should auto-launch the configured
- * external player. Radio channels use the inline audio player; DASH (`.mpd`)
- * channels use the inline Shaka engine because MPV/VLC cannot receive the
- * KODIPROP ClearKey configuration.
+ * external player. DASH (`.mpd`) channels use the inline Shaka engine because
+ * MPV/VLC cannot receive their DRM configuration.
  */
 export function shouldAutoLaunchExternalPlayer(
     settings:
@@ -28,29 +27,4 @@ export function shouldAutoLaunchExternalPlayer(
         channel.radio !== 'true' &&
         !isDashChannel(channel)
     );
-}
-
-export function buildExternalPlayerPayload(
-    activeChannel: Channel | undefined | null,
-    playbackUrl: string
-):
-    | {
-          url: string;
-          title: string;
-          'user-agent': string | undefined;
-          referer: string | undefined;
-          origin: string | undefined;
-      }
-    | null {
-    if (!playbackUrl || !activeChannel) {
-        return null;
-    }
-
-    return {
-        url: playbackUrl,
-        title: activeChannel.name ?? '',
-        'user-agent': activeChannel.http?.['user-agent'],
-        referer: activeChannel.http?.referrer,
-        origin: activeChannel.http?.origin,
-    };
 }

@@ -12,16 +12,6 @@ export const selectActive = createSelector(
     fromPlaylistState.selectActiveReducer
 );
 
-export const selectChannelsLoading = createSelector(
-    selectPlaylistState,
-    fromPlaylistState.selectChannelsLoadingReducer
-);
-
-export const selectChannels = createSelector(
-    selectPlaylistState,
-    fromPlaylistState.selectChannelsReducer
-);
-
 export const selectPlaylistsLoadingFlag = createSelector(
     selectPlaylistState,
     fromPlaylistState.selectPlaylistsLoadingFlagReducer
