@@ -5,7 +5,7 @@ import {
     classifyPlaybackFailure,
 } from './playback-attempt-manager';
 
-function createHarness(kind: 'live' | 'vod' = 'live') {
+function createHarness(kind: 'live' | 'vod' = 'vod') {
     let now = 0;
     const manager = new PlaybackAttemptManager({ now: () => now, random: () => 0.5 });
     manager.startSelection({ selectionId: 'selection-a', kind });
@@ -15,8 +15,8 @@ function createHarness(kind: 'live' | 'vod' = 'live') {
 test('uses per-attempt and total recovery deadlines for live and VOD', () => {
     const live = createHarness('live');
     assert.deepEqual(live.manager.startAttempt(), {
-        started: true, attemptNumber: 1, attemptDeadlineAtMs: 12_000, deadlineAtMs: 30_000,
-        remainingAttemptMs: 12_000, remainingMs: 30_000,
+        started: true, attemptNumber: 1, attemptDeadlineAtMs: 12_000, deadlineAtMs: 180_000,
+        remainingAttemptMs: 12_000, remainingMs: 180_000,
     });
 
     const vod = createHarness('vod');
@@ -75,7 +75,7 @@ test('uses one then three second retry delays with jitter and honors Retry-After
 test('stops when the next retry would pass the episode deadline', () => {
     const { manager, setNow } = createHarness();
     manager.startAttempt();
-    setNow(29_000);
+    setNow(59_000);
     const decision = manager.recordFailure({ code: 'timeout', retryAfterMs: 2_000 });
     assert.equal(decision.action, 'stop');
     assert.equal(decision.reason, 'episode-deadline');
@@ -132,19 +132,19 @@ test('source alternatives never bypass throttling delays, DRM stops, or episode 
     assert.equal(drm.manager.recordFailure({ code: 'license-error', sourceAlternativeAvailable: true }).action, 'stop');
     const deadline = createHarness();
     deadline.manager.startAttempt();
-    deadline.setNow(30_000);
+    deadline.setNow(60_000);
     assert.equal(deadline.manager.recordFailure({ status: 404, sourceAlternativeAvailable: true }).action, 'stop');
 });
 
 test('requires a prior advancing time sample and presented frame evidence for video', () => {
-    const video = createHarness();
+    const video = createHarness('live');
     video.manager.startAttempt();
     video.manager.observeProgress({ mediaTimeSeconds: 44, frameReady: true });
     assert.equal(video.manager.isVerified, false);
     video.manager.observeProgress({ mediaTimeSeconds: 45, frameReady: true });
     assert.equal(video.manager.isVerified, true);
 
-    const frozenFrames = createHarness();
+    const frozenFrames = createHarness('live');
     frozenFrames.manager.startAttempt();
     frozenFrames.manager.observeProgress({ mediaTimeSeconds: 0, presentedFrames: 0 });
     frozenFrames.manager.observeProgress({ mediaTimeSeconds: 1, presentedFrames: 0 });
@@ -152,7 +152,7 @@ test('requires a prior advancing time sample and presented frame evidence for vi
     frozenFrames.setNow(12_000);
     assert.equal(frozenFrames.manager.poll().type, 'failure');
 
-    const videoStall = createHarness();
+    const videoStall = createHarness('live');
     videoStall.manager.startAttempt();
     videoStall.manager.observeProgress({ mediaTimeSeconds: 0, presentedFrames: 0 });
     videoStall.manager.observeProgress({ mediaTimeSeconds: 1, presentedFrames: 1 });
@@ -160,7 +160,7 @@ test('requires a prior advancing time sample and presented frame evidence for vi
     videoStall.setNow(12_000);
     assert.equal(videoStall.manager.poll().type, 'failure');
 
-    const audio = createHarness();
+    const audio = createHarness('live');
     audio.manager.startAttempt();
     audio.manager.observeProgress({ mediaTimeSeconds: 0, audioOnly: true });
     assert.equal(audio.manager.isVerified, false);
@@ -274,7 +274,7 @@ test('Retry and a new manual selection reset selection budgets', () => {
     assert.equal(manager.recordFailure({ code: 'network-error' }).rollingRemaining, 5);
     manager.startSelection({ selectionId: 'selection-b', kind: 'live' });
     manager.startAttempt();
-    assert.equal(manager.recordFailure({ code: 'network-error' }).rollingRemaining, 5);
+    assert.equal(manager.recordFailure({ code: 'network-error' }).rollingRemaining, 19);
 });
 
 test('temporary DNS errors retry with backoff within the same three-attempt budget', () => {
@@ -305,5 +305,80 @@ test('a configured source fallback uses the same budget and never overrides thro
         const { manager } = createHarness();
         manager.startAttempt();
         assert.notEqual(manager.recordFailure({ ...failure, configuredSourceFallbackAvailable: true }).action, 'alternate');
+    }
+});
+
+function playFor(manager: PlaybackAttemptManager, setNow: (value: number) => void, startMs: number, seconds: number): void {
+    setNow(startMs);
+    manager.observeProgress({ mediaTimeSeconds: 0, presentedFrames: 0 });
+    for (let second = 1; second <= seconds; second += 1) {
+        setNow(startMs + second * 1_000);
+        manager.observeProgress({ mediaTimeSeconds: second, presentedFrames: second });
+    }
+}
+
+test('live keeps reconnecting for up to ten attempts with growing delays', () => {
+    const { manager } = createHarness('live');
+    const delays: number[] = [];
+    for (let attempt = 1; attempt <= 10; attempt++) {
+        assert.equal(manager.startAttempt().attemptNumber, attempt);
+        const decision = manager.recordFailure({ code: 'network-error' });
+        if (attempt < 10) {
+            assert.equal(decision.action, 'retry');
+            delays.push(decision.delayMs);
+        } else {
+            assert.equal(decision.reason, 'attempt-limit');
+        }
+    }
+    assert.deepEqual(delays.slice(0, 6), [1_000, 3_000, 5_000, 10_000, 15_000, 20_000]);
+    assert.ok(delays.slice(6).every(delay => delay === 20_000));
+});
+
+test('live gives up after three minutes without recovering', () => {
+    const { manager, setNow } = createHarness('live');
+    manager.startAttempt();
+    setNow(179_500);
+    const decision = manager.recordFailure({ code: 'network-error' });
+    assert.equal(decision.action, 'stop');
+    assert.equal(decision.reason, 'episode-deadline');
+});
+
+test('a live stream that reports ended is treated as a stall and reconnected', () => {
+    const { manager, setNow } = createHarness('live');
+    manager.startAttempt();
+    playFor(manager, setNow, 0, 5);
+    manager.observeProgress({ mediaTimeSeconds: 5, presentedFrames: 5, ended: true });
+    setNow(5_000 + 12_000);
+    const result = manager.poll();
+    assert.equal(result.type, 'failure');
+    assert.equal(result.type === 'failure' && result.decision.action, 'retry');
+});
+
+test('a live channel that already played retries provider rejections instead of stopping', () => {
+    for (const status of [403, 404, 406]) {
+        const { manager, setNow } = createHarness('live');
+        manager.startAttempt();
+        playFor(manager, setNow, 0, 2);
+        const decision = manager.recordFailure({ code: 'http-error', status });
+        assert.equal(decision.action, 'retry', `status ${status}`);
+        assert.equal(decision.reason, 'live-reconnect');
+    }
+    const fresh = createHarness('live');
+    fresh.manager.startAttempt();
+    assert.equal(fresh.manager.recordFailure({ code: 'http-error', status: 406 }).action, 'stop');
+});
+
+test('live recoveries that play steadily again do not use up the ten-minute limit', () => {
+    const { manager, setNow } = createHarness('live');
+    manager.startAttempt();
+    let now = 0;
+    for (let cycle = 0; cycle < 12; cycle++) {
+        playFor(manager, setNow, now, 31);
+        assert.equal(manager.poll().type, 'episode-closed');
+        now += 31_000;
+        setNow(now);
+        const decision = manager.recordFailure({ code: 'network-error' });
+        assert.equal(decision.action, 'retry', `cycle ${cycle}`);
+        manager.startAttempt();
     }
 });

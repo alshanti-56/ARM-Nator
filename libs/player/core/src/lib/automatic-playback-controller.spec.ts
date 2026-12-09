@@ -337,7 +337,7 @@ test('a provider retry delay beyond the live budget stops without trying another
             error: {
                 code: 'http-error',
                 status: 429,
-                retryAfterMs: 6e4,
+                retryAfterMs: 2e5,
                 message: 'Slow down',
             },
         }),
@@ -356,11 +356,11 @@ test('a provider retry delay beyond the live budget stops without trying another
     );
     assert.equal(harness.started.length, 0);
     assert.equal(harness.failures[0].error.status, 429);
-    assert.equal(harness.failures[0].error.retryAfterMs, 6e4);
+    assert.equal(harness.failures[0].error.retryAfterMs, 2e5);
 });
 
 
-test('Auto exhausts distinct provider alternatives within the existing three-attempt limit', async () => {
+test('Auto exhausts distinct provider alternatives within the attempt limit', async () => {
     const primary = 'https://provider.example.test/live/1.m3u8';
     const alternate = 'https://media.example.test/live/1.m3u8';
     const ts = primary.replace('.m3u8', '.ts');
@@ -380,7 +380,7 @@ test('Auto exhausts distinct provider alternatives within the existing three-att
     );
     assert.deepEqual(
         harness.prepared.map((attempt) => attempt.url),
-        [primary, ts, alternate],
+        [primary, ts, alternate, alternate.replace('.m3u8', '.ts')],
     );
     assert.equal(harness.failures.length, 1);
     assert.equal(harness.started.length, 0);
@@ -1166,10 +1166,10 @@ test('a late player-start rejection cannot change a newer selection or its activ
 
 test('activity explains provider throttling and the recovery window in plain language', async () => {
     let activity: import('./automatic-playback-activity').AutomaticPlaybackActivity | undefined;
-    const harness = createHarness({ onActivity: value => { activity = value; }, prepare: async () => ({ ok: false, error: { code: 'http-error', status: 429, retryAfterMs: 60000, message: 'provider secret' } }) });
+    const harness = createHarness({ onActivity: value => { activity = value; }, prepare: async () => ({ ok: false, error: { code: 'http-error', status: 429, retryAfterMs: 200000, message: 'provider secret' } }) });
     await harness.controller.open(playback('https://provider.test/1.m3u8'));
     assert.match(activity?.stopReason ?? '', /HTTP 429/);
-    assert.match(activity?.stopReason ?? '', /60 seconds/);
+    assert.match(activity?.stopReason ?? '', /200 seconds/);
     assert.match(activity?.stopReason ?? '', /remaining recovery window/);
     assert.doesNotMatch(activity?.stopReason ?? '', /episode-deadline|provider secret/);
 });
@@ -1223,7 +1223,7 @@ test('configured fallback cannot repeat indefinitely or exceed three attempts', 
 test('a remembered route cannot bypass a provider rate limit by changing source', async () => {
     const primary = 'https://primary.test/live/1.m3u8';
     const preferred = 'https://alternate.test/live/1.ts';
-    const harness = createHarness({ getRememberedSource: () => preferred, prepare: async () => ({ ok: false, error: { code: 'http-error', status: 429, retryAfterMs: 60000, message: 'Wait' } }) });
+    const harness = createHarness({ getRememberedSource: () => preferred, prepare: async () => ({ ok: false, error: { code: 'http-error', status: 429, retryAfterMs: 200000, message: 'Wait' } }) });
     await harness.controller.open(playback(primary));
     assert.deepEqual(harness.prepared.map(value => value.url), [preferred]);
     assert.equal(harness.failures[0].error.status, 429);

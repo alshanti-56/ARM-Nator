@@ -636,6 +636,11 @@ export class WorkspacePlayerHostComponent {
     if (snapshot.state.status === 'error' && [VideoPlayer.EmbeddedMpv, VideoPlayer.KsPlayer].includes(this.state.engine())) {
       void this.player.handleAutomaticDiagnostic?.({ code: 'media-decode-error', sourceUrl: this.state.playback()?.streamUrl, attemptToken: this.state.playback()?.playbackAttemptToken });
     }
+    // A live channel never really ends: MPV and KS Player report "ended" when
+    // the provider closes the connection. Reconnect instead of stopping.
+    if (snapshot.state.status === 'ended' && this.state.playback()?.isLive && [VideoPlayer.EmbeddedMpv, VideoPlayer.KsPlayer].includes(this.state.engine())) {
+      void this.player.handleAutomaticDiagnostic?.({ code: 'network-error', sourceUrl: this.state.playback()?.streamUrl, attemptToken: this.state.playback()?.playbackAttemptToken });
+    }
   }
 
   private getEngineAvailability(

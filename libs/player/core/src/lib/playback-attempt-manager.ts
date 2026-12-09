@@ -1,4 +1,5 @@
 import { isDnsFailure, isSourceRejection, isSourceRouteFailure } from './automatic-playback-sources';
+import { LIVE_MAX_ATTEMPTS_PER_EPISODE, LIVE_MAX_AUTOMATIC_REPLACEMENTS, LIVE_TOTAL_BUDGET_MS, isLiveReconnectable, liveRetryDelayMs } from './live-playback-policy';
 
 export type PlaybackKind = 'live' | 'vod';
 export type PlaybackFailureCategory = 'transport' | 'decoder' | 'account' | 'autoplay' | 'drm' | 'resource' | 'unknown';
@@ -117,6 +118,7 @@ export class PlaybackAttemptManager {
     private verified = false;
     private eligible = true;
     private suspendedAtMs: number | null = null;
+    private selectionPlayed = false;
 
     constructor(options: PlaybackAttemptManagerOptions = {}) {
         this.now = options.now ?? Date.now;
@@ -142,7 +144,7 @@ export class PlaybackAttemptManager {
         if (!this.selection) return this.unstarted('deadline');
         if (this.episodeDeadlineAtMs === null) this.episodeDeadlineAtMs = now + this.totalBudgetMs();
         if (now >= this.episodeDeadlineAtMs) return this.unstarted('deadline');
-        if (this.attemptCount >= MAX_ATTEMPTS_PER_EPISODE) return this.unstarted('attempt-limit');
+        if (this.attemptCount >= this.maxAttempts()) return this.unstarted('attempt-limit');
 
         this.attemptCount += 1;
         const attemptDeadlineAtMs = Math.min(now + this.attemptBudgetMs(), this.episodeDeadlineAtMs);
@@ -188,7 +190,7 @@ export class PlaybackAttemptManager {
             this.failureReported = true;
             return this.decision(category, 'stop', 0, attemptNumber, 'episode-deadline');
         }
-        if (attemptNumber >= MAX_ATTEMPTS_PER_EPISODE) {
+        if (attemptNumber >= this.maxAttempts()) {
             this.failureReported = true;
             return this.decision(category, 'stop', 0, attemptNumber, 'attempt-limit');
         }
@@ -211,6 +213,9 @@ export class PlaybackAttemptManager {
         } else if (category === 'transport') {
             action = 'retry';
             reason = 'transport-retry';
+        } else if (this.isLive() && this.selectionPlayed && isLiveReconnectable(category)) {
+            action = 'retry';
+            reason = 'live-reconnect';
         } else if (category === 'account' && input.renewableLinkSupported && this.renewalUsed) {
             reason = 'renewal-already-used';
         }
@@ -220,14 +225,14 @@ export class PlaybackAttemptManager {
             return this.decision(category, action, 0, attemptNumber, reason);
         }
 
-        if (this.automaticActionsAt.length >= MAX_AUTOMATIC_REPLACEMENTS) {
+        if (this.automaticActionsAt.length >= this.maxAutomaticReplacements()) {
             this.failureReported = true;
             return this.decision(category, 'stop', 0, attemptNumber, 'rolling-limit');
         }
 
         let delayMs = 0;
         if (action === 'retry') {
-            const baseDelayMs = this.retryCount === 0 ? 1_000 : 3_000;
+            const baseDelayMs = this.isLive() ? liveRetryDelayMs(this.retryCount) : this.retryCount === 0 ? 1_000 : 3_000;
             const random = Math.min(1, Math.max(0, this.random()));
             delayMs = Math.max(Math.round(baseDelayMs * (0.8 + random * 0.4)), validDuration(input.retryAfterMs));
             if (now + delayMs >= this.episodeDeadlineAtMs) {
@@ -247,7 +252,8 @@ export class PlaybackAttemptManager {
         const now = this.now();
         const mediaTime = Number.isFinite(snapshot.mediaTimeSeconds) ? snapshot.mediaTimeSeconds : null;
         const frames = Number.isFinite(snapshot.presentedFrames) ? snapshot.presentedFrames as number : null;
-        const excluded = Boolean(snapshot.paused || snapshot.seeking || snapshot.autoplayBlocked || snapshot.ended);
+        // Live "ended" means the provider closed the connection: count it as a stall.
+        const excluded = Boolean(snapshot.paused || snapshot.seeking || snapshot.autoplayBlocked || (snapshot.ended && !this.isLive()));
 
         if (excluded) {
             if (this.suspendedAtMs === null) this.suspendedAtMs = now;
@@ -286,6 +292,7 @@ export class PlaybackAttemptManager {
             if (this.lastProgressAtMs !== null && now - this.lastProgressAtMs > STABLE_PROGRESS_GAP_MS) this.stableSinceAtMs = null;
             this.currentAttempt.verified = true;
             this.verified = true;
+            this.selectionPlayed = true;
             this.lastProgressAtMs = now;
             if (!this.episodeClosed && this.stableSinceAtMs === null) this.stableSinceAtMs = now;
         } else {
@@ -338,8 +345,8 @@ export class PlaybackAttemptManager {
             action,
             delayMs,
             attemptNumber,
-            remainingAttempts: Math.max(0, MAX_ATTEMPTS_PER_EPISODE - attemptNumber),
-            rollingRemaining: Math.max(0, MAX_AUTOMATIC_REPLACEMENTS - this.automaticActionsAt.length),
+            remainingAttempts: Math.max(0, this.maxAttempts() - attemptNumber),
+            rollingRemaining: Math.max(0, this.maxAutomaticReplacements() - this.automaticActionsAt.length),
             attemptDeadlineAtMs: this.currentAttempt?.deadlineAtMs ?? null,
             deadlineAtMs,
             remainingMs: deadlineAtMs === null ? null : Math.max(0, deadlineAtMs - now),
@@ -347,7 +354,10 @@ export class PlaybackAttemptManager {
         };
     }
 
-    private totalBudgetMs(): number { return this.selection?.kind === 'live' ? 30_000 : 60_000; }
+    private isLive(): boolean { return this.selection?.kind === 'live'; }
+    private maxAttempts(): number { return this.isLive() ? LIVE_MAX_ATTEMPTS_PER_EPISODE : MAX_ATTEMPTS_PER_EPISODE; }
+    private maxAutomaticReplacements(): number { return this.isLive() ? LIVE_MAX_AUTOMATIC_REPLACEMENTS : MAX_AUTOMATIC_REPLACEMENTS; }
+    private totalBudgetMs(): number { return this.isLive() ? LIVE_TOTAL_BUDGET_MS : 60_000; }
     private attemptBudgetMs(): number { return this.selection?.kind === 'live' ? 12_000 : 20_000; }
 
     private pruneAutomaticActions(now: number): void {
@@ -355,25 +365,15 @@ export class PlaybackAttemptManager {
     }
 
     private resetSelectionBudgets(): void {
-        this.episodeDeadlineAtMs = null;
-        this.attemptCount = 0;
-        this.retryCount = 0;
-        this.renewalUsed = false;
-        this.episodeClosed = false;
-        this.currentAttempt = null;
-        this.failureReported = false;
-        this.automaticActionsAt.length = 0;
-        this.lastProgressAtMs = null;
-        this.stableSinceAtMs = null;
-        this.lastMediaTimeSeconds = null;
-        this.lastPresentedFrames = null;
-        this.frameSeen = false;
-        this.verified = false;
-        this.eligible = true;
-        this.suspendedAtMs = null;
+        this.episodeDeadlineAtMs = null; this.currentAttempt = null; this.automaticActionsAt.length = 0;
+        this.attemptCount = 0; this.retryCount = 0; this.renewalUsed = false; this.episodeClosed = false;
+        this.failureReported = false; this.selectionPlayed = false; this.frameSeen = false; this.verified = false;
+        this.lastProgressAtMs = null; this.stableSinceAtMs = null; this.lastMediaTimeSeconds = null; this.lastPresentedFrames = null;
+        this.eligible = true; this.suspendedAtMs = null;
     }
 
     private closeStableEpisode(): void {
+        if (this.isLive()) this.automaticActionsAt.length = 0; // Live: a reconnect that plays steadily stops counting.
         this.attemptCount = 0;
         this.retryCount = 0;
         this.renewalUsed = false;
