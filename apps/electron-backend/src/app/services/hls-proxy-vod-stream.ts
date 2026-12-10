@@ -1,8 +1,14 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { Readable } from "node:stream";
-import { PROGRESSIVE_VOD_PREFETCH_BYTES, destroyReadableAndWait } from "./hls-proxy-helpers";
+import {
+  PROGRESSIVE_VOD_MAX_CACHE_BYTES,
+  PROGRESSIVE_VOD_PREFETCH_BYTES,
+  destroyReadableAndWait,
+  parseContentRange,
+  readResponseBodyBounded,
+} from "./hls-proxy-helpers";
 import { copyResponseHeaders } from "./hls-proxy-headers";
-import type { ByteRange, ProxyRequestDiagnostics, ProxyResource, ProxySession } from "./hls-proxy-types";
+import type { ByteRange, ByteRangeRequest, ProxyRequestDiagnostics, ProxyResource, ProxySession } from "./hls-proxy-types";
 import type { HlsProxyVodCache } from "./hls-proxy-vod-cache";
 
 export interface StreamProgressiveOpenRangeInput {
@@ -154,4 +160,92 @@ export async function streamProgressiveOpenRange({
   if (clientResult.status === "rejected") {
     throw clientResult.reason;
   }
+}
+
+export interface ServeProgressiveRangeInput {
+  readonly response: ServerResponse;
+  readonly upstream: Response;
+  readonly session: ProxySession;
+  readonly resource: ProxyResource;
+  readonly requestedRange: ByteRangeRequest;
+  readonly requestDiagnostics: ProxyRequestDiagnostics;
+  readonly vodCache: HlsProxyVodCache;
+}
+
+/**
+ * Answers a small, bounded movie byte range from one provider response and
+ * caches it. A provider answer that does not cover the range becomes a 502.
+ */
+export async function serveProgressiveRange({
+  response,
+  upstream,
+  session,
+  resource,
+  requestedRange,
+  requestDiagnostics,
+  vodCache,
+}: ServeProgressiveRangeInput): Promise<void> {
+  const body = await readResponseBodyBounded(
+    upstream,
+    PROGRESSIVE_VOD_MAX_CACHE_BYTES,
+  );
+  if (!body) {
+    response.removeHeader("content-length");
+    response.removeHeader("content-range");
+    response.writeHead(502).end();
+    return;
+  }
+  const contentRange = parseContentRange(
+    upstream.headers.get("content-range"),
+  );
+  if (contentRange) {
+    resource.progressiveVodTotal = contentRange.total;
+  }
+  if (
+    contentRange &&
+    contentRange.start <= requestedRange.start &&
+    body.length === contentRange.end - contentRange.start + 1
+  ) {
+    const clientEnd = Math.min(
+      requestedRange.end ?? contentRange.end,
+      contentRange.total - 1,
+    );
+    if (clientEnd > contentRange.end) {
+      response.removeHeader("content-length");
+      response.removeHeader("content-range");
+      response.writeHead(502).end();
+      return;
+    }
+    const offset = requestedRange.start - contentRange.start;
+    const clientBody = body.subarray(
+      offset,
+      offset + clientEnd - requestedRange.start + 1,
+    );
+    response.setHeader("Content-Length", clientBody.length);
+    response.setHeader(
+      "Content-Range",
+      `bytes ${requestedRange.start}-${clientEnd}/${contentRange.total}`,
+    );
+    response.writeHead(upstream.status);
+    response.end(clientBody);
+    vodCache.storeProgressiveVodCache(
+      session,
+      resource,
+      contentRange,
+      upstream.headers.get("content-type"),
+      body,
+      true,
+      false,
+      requestDiagnostics,
+    );
+    return;
+  }
+  if (contentRange) {
+    response.removeHeader("content-length");
+    response.removeHeader("content-range");
+    response.writeHead(502).end();
+    return;
+  }
+  response.writeHead(upstream.status);
+  response.end(body);
 }

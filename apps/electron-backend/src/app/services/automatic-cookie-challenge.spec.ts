@@ -293,7 +293,7 @@ test("keeps attempt ownership while the release operation still owns a removed s
   try {
     session = await proxy.createAutoSession(`${sourceUrl}/live`, undefined, true, "pending-release");
     const internals = proxy as unknown as {
-      autoAttempts: Map<string, unknown>;
+      autoPreparer: { attempts: Map<string, unknown> };
       releaseOperations: Map<string, Promise<void>>;
       sessions: Map<string, { activeHandlers: Set<Promise<void>> }>;
     };
@@ -306,12 +306,12 @@ test("keeps attempt ownership while the release operation still owns a removed s
     await new Promise<void>((resolve) => setImmediate(resolve));
     assert.equal(proxy.sessionCount, 0);
     assert.ok(internals.releaseOperations.has(session.id));
-    assert.ok(internals.autoAttempts.has("pending-release"), "attempt remains reachable while release owns cleanup");
+    assert.ok(internals.autoPreparer.attempts.has("pending-release"), "attempt remains reachable while release owns cleanup");
 
     finishDrain();
     await releasePending;
     assert.equal(internals.releaseOperations.has(session.id), false);
-    assert.equal(internals.autoAttempts.has("pending-release"), false);
+    assert.equal(internals.autoPreparer.attempts.has("pending-release"), false);
   } finally {
     finishDrain();
     await releasePending?.catch(() => undefined);
