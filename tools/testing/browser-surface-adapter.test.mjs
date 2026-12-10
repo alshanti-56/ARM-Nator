@@ -71,10 +71,23 @@ function fixture() {
       throw Error("unexpected runtime import");
     },
   );
+  const noRuntimeImports = () => {
+    throw Error("unexpected runtime import");
+  };
+  const supportModule = compile(
+    "apps/electron-backend/src/app/services/browser-view.support.ts",
+    noRuntimeImports,
+  );
+  const miniPlayerModule = compile(
+    "apps/electron-backend/src/app/services/browser-view.youtube-mini-player.ts",
+    noRuntimeImports,
+  );
   const backend = compile(
     "apps/electron-backend/src/app/services/browser-view.service.ts",
     (name) => {
       if (name === "node:path") return path;
+      if (name === "./browser-view.support") return supportModule;
+      if (name === "./browser-view.youtube-mini-player") return miniPlayerModule;
       if (name === "./browser-guest-registry") return registryModule;
       if (name === "@arm-nator/shared/interfaces")
         return { BROWSER_VIEW_UPDATE: "BROWSER:UPDATE" };

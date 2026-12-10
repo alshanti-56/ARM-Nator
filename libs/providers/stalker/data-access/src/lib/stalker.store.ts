@@ -6,7 +6,6 @@ import { createLogger } from '@arm-nator/providers/shared/util';
 import {
     PlaylistMeta,
     ResolvedPortalPlayback,
-    describeMovieWork,
     STALKER_REQUEST,
 } from '@arm-nator/shared/interfaces';
 import { StalkerCategoryItem, StalkerItvChannel } from './models';
@@ -29,6 +28,25 @@ import {
 } from './stores/utils';
 import { StalkerAuthApi } from './stalker-auth.api';
 import { getStalkerPortalIdentityFromPlaylist } from './stalker-identity.utils';
+
+import {
+    portalMovieId,
+    seasonId,
+    entityKey,
+    matchesEntity,
+    isSeasonRow,
+    createSeriesDeepLinkItem,
+    isEpisodeRow,
+    createRegularSeriesEpisodes,
+    episodeNumber as readEpisodeNumber,
+    seasonNumber as readSeasonNumber,
+    playbackTitle,
+    readString,
+    numericContentId,
+    episodeTrackingId,
+    filterRowsForParent,
+    errorMessage,
+} from './stalker-store-rows';
 
 export type StalkerContentType = 'itv' | 'vod' | 'series';
 export type StalkerCatalogRow = StalkerItvChannel & Record<string, unknown>;
@@ -148,8 +166,8 @@ export class StalkerStore {
 
     setSelectedItem(item: StalkerCatalogRow | null): void {
         const enrichmentVersion = ++this.tmdbEnrichmentRequestVersion;
-        const previousKey = this.entityKey(this.selectedItem());
-        const nextKey = this.entityKey(item);
+        const previousKey = entityKey(this.selectedItem());
+        const nextKey = entityKey(item);
         if (previousKey !== nextKey) {
             this.seriesRequestVersion += 1;
             this.seriesSeasons.set([]);
@@ -239,7 +257,7 @@ export class StalkerStore {
                 type: 'itv',
             });
             const refreshed = this.rowsFrom(response).find((row) =>
-                this.matchesEntity(row, itemId),
+                matchesEntity(row, itemId),
             );
             this.itvLoadedAt = Date.now();
             if (!refreshed) {
@@ -248,7 +266,7 @@ export class StalkerStore {
 
             const rows = this.getPaginatedContent();
             const index = rows.findIndex((row) =>
-                this.matchesEntity(row, itemId),
+                matchesEntity(row, itemId),
             );
             if (index >= 0) {
                 const nextRows = [...rows];
@@ -256,7 +274,7 @@ export class StalkerStore {
                 this.getPaginatedContent.set(nextRows);
             }
             const selected = this.selectedItem();
-            if (selected && this.matchesEntity(selected, itemId)) {
+            if (selected && matchesEntity(selected, itemId)) {
                 this.selectedItem.set(refreshed);
             }
             return refreshed;
@@ -292,7 +310,7 @@ export class StalkerStore {
 
         try {
             const cachedItem = this.getPaginatedContent().find((row) =>
-                this.matchesEntity(row, normalizedItemId),
+                matchesEntity(row, normalizedItemId),
             );
             if (cachedItem) {
                 this.setSelectedItem(cachedItem);
@@ -310,7 +328,7 @@ export class StalkerStore {
                 },
             );
             let catalogItem = this.rowsFrom(catalogResponse).find((row) =>
-                this.matchesEntity(row, normalizedItemId),
+                matchesEntity(row, normalizedItemId),
             );
             const totalItems = Number(catalogResponse.js?.total_items ?? 0);
             const reportedPageSize = Number(
@@ -337,7 +355,7 @@ export class StalkerStore {
                 );
                 const pageRows = this.rowsFrom(nextPage);
                 catalogItem = pageRows.find((row) =>
-                    this.matchesEntity(row, normalizedItemId),
+                    matchesEntity(row, normalizedItemId),
                 );
                 if (pageRows.length === 0) break;
             }
@@ -350,18 +368,18 @@ export class StalkerStore {
             // catalog item itself. Do not mistake a season row for the show.
             const response = await this.request(playlist, 'get_ordered_list', {
                 type,
-                movie_id: this.portalMovieId(normalizedItemId),
+                movie_id: portalMovieId(normalizedItemId),
                 p: 1,
             });
             const detailRows = this.rowsFrom(response);
             const item =
                 detailRows.find(
                     (row) =>
-                        this.matchesEntity(row, normalizedItemId) &&
-                        (type === 'vod' || !this.isSeasonRow(row)),
+                        matchesEntity(row, normalizedItemId) &&
+                        (type === 'vod' || !isSeasonRow(row)),
                 ) ??
                 (type === 'series'
-                    ? this.createSeriesDeepLinkItem(
+                    ? createSeriesDeepLinkItem(
                           detailRows,
                           normalizedItemId,
                       )
@@ -369,7 +387,7 @@ export class StalkerStore {
             if (item) this.setSelectedItem(item);
             return item ?? null;
         } catch (cause) {
-            this.loadError.set(this.errorMessage(cause));
+            this.loadError.set(errorMessage(cause));
             return null;
         }
     }
@@ -381,7 +399,7 @@ export class StalkerStore {
         const playlist = this.currentPlaylist();
         if (!playlist) return [];
 
-        const itemKey = this.entityKey(item);
+        const itemKey = entityKey(item);
         const requestVersion = ++this.seriesRequestVersion;
         this.seriesSeasons.set([]);
         this.seriesEpisodes.set([]);
@@ -391,7 +409,7 @@ export class StalkerStore {
         try {
             const response = await this.request(playlist, 'get_ordered_list', {
                 type: requestType,
-                movie_id: this.portalMovieId(item),
+                movie_id: portalMovieId(item),
                 p: 1,
             });
             if (!this.isCurrentSeriesRequest(itemKey, requestVersion)) {
@@ -399,16 +417,16 @@ export class StalkerStore {
             }
 
             const rows = this.rowsFrom(response);
-            const result = this.filterRowsForParent(
-                rows.filter((row) => this.isSeasonRow(row)),
+            const result = filterRowsForParent(
+                rows.filter((row) => isSeasonRow(row)),
                 item,
             );
             this.seriesSeasons.set(result);
             return result;
         } catch (cause) {
             if (this.isCurrentSeriesRequest(itemKey, requestVersion)) {
-                this.seriesLoadError.set(this.errorMessage(cause));
-                this.loadError.set(this.errorMessage(cause));
+                this.seriesLoadError.set(errorMessage(cause));
+                this.loadError.set(errorMessage(cause));
             }
             return [];
         } finally {
@@ -426,14 +444,14 @@ export class StalkerStore {
         const playlist = this.currentPlaylist();
         if (!playlist) return [];
 
-        const itemKey = this.entityKey(item);
-        const seasonKey = this.seasonId(season);
+        const itemKey = entityKey(item);
+        const seasonKey = seasonId(season);
         const requestVersion = ++this.seriesRequestVersion;
         this.seriesEpisodes.set([]);
         this.seriesLoadError.set(null);
         this.isSeriesEpisodesLoading.set(true);
 
-        const regularEpisodes = this.createRegularSeriesEpisodes(item, season);
+        const regularEpisodes = createRegularSeriesEpisodes(item, season);
         if (regularEpisodes) {
             if (this.isCurrentSeriesRequest(itemKey, requestVersion)) {
                 this.seriesEpisodes.set(regularEpisodes);
@@ -445,7 +463,7 @@ export class StalkerStore {
         try {
             const response = await this.request(playlist, 'get_ordered_list', {
                 type: requestType === 'series' ? 'vod' : requestType,
-                movie_id: this.portalMovieId(item),
+                movie_id: portalMovieId(item),
                 season_id: seasonKey,
                 p: 1,
             });
@@ -453,8 +471,8 @@ export class StalkerStore {
                 return [];
             }
 
-            const episodes = this.filterRowsForParent(
-                this.rowsFrom(response).filter((row) => this.isEpisodeRow(row)),
+            const episodes = filterRowsForParent(
+                this.rowsFrom(response).filter((row) => isEpisodeRow(row)),
                 item,
                 seasonKey,
             );
@@ -462,8 +480,8 @@ export class StalkerStore {
             return episodes;
         } catch (cause) {
             if (this.isCurrentSeriesRequest(itemKey, requestVersion)) {
-                this.seriesLoadError.set(this.errorMessage(cause));
-                this.loadError.set(this.errorMessage(cause));
+                this.seriesLoadError.set(errorMessage(cause));
+                this.loadError.set(errorMessage(cause));
             }
             return [];
         } finally {
@@ -498,7 +516,7 @@ export class StalkerStore {
             throw new Error('This item has no playable stream command');
         }
 
-        const episodeNumber = this.episodeNumber(playableItem);
+        const episodeNumber = readEpisodeNumber(playableItem);
         let staticStreamUrl =
             episodeNumber === undefined
                 ? resolveStalkerStaticPlaybackUrl(playableItem, command)
@@ -596,17 +614,17 @@ export class StalkerStore {
             normalizedStreamUrl,
         );
         const portalOrigin = getStalkerPortalOrigin(effectivePlaylist);
-        const parentId = this.numericContentId(playableItem);
+        const parentId = numericContentId(playableItem);
         const isEpisode = episodeNumber !== undefined;
 
-        const seasonNumber = isEpisode ? this.seasonNumber(item) : undefined;
+        const seasonNumber = isEpisode ? readSeasonNumber(item) : undefined;
         const viewing = selectedContentType === 'itv' ? null : optionalStalkerViewingItem(effectivePlaylist._id, playableItem, { episodeNumber, seasonNumber, categoryId: this.selectedCategoryId() ?? '*' });
         return {
             ...(viewing ? { itemIdentity: viewing.identity, seriesIdentity: viewing.seriesIdentity, work: viewing.work, historyContext: viewing.activity } : {}),
             streamUrl: normalizedStreamUrl,
             seekPreviews: readProviderSeekPreviews(playableItem),
-            title: this.playbackTitle(playableItem),
-            thumbnail: this.readString(
+            title: playbackTitle(playableItem),
+            thumbnail: readString(
                 playableItem,
                 'cover',
                 'stream_icon',
@@ -640,12 +658,12 @@ export class StalkerStore {
                     : {
                           playlistId: effectivePlaylist._id,
                           contentXtreamId: isEpisode
-                              ? this.episodeTrackingId(item, episodeNumber)
+                              ? episodeTrackingId(item, episodeNumber)
                               : parentId,
                           contentType: isEpisode ? 'episode' : 'vod',
                           seriesXtreamId: isEpisode ? parentId : undefined,
                           seasonNumber: isEpisode
-                              ? this.seasonNumber(item)
+                              ? readSeasonNumber(item)
                               : undefined,
                           episodeNumber,
                       },
@@ -672,7 +690,7 @@ export class StalkerStore {
         this.loadingPromise = this.loadContentRequest(playlist, append, version)
             .catch((cause) => {
                 if (version === this.requestVersion) {
-                    this.loadError.set(this.errorMessage(cause));
+                    this.loadError.set(errorMessage(cause));
                 }
             })
             .finally(() => {
@@ -1027,222 +1045,14 @@ export class StalkerStore {
             : '';
     }
 
-    private portalMovieId(row: StalkerCatalogRow | string): string {
-        const raw =
-            typeof row === 'string'
-                ? row
-                : String(
-                      row.movie_id ??
-                          row.series_id ??
-                          row.id ??
-                          row.stream_id ??
-                          '',
-                  );
-        return raw.split(':')[0].trim();
-    }
-
-    private seasonId(row: StalkerCatalogRow): string {
-        return String(row['season_id'] ?? row.id ?? '').trim();
-    }
-
-    private entityKey(row: StalkerCatalogRow | null): string {
-        return row ? this.portalMovieId(row) : '';
-    }
-
-    private matchesEntity(
-        row: StalkerCatalogRow,
-        requestedId: string,
-    ): boolean {
-        const requested = this.portalMovieId(requestedId);
-        return this.entityKey(row) === requested;
-    }
-
     private isCurrentSeriesRequest(
         itemKey: string,
         requestVersion: number,
     ): boolean {
         return (
             requestVersion === this.seriesRequestVersion &&
-            itemKey === this.entityKey(this.selectedItem())
+            itemKey === entityKey(this.selectedItem())
         );
-    }
-
-    private isSeasonRow(row: StalkerCatalogRow): boolean {
-        return (
-            row['is_season'] === true ||
-            Array.isArray(row['series']) ||
-            row['season_number'] !== undefined
-        );
-    }
-
-    private createSeriesDeepLinkItem(
-        rows: StalkerCatalogRow[],
-        requestedId: string,
-    ): StalkerCatalogRow | null {
-        const season = rows.find(
-            (row) =>
-                this.matchesEntity(row, requestedId) && this.isSeasonRow(row),
-        );
-        if (!season) return null;
-
-        const title = this.readString(
-            season,
-            'series_title',
-            'series_name',
-            'o_name',
-        );
-        return {
-            ...season,
-            id: this.portalMovieId(requestedId),
-            series_id: this.portalMovieId(requestedId),
-            name: title || `Series ${this.portalMovieId(requestedId)}`,
-            o_name: title || `Series ${this.portalMovieId(requestedId)}`,
-        };
-    }
-
-    private isEpisodeRow(row: StalkerCatalogRow): boolean {
-        return (
-            row['is_episode'] === true ||
-            row['episode_num'] !== undefined ||
-            row['series_number'] !== undefined
-        );
-    }
-
-    private createRegularSeriesEpisodes(
-        item: StalkerCatalogRow,
-        season: StalkerCatalogRow,
-    ): StalkerCatalogRow[] | null {
-        const rawEpisodes = season['series'];
-        if (!Array.isArray(rawEpisodes)) {
-            return null;
-        }
-
-        const parentId = this.portalMovieId(item);
-        const seasonKey = this.seasonId(season);
-        const command = String(season.cmd ?? '').trim();
-
-        return rawEpisodes
-            .map((rawEpisode) => {
-                const source =
-                    rawEpisode && typeof rawEpisode === 'object'
-                        ? (rawEpisode as Record<string, unknown>)
-                        : {};
-                const episodeNumber = Number(
-                    source['episode_num'] ??
-                        source['series_number'] ??
-                        rawEpisode,
-                );
-                return { source, episodeNumber };
-            })
-            .filter(({ episodeNumber }) => Number.isFinite(episodeNumber))
-            .map(({ source, episodeNumber }) => ({
-                ...season,
-                ...source,
-                id: `${parentId}:${seasonKey}:${episodeNumber}`,
-                name:
-                    String(source['name'] ?? source['title'] ?? '').trim() ||
-                    `Episode ${episodeNumber}`,
-                o_name:
-                    String(
-                        source['o_name'] ??
-                            source['name'] ??
-                            source['title'] ??
-                            '',
-                    ).trim() || `Episode ${episodeNumber}`,
-                cmd: command,
-                series_title: String(item['o_name'] ?? item.name ?? '').trim(),
-                series_id: parentId,
-                season_id: seasonKey,
-                episode_num: episodeNumber,
-                series_number: episodeNumber,
-                is_episode: true,
-                is_regular_series_episode: true,
-            }));
-    }
-
-    private episodeNumber(row: StalkerCatalogRow): number | undefined {
-        const raw = row['series_number'] ?? row['episode_num'];
-        if (raw === undefined || raw === null || String(raw).trim() === '') {
-            return undefined;
-        }
-
-        const number = Number(raw);
-        return Number.isFinite(number) ? number : undefined;
-    }
-
-    private seasonNumber(row: StalkerCatalogRow): number | undefined {
-        const raw = row['season_number'] ?? row['season_id'];
-        if (raw === undefined || raw === null) return undefined;
-
-        const parts = String(raw).split(':');
-        const number = Number(parts[parts.length - 1]);
-        return Number.isFinite(number) ? number : undefined;
-    }
-
-    private playbackTitle(row: StalkerCatalogRow): string {
-        const title = this.readString(row, 'o_name', 'name', 'title');
-        const seriesTitle = this.readString(row, 'series_title', 'series_name');
-        return seriesTitle && this.episodeNumber(row) !== undefined
-            ? `${seriesTitle} - ${title}`
-            : title || 'Live TV';
-    }
-
-    private readString(row: StalkerCatalogRow, ...keys: string[]): string {
-        for (const key of keys) {
-            const value = row[key];
-            if (value !== null && value !== undefined && String(value).trim()) {
-                return String(value).trim();
-            }
-        }
-        return '';
-    }
-
-    private numericContentId(row: StalkerCatalogRow): number {
-        const raw = this.portalMovieId(row);
-        const numeric = Number(raw);
-        return Number.isSafeInteger(numeric) && numeric > 0
-            ? numeric
-            : this.stableNumericId(raw || String(row.id ?? 'content'));
-    }
-
-    private episodeTrackingId(
-        row: StalkerCatalogRow,
-        episodeNumber: number | undefined,
-    ): number {
-        return this.stableNumericId(
-            `${this.portalMovieId(row)}:${this.seasonNumber(row) ?? 0}:${episodeNumber ?? 0}`,
-        );
-    }
-
-    private stableNumericId(value: string): number {
-        let hash = 0;
-        for (let index = 0; index < value.length; index += 1) {
-            hash = (hash * 31 + value.charCodeAt(index)) | 0;
-        }
-        return Math.abs(hash) || 1;
-    }
-
-    private filterRowsForParent(
-        rows: StalkerCatalogRow[],
-        item: StalkerCatalogRow,
-        seasonKey?: string,
-    ): StalkerCatalogRow[] {
-        const parentId = this.portalMovieId(item);
-        return rows.filter((row) => {
-            const rowParent = String(
-                row['movie_id'] ?? row['series_id'] ?? row['video_id'] ?? '',
-            ).trim();
-            const rowSeason = String(
-                row['season_id'] ?? row['season'] ?? '',
-            ).trim();
-            if (rowParent && this.portalMovieId(rowParent) !== parentId) {
-                return false;
-            }
-            if (seasonKey && rowSeason && rowSeason !== seasonKey) {
-                return false;
-            }
-            return true;
-        });
     }
 
     private shouldRefreshItvPlayback(streamUrl: string): boolean {
@@ -1262,10 +1072,6 @@ export class StalkerStore {
         } catch {
             return false;
         }
-    }
-
-    private errorMessage(cause: unknown): string {
-        return cause instanceof Error ? cause.message : String(cause);
     }
 
     private resetContent(): void {

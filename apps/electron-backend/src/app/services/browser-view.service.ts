@@ -1,4 +1,3 @@
-/* eslint-disable max-lines -- keeps the two related embedded-view lifecycles together. */
 import { WebContentsView, shell, session } from 'electron';
 import { join } from 'node:path';
 import type {
@@ -6,7 +5,6 @@ import type {
     BrowserViewBounds,
     BrowserViewBoundsTarget,
     BrowserViewCommand,
-    BrowserViewDisplayMode,
     BrowserViewEmbeddedCommand,
     BrowserViewMode,
     BrowserViewState,
@@ -14,14 +12,21 @@ import type {
 import { BROWSER_VIEW_UPDATE } from '@arm-nator/shared/interfaces';
 import { BrowserGuestRegistry, type BrowserSurface } from './browser-guest-registry';
 import { toNativeViewBounds } from './embedded-mpv-bounds.util';
+import {
+    BROWSER_PARTITION,
+    DEFAULT_BROWSER_URL,
+    DEFAULT_YOUTUBE_URL,
+    MINI_PLAYER_MAX_WIDTH,
+    MINI_PLAYER_MIN_WIDTH,
+    MINI_PLAYER_MARGIN,
+    MINI_PLAYER_CONTROL_HEIGHT,
+    YOUTUBE_MINI_PLAYER_CSS,
+    normalizeUrl,
+    clampBounds,
+    type ManagedBrowserView,
+} from './browser-view.support';
+import { toggleYoutubeNativeMiniPlayer } from './browser-view.youtube-mini-player';
 
-const BROWSER_PARTITION = 'persist:arm-nator-browser';
-const DEFAULT_BROWSER_URL = 'https://duckduckgo.com/';
-const DEFAULT_YOUTUBE_URL = 'https://www.youtube.com/';
-const MINI_PLAYER_MAX_WIDTH = 420;
-const MINI_PLAYER_MIN_WIDTH = 280;
-const MINI_PLAYER_MARGIN = 24;
-const MINI_PLAYER_CONTROL_HEIGHT = 36;
 const YOUTUBE_AD_FILTER_PRELOAD = join(
     __dirname,
     'assets',
@@ -29,116 +34,6 @@ const YOUTUBE_AD_FILTER_PRELOAD = join(
 );
 
 export const browserGuestRegistry = new BrowserGuestRegistry(YOUTUBE_AD_FILTER_PRELOAD);
-
-const YOUTUBE_MINI_PLAYER_CSS = `
-    html, body {
-        background: #000 !important;
-        overflow: hidden !important;
-    }
-    #masthead-container,
-    ytd-masthead,
-    #guide,
-    tp-yt-app-drawer,
-    #below,
-    #secondary,
-    #comments,
-    #chat,
-    ytd-watch-metadata,
-    ytd-live-chat-frame,
-    #player-ads,
-    ytd-ad-slot-renderer {
-        display: none !important;
-    }
-    ytd-watch-flexy,
-    #page-manager,
-    #content,
-    #columns,
-    #primary,
-    #player,
-    #player-container-outer,
-    #movie_player {
-        width: 100% !important;
-        height: 100% !important;
-        max-width: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-    #player,
-    #player-container-outer,
-    #movie_player {
-        display: block !important;
-    }
-    #movie_player {
-        position: fixed !important;
-        inset: 0 !important;
-        z-index: 999999 !important;
-    }
-`;
-
-function isYouTubeHost(hostname: string): boolean {
-    const host = hostname.toLowerCase();
-    return (
-        host === 'youtube.com' ||
-        host.endsWith('.youtube.com') ||
-        host === 'youtu.be' ||
-        host.endsWith('.youtu.be')
-    );
-}
-
-function isYouTubeAuthenticationHost(hostname: string): boolean {
-    return hostname.toLowerCase() === 'accounts.google.com';
-}
-
-function normalizeUrl(value: string, mode: BrowserViewMode): string {
-    const candidate = value.trim();
-    const withProtocol = /^[a-z][a-z\d+.-]*:/i.test(candidate)
-        ? candidate
-        : `https://${candidate}`;
-    const parsed = new URL(withProtocol);
-
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-        throw new Error('Only HTTP and HTTPS pages can be opened here.');
-    }
-
-    if (
-        mode === 'youtube' &&
-        !isYouTubeHost(parsed.hostname) &&
-        !isYouTubeAuthenticationHost(parsed.hostname)
-    ) {
-        throw new Error(
-            'YouTube mode only allows YouTube pages and Google sign-in.'
-        );
-    }
-
-    return parsed.toString();
-}
-
-function clampBounds(bounds: BrowserViewBounds): BrowserViewBounds {
-    return {
-        x: Math.max(0, Math.round(bounds.x)),
-        y: Math.max(0, Math.round(bounds.y)),
-        width: Math.max(1, Math.round(bounds.width)),
-        height: Math.max(1, Math.round(bounds.height)),
-    };
-}
-
-interface ManagedBrowserView {
-    readonly mode: BrowserViewMode;
-    readonly owner: Electron.BrowserWindow;
-    readonly view: BrowserSurface;
-    bounds: BrowserViewBounds;
-    displayMode: BrowserViewDisplayMode;
-    isFullscreen: boolean;
-    error: string;
-    isParked: boolean;
-    miniPlayerCssKey?: string;
-    parkingPromise?: Promise<void>;
-    wasMutedBeforeParking?: boolean;
-    wasPlayingBeforeParking?: boolean;
-    ownsWindowFullscreen?: boolean;
-    preFullscreenBounds?: BrowserViewBounds;
-    fullscreenCssKey?: string;
-}
 
 export class BrowserViewService {
     private activeView: ManagedBrowserView | null = null;
@@ -579,109 +474,7 @@ export class BrowserViewService {
             return;
         }
 
-        if (view.view.webContents.isDestroyed()) {
-            return;
-        }
-
-        try {
-            const toggled = await view.view.webContents.executeJavaScript(
-                `
-                    (async () => {
-                        const isMiniPlayerButton = element => {
-                            if (!(element instanceof HTMLElement)) {
-                                return false;
-                            }
-                            if (element.closest('#arm-nator-player-controls')) {
-                                return false;
-                            }
-                            const label = [
-                                element.getAttribute('aria-label'),
-                                element.getAttribute('title'),
-                                element.textContent,
-                            ]
-                                .filter(Boolean)
-                                .join(' ')
-                                .toLowerCase();
-                            return (
-                                element.classList.contains('ytp-miniplayer-button') ||
-                                label.includes('miniplayer') ||
-                                label.includes('mini player')
-                            );
-                        };
-
-                        const directButton = Array.from(
-                            document.querySelectorAll('button, [role="button"]')
-                        ).find(isMiniPlayerButton);
-                        if (directButton instanceof HTMLElement) {
-                            directButton.click();
-                            return true;
-                        }
-
-                        const player = document.querySelector('#movie_player');
-                        if (!(player instanceof HTMLElement)) {
-                            return false;
-                        }
-                        const playerBounds = player.getBoundingClientRect();
-                        return {
-                            x: Math.round(playerBounds.left + playerBounds.width / 2),
-                            y: Math.round(playerBounds.top + playerBounds.height / 2),
-                        };
-                    })()
-                `,
-                true
-            );
-
-            if (toggled === true) {
-                return;
-            }
-            if (
-                !toggled ||
-                typeof toggled !== 'object' ||
-                typeof toggled.x !== 'number' ||
-                typeof toggled.y !== 'number'
-            ) {
-                if (!toggled) {
-                    view.error =
-                        'YouTube did not expose its Miniplayer control on this page.';
-                    this.publish('failed', view);
-                }
-                return;
-            }
-
-            view.view.webContents.sendInputEvent({
-                type: 'mouseDown',
-                x: toggled.x,
-                y: toggled.y,
-                button: 'right',
-                clickCount: 1,
-            });
-            view.view.webContents.sendInputEvent({
-                type: 'mouseUp',
-                x: toggled.x,
-                y: toggled.y,
-                button: 'right',
-                clickCount: 1,
-            });
-            await new Promise(resolve => setTimeout(resolve, 180));
-            const menuItem = await view.view.webContents.executeJavaScript(
-                `Array.from(document.querySelectorAll('[role="menuitem"], .ytp-contextmenu-item')).find(element => element.textContent?.trim().toLowerCase() === 'miniplayer') !== undefined`,
-                true
-            );
-            if (menuItem) {
-                await view.view.webContents.executeJavaScript(
-                    `Array.from(document.querySelectorAll('[role="menuitem"], .ytp-contextmenu-item')).find(element => element.textContent?.trim().toLowerCase() === 'miniplayer')?.click()`,
-                    true
-                );
-                return;
-            }
-
-            view.error =
-                'YouTube did not expose its Miniplayer control on this page.';
-            this.publish('failed', view);
-        } catch (error) {
-            view.error = error instanceof Error ? error.message : String(error);
-            this.publish('failed', view);
-        }
+        await toggleYoutubeNativeMiniPlayer(view, () => this.publish('failed', view));
     }
 
     private async toggleYoutubeFullscreen(): Promise<void> {

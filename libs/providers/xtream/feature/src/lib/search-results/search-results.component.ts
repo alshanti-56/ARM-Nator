@@ -83,78 +83,19 @@ import {
   STRUCTURED_SEARCH_GENRE_OPTIONS,
   structuredSearchYearOptions,
 } from "./structured-search.util";
+import {
+    type TmdbStructuredSearchQuery,
+    GLOBAL_SEARCH_PAGE_SIZE,
+    PLAYLIST_SEARCH_PAGE_SIZE,
+    TMDB_SEARCH_MIN_LENGTH,
+    titleMatchesSearch,
+    mergeSearchResults,
+    groupResultsByPlaylistId,
+} from './search-results.utils';
 
 interface SearchResultsData {
   isGlobalSearch: boolean;
   initialQuery?: string;
-}
-
-interface GlobalSearchResultGroup {
-  playlistId: string;
-  playlistName: string;
-  items: XtreamSearchResultItem[];
-}
-
-interface TmdbStructuredSearchQuery {
-  titleQuery: string;
-  actorQuery: string;
-  year: number | null;
-  genres: string[];
-}
-
-const GLOBAL_SEARCH_PAGE_SIZE = 100;
-const PLAYLIST_SEARCH_PAGE_SIZE = 50;
-const TMDB_SEARCH_MIN_LENGTH = 2;
-
-function resultIdentity(item: XtreamSearchResultItem): string {
-  return `${item.playlist_id ?? ""}:${item.type}:${item.xtream_id}`;
-}
-
-function titleMatchesSearch(title: string, query: string): boolean {
-  const wanted = normalizeTitleKeys(query).base;
-  if (!wanted) {
-    return true;
-  }
-  const candidate = normalizeTitleKeys(title);
-  return candidate.exact.includes(wanted) || candidate.base.includes(wanted);
-}
-
-function mergeSearchResults(
-  primary: XtreamSearchResultItem[],
-  additional: XtreamSearchResultItem[],
-): XtreamSearchResultItem[] {
-  const seen = new Set(primary.map(resultIdentity));
-  return [
-    ...primary,
-    ...additional.filter((item) => {
-      const key = resultIdentity(item);
-      if (seen.has(key)) {
-        return false;
-      }
-      seen.add(key);
-      return true;
-    }),
-  ];
-}
-
-function groupResultsByPlaylistId(
-  items: XtreamSearchResultItem[],
-): GlobalSearchResultGroup[] {
-  const groups = new Map<string, GlobalSearchResultGroup>();
-
-  for (const item of items) {
-    const playlistId = String(item.playlist_id ?? "unknown");
-    const playlistName = String(item.playlist_name ?? playlistId);
-    const group = groups.get(playlistId) ?? {
-      playlistId,
-      playlistName,
-      items: [],
-    };
-    group.items.push(item);
-    groups.set(playlistId, group);
-  }
-
-  return [...groups.values()];
 }
 
 @Component({
