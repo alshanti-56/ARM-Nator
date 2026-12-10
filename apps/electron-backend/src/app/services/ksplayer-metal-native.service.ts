@@ -1,410 +1,72 @@
-import { powerSaveBlocker, app } from "electron";
-import { existsSync, readFileSync } from "fs";
-import { createRequire } from "module";
+import {
+  powerSaveBlocker,
+} from "electron";
+import {
+  existsSync,
+  readFileSync,
+} from "fs";
+import {
+  createRequire,
+} from "module";
 import path from "path";
 import App from "../app";
-import { playbackDiagnostics } from "./playback-diagnostics.service";
-import { nativeProgressivePlaybackUrl } from "./progressive-response-recovery";
 import {
-  EmbeddedMpvAudioTrack,
+  playbackDiagnostics,
+} from "./playback-diagnostics.service";
+import {
+  nativeProgressivePlaybackUrl,
+} from "./progressive-response-recovery";
+import {
   EmbeddedMpvBounds,
   EmbeddedMpvSession,
-  EmbeddedMpvSessionStatus,
-  EmbeddedMpvSubtitleTrack,
   KsPlayerMetalControls,
-  KsPlayerMetalSession,
   KsPlayerMetalSupport,
   KSPLAYER_METAL_SESSION_UPDATE,
   PlayerSubtitleSettings,
   PlayerPictureSettings,
 } from "@arm-nator/shared/interfaces";
-import { toNativeViewBounds } from "./embedded-mpv-bounds.util";
 import {
-  EMPTY_KSPLAYER_METAL_CONTROLS,
-  normalizeKsPlayerMetalControls,
-} from "./ksplayer-metal-controls";
+  toNativeViewBounds,
+} from "./embedded-mpv-bounds.util";
+import { BACKEND, DEFAULT_CONTROLS, POLL_INTERVAL_MS } from "./ksplayer-metal-native.constants";
+import type {
+  KsPlayerMetalRuntimeSession,
+  NativeKsPlayerMetalAddon,
+  NativeKsPlayerMetalLiveEmbeddingDiagnostic,
+  NativeKsPlayerMetalOperationResult,
+  RendererLifecycleWatch,
+} from "./ksplayer-metal-native.types";
+import {
+  assertNativeOperation,
+  hasOwnHeader,
+  isLiveEmbeddingDiagnostic,
+  getKsPlayerMetalAddonCandidatePaths,
+  isRecord,
+  isValidAspectOverride,
+  isValidPicture,
+  nativeOperationFailureReason,
+  normalizePicture,
+  normalizeSupport,
+  stringifyError,
+} from "./ksplayer-metal-native.util";
+import {
+  buildKsPlayerMetalSessionPayload,
+  createClosedKsPlayerMetalSession,
+  createPlaceholderKsPlayerMetalSession,
+} from "./ksplayer-metal-native.session-payload";
 
-const BACKEND = "ksplayer-metal" as const;
-const POLL_INTERVAL_MS = 500;
-
-const DEFAULT_PICTURE = {
-  brightness: 0,
-  contrast: 0,
-  blackLevel: 0,
-  saturation: 0,
-  gamma: 0,
-} as const;
-
-const DEFAULT_CONTROLS = EMPTY_KSPLAYER_METAL_CONTROLS;
-
-export interface NativeKsPlayerMetalSessionSnapshot extends Partial<EmbeddedMpvSession> {
-  backend: "ksplayer-metal";
-  status?: EmbeddedMpvSessionStatus;
-  state?: string;
-  paused?: boolean;
-  resolution?: {
-    width?: number;
-    height?: number;
-  } | null;
-  message?: string;
-  embedding?: NativeKsPlayerMetalLiveEmbeddingDiagnostic | null;
-}
-
-interface NativeKsPlayerMetalOperationResult {
-  ok?: boolean;
-  reason?: string;
-  message?: string;
-}
-
-/**
- * Additive build-smoke result for the native frame-layout path. It is never
- * invoked by normal playback; the optional addon method keeps older v1
- * runtimes loadable while a freshly built runtime can prove embedding safety.
- */
-export interface NativeKsPlayerMetalEmbeddingDiagnostic {
-  ok: boolean;
-  reason?: string;
-  initialFrame: {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-  };
-  updatedFrame: {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-  };
-  childCountAfterAttach: number;
-  childCountAfterDispose: number;
-}
-
-export interface NativeKsPlayerMetalFrameSnapshot {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-export interface NativeKsPlayerMetalViewIdentity {
-  className: string;
-  role: string;
-}
-
-export interface NativeKsPlayerMetalViewSnapshot {
-  className: string;
-  frame: NativeKsPlayerMetalFrameSnapshot;
-  bounds: NativeKsPlayerMetalFrameSnapshot;
-  isFlipped: boolean;
-  isHidden: boolean;
-  childCount: number;
-  superview?: NativeKsPlayerMetalViewIdentity | null;
-}
-
-export interface NativeKsPlayerMetalLayerSnapshot {
-  className: string;
-  frame: NativeKsPlayerMetalFrameSnapshot;
-  bounds: NativeKsPlayerMetalFrameSnapshot;
-  drawableSize: {
-    width: number;
-    height: number;
-  };
-  isHidden: boolean;
-  contentsScale: number;
-}
-
-/**
- * Geometry-only live evidence for an Electron-hosted KSPlayer view. This is
- * intentionally additive and excludes URL/header data even though normal
- * playback snapshots retain their established streamUrl compatibility field.
- */
-export interface NativeKsPlayerMetalLiveEmbeddingDiagnostic {
-  available: boolean;
-  ok: boolean;
-  sessionId?: string | null;
-  phase: string;
-  requestedBounds?: NativeKsPlayerMetalFrameSnapshot | null;
-  host?: NativeKsPlayerMetalViewSnapshot | null;
-  container?: NativeKsPlayerMetalViewSnapshot | null;
-  playerView?: NativeKsPlayerMetalViewSnapshot | null;
-  metalPlayView?: NativeKsPlayerMetalViewSnapshot | null;
-  metalLayer?: NativeKsPlayerMetalLayerSnapshot | null;
-  childCounts: {
-    hostBeforeAttach?: number | null;
-    hostAfterAttach?: number | null;
-    containerBeforePlayerAttach?: number | null;
-    containerAfterPlayerAttach?: number | null;
-    containerAfterPlayerDispose?: number | null;
-    hostAfterDispose?: number | null;
-  };
-  reason?: string | null;
-}
-
-export interface NativeKsPlayerMetalAddon {
-  getSupport(): KsPlayerMetalSupport;
-  prepare(): KsPlayerMetalSupport | NativeKsPlayerMetalOperationResult | void;
-  diagnoseEmbedding?():
-    NativeKsPlayerMetalEmbeddingDiagnostic | NativeKsPlayerMetalOperationResult;
-  getEmbeddingDiagnostic?(
-    sessionId?: string,
-  ):
-    | NativeKsPlayerMetalLiveEmbeddingDiagnostic
-    | NativeKsPlayerMetalOperationResult;
-  createSession(
-    sessionId: string,
-    nativeHandle: Buffer,
-    bounds: EmbeddedMpvBounds,
-  ): unknown;
-  load(
-    sessionId: string,
-    url: string,
-    headers: Record<string, string>,
-  ): unknown;
-  setBounds(sessionId: string, bounds: EmbeddedMpvBounds): unknown;
-  setPaused(sessionId: string, paused: boolean): unknown;
-  seek(sessionId: string, seconds: number): unknown;
-  setVolume(sessionId: string, volume: number): unknown;
-  setAudioTrack(sessionId: string, trackId: number): unknown;
-  setSubtitleTrack(sessionId: string, trackId: number): unknown;
-  setSubtitleFile(sessionId: string, filePath: string): unknown;
-  setSubtitleSettings(sessionId: string, settingsJSON: string): unknown;
-  setPlaybackSpeed(sessionId: string, speed: number): unknown;
-  setDisplayMode(sessionId: string, mode: string): unknown;
-  setAspect?(sessionId: string, aspect: string): unknown;
-  setPicture?(sessionId: string, pictureJSON: string): unknown;
-  getSupportedControls(sessionId?: string): KsPlayerMetalControls;
-  getSnapshot(sessionId: string): NativeKsPlayerMetalSessionSnapshot | null;
-  disposeSession(sessionId: string): unknown;
-  disposeAll(): unknown;
-}
-
-interface KsPlayerMetalRuntimeSession {
-  id: string;
-  title: string;
-  streamUrl: string;
-  volume: number;
-  startedAt: string;
-  updatedAt: string;
-  lastPayloadKey: string;
-  lastStatus: EmbeddedMpvSessionStatus | null;
-}
-
-interface RendererLifecycleWatch {
-  window: Electron.BrowserWindow;
-  webContents: Electron.WebContents;
-  onRenderProcessGone: (
-    event: Electron.Event,
-    details: Electron.RenderProcessGoneDetails,
-  ) => void;
-  onDidNavigate: () => void;
-  onWebContentsDestroyed: () => void;
-  onWindowClosed: () => void;
-}
-
-function dedupe(paths: string[]): string[] {
-  return [...new Set(paths.filter(Boolean))];
-}
-
-function getResourcesPath(): string | undefined {
-  return (process as NodeJS.Process & { resourcesPath?: string }).resourcesPath;
-}
-
-/**
- * Resolve development, compiled-output, and packaged locations used by the
- * native lane. This list deliberately contains only ksplayer_metal.node.
- */
-export function getKsPlayerMetalAddonCandidatePaths(): string[] {
-  const resourcesPath = getResourcesPath();
-  const appPath = app.getAppPath?.();
-  const packaged = [
-    resourcesPath
-      ? path.resolve(
-          resourcesPath,
-          "app.asar.unpacked",
-          "electron-backend",
-          "native",
-          "ksplayer_metal.node",
-        )
-      : undefined,
-    resourcesPath
-      ? path.resolve(
-          resourcesPath,
-          "app.asar.unpacked",
-          "native",
-          "ksplayer_metal.node",
-        )
-      : undefined,
-    appPath
-      ? path.resolve(
-          path.dirname(appPath),
-          "app.asar.unpacked",
-          "electron-backend",
-          "native",
-          "ksplayer_metal.node",
-        )
-      : undefined,
-    appPath
-      ? path.resolve(
-          path.dirname(appPath),
-          "app.asar.unpacked",
-          "native",
-          "ksplayer_metal.node",
-        )
-      : undefined,
-  ];
-
-  const development = [
-    path.resolve(
-      process.cwd(),
-      "apps/electron-backend/native/build/Release/ksplayer_metal.node",
-    ),
-    path.resolve(__dirname, "native/ksplayer_metal.node"),
-    path.resolve(__dirname, "../../native/ksplayer_metal.node"),
-  ];
-
-  return app.isPackaged
-    ? dedupe(packaged.filter(Boolean) as string[])
-    : dedupe([...development, ...(packaged.filter(Boolean) as string[])]);
-}
-
-function stringifyError(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
-function hasOwnHeader(headers: Record<string, string>, name: string): boolean {
-  return Object.keys(headers).some(
-    (key) => key.toLowerCase() === name.toLowerCase(),
-  );
-}
-
-function normalizeSupport(
-  value: unknown,
-  runtimePath?: string,
-): KsPlayerMetalSupport {
-  const support = value as Partial<KsPlayerMetalSupport> | null;
-  return {
-    supported: support?.supported === true,
-    ...(typeof support?.reason === "string" ? { reason: support.reason } : {}),
-    ...(typeof support?.architecture === "string"
-      ? { architecture: support.architecture }
-      : {}),
-    ...(typeof support?.runtimePath === "string"
-      ? { runtimePath: support.runtimePath }
-      : runtimePath
-        ? { runtimePath }
-        : {}),
-  };
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-function isLiveEmbeddingDiagnostic(
-  value: unknown,
-): value is NativeKsPlayerMetalLiveEmbeddingDiagnostic {
-  return (
-    isRecord(value) &&
-    typeof value.available === "boolean" &&
-    typeof value.ok === "boolean" &&
-    typeof value.phase === "string" &&
-    isRecord(value.childCounts)
-  );
-}
-
-function nativeOperationFailureReason(
-  value: NativeKsPlayerMetalOperationResult,
-  operation: string,
-): string {
-  return (
-    (typeof value.reason === "string" && value.reason) ||
-    (typeof value.message === "string" && value.message) ||
-    `KSPlayer Metal ${operation} failed.`
-  );
-}
-
-function assertNativeOperation(value: unknown, operation: string): void {
-  if (!isRecord(value) || value.ok !== false) {
-    return;
-  }
-  throw new Error(
-    nativeOperationFailureReason(
-      value as NativeKsPlayerMetalOperationResult,
-      operation,
-    ),
-  );
-}
-
-function normalizePicture(value: unknown): PlayerPictureSettings {
-  const picture = isRecord(value) ? value : {};
-  const numberOrDefault = (key: keyof PlayerPictureSettings): number =>
-    typeof picture[key] === "number" && Number.isFinite(picture[key])
-      ? picture[key]
-      : DEFAULT_PICTURE[key];
-  return {
-    brightness: numberOrDefault("brightness"),
-    contrast: numberOrDefault("contrast"),
-    blackLevel: numberOrDefault("blackLevel"),
-    saturation: numberOrDefault("saturation"),
-    gamma: numberOrDefault("gamma"),
-  };
-}
-
-function isValidPicture(picture: PlayerPictureSettings): boolean {
-  return (
-    Object.keys(DEFAULT_PICTURE) as Array<keyof PlayerPictureSettings>
-  ).every((key) => {
-    const value = picture[key];
-    return (
-      typeof value === "number" &&
-      Number.isFinite(value) &&
-      value >= -100 &&
-      value <= 100
-    );
-  });
-}
-
-const KSPLAYER_ASPECT_PRESETS = new Set([
-  "no",
-  "16:9",
-  "4:3",
-  "21:9",
-  "2.35:1",
-]);
-
-function isValidAspectOverride(aspect: string): boolean {
-  return KSPLAYER_ASPECT_PRESETS.has(aspect);
-}
-
-function normalizeStatus(
-  value: unknown,
-  paused?: unknown,
-): EmbeddedMpvSessionStatus {
-  if (value === "disposed") {
-    return "closed";
-  }
-  const statuses: EmbeddedMpvSessionStatus[] = [
-    "idle",
-    "loading",
-    "playing",
-    "paused",
-    "ended",
-    "error",
-    "closed",
-  ];
-  return statuses.includes(value as EmbeddedMpvSessionStatus)
-    ? (value as EmbeddedMpvSessionStatus)
-    : paused === true
-      ? "paused"
-      : "idle";
-}
-
-function normalizeTracks<
-  T extends EmbeddedMpvAudioTrack | EmbeddedMpvSubtitleTrack,
->(value: unknown): T[] {
-  return Array.isArray(value) ? (value as T[]) : [];
-}
+export type {
+  NativeKsPlayerMetalAddon,
+  NativeKsPlayerMetalEmbeddingDiagnostic,
+  NativeKsPlayerMetalFrameSnapshot,
+  NativeKsPlayerMetalLayerSnapshot,
+  NativeKsPlayerMetalLiveEmbeddingDiagnostic,
+  NativeKsPlayerMetalSessionSnapshot,
+  NativeKsPlayerMetalViewIdentity,
+  NativeKsPlayerMetalViewSnapshot,
+} from "./ksplayer-metal-native.types";
+export { getKsPlayerMetalAddonCandidatePaths } from "./ksplayer-metal-native.util";
+import { normalizeKsPlayerMetalControls } from "./ksplayer-metal-controls";
 
 export class KsPlayerMetalNativeService {
   private addon: NativeKsPlayerMetalAddon | null = null;
@@ -590,7 +252,7 @@ export class KsPlayerMetalNativeService {
     this.ensurePolling();
     return (
       this.refreshSession(sessionId) ??
-      this.createPlaceholderSession(sessionId, title, startedAt, initialVolume)
+      createPlaceholderKsPlayerMetalSession(sessionId, title, startedAt, initialVolume)
     );
   }
 
@@ -811,7 +473,7 @@ export class KsPlayerMetalNativeService {
     this.sessions.delete(sessionId);
     playbackDiagnostics.record({ event: "native-release", transport: BACKEND, sessionId, sourceUrl: session.streamUrl, activeSessions: this.sessions.size });
     this.pollFailuresLogged.delete(sessionId);
-    const closed = this.createClosedSession(session);
+    const closed = createClosedKsPlayerMetalSession(session);
     this.sendSessionUpdate(closed);
     this.stopPollingIfIdle();
     this.updatePowerBlocker();
@@ -834,7 +496,7 @@ export class KsPlayerMetalNativeService {
     this.sessions.clear();
     this.pollFailuresLogged.clear();
     sessions.forEach((session) =>
-      this.sendSessionUpdate(this.createClosedSession(session)),
+      this.sendSessionUpdate(createClosedKsPlayerMetalSession(session)),
     );
     if (this.pollingTimer) {
       clearInterval(this.pollingTimer);
@@ -1022,90 +684,7 @@ export class KsPlayerMetalNativeService {
       return null;
     }
 
-    const resolution = snapshot.resolution;
-    const videoWidth =
-      typeof snapshot.videoWidth === "number"
-        ? snapshot.videoWidth
-        : typeof resolution?.width === "number"
-          ? resolution.width
-          : undefined;
-    const videoHeight =
-      typeof snapshot.videoHeight === "number"
-        ? snapshot.videoHeight
-        : typeof resolution?.height === "number"
-          ? resolution.height
-          : undefined;
-    const snapshotError =
-      typeof snapshot.error === "string"
-        ? snapshot.error
-        : typeof snapshot.message === "string"
-          ? snapshot.message
-          : undefined;
-
-    const payload: KsPlayerMetalSession = {
-      id: session.id,
-      backend: BACKEND,
-      title: session.title,
-      streamUrl: snapshot.streamUrl || session.streamUrl,
-      status: normalizeStatus(
-        snapshot.status ?? snapshot.state,
-        snapshot.paused,
-      ),
-      frameReady: snapshot.frameReady === true,
-      positionSeconds: this.nonNegativeNumber(snapshot.positionSeconds),
-      durationSeconds:
-        typeof snapshot.durationSeconds === "number"
-          ? Math.max(0, snapshot.durationSeconds)
-          : null,
-      volume:
-        typeof snapshot.volume === "number" ? snapshot.volume : session.volume,
-      audioTracks: normalizeTracks<EmbeddedMpvAudioTrack>(snapshot.audioTracks),
-      selectedAudioTrackId:
-        typeof snapshot.selectedAudioTrackId === "number"
-          ? snapshot.selectedAudioTrackId
-          : null,
-      subtitleTracks: normalizeTracks<EmbeddedMpvSubtitleTrack>(
-        snapshot.subtitleTracks,
-      ),
-      selectedSubtitleTrackId:
-        typeof snapshot.selectedSubtitleTrackId === "number"
-          ? snapshot.selectedSubtitleTrackId
-          : null,
-      playbackSpeed:
-        typeof snapshot.playbackSpeed === "number" ? snapshot.playbackSpeed : 1,
-      aspectOverride:
-        typeof snapshot.aspectOverride === "string"
-          ? snapshot.aspectOverride
-          : "no",
-      picture: normalizePicture(snapshot.picture),
-      ...(typeof videoWidth === "number" ? { videoWidth } : {}),
-      ...(typeof videoHeight === "number" ? { videoHeight } : {}),
-      ...(typeof snapshot.container === "string"
-        ? { container: snapshot.container }
-        : {}),
-      ...(typeof snapshot.videoCodec === "string"
-        ? { videoCodec: snapshot.videoCodec }
-        : {}),
-      ...(typeof snapshot.audioCodec === "string"
-        ? { audioCodec: snapshot.audioCodec }
-        : {}),
-      ...(typeof snapshot.hwdecCurrent === "string"
-        ? { hwdecCurrent: snapshot.hwdecCurrent }
-        : {}),
-      ...(typeof snapshot.fps === "number" ? { fps: snapshot.fps } : {}),
-      ...(typeof snapshot.bitrate === "number"
-        ? { bitrate: snapshot.bitrate }
-        : {}),
-      ...(typeof snapshot.droppedFrames === "number"
-        ? { droppedFrames: snapshot.droppedFrames }
-        : {}),
-      ...(typeof snapshot.bufferedSeconds === "number"
-        ? { bufferedSeconds: snapshot.bufferedSeconds }
-        : {}),
-      startedAt: session.startedAt,
-      updatedAt: new Date().toISOString(),
-      ...(snapshotError ? { error: snapshotError } : {}),
-    };
+    const payload = buildKsPlayerMetalSessionPayload(session, snapshot);
 
     session.streamUrl = payload.streamUrl;
     session.volume = payload.volume;
@@ -1121,63 +700,6 @@ export class KsPlayerMetalNativeService {
     }
     this.updatePowerBlocker();
     return payload;
-  }
-
-  private createPlaceholderSession(
-    id: string,
-    title: string,
-    startedAt: string,
-    volume: number,
-  ): KsPlayerMetalSession {
-    return {
-      id,
-      backend: BACKEND,
-      title,
-      streamUrl: "",
-      status: "idle",
-      positionSeconds: 0,
-      durationSeconds: null,
-      volume,
-      audioTracks: [],
-      selectedAudioTrackId: null,
-      subtitleTracks: [],
-      selectedSubtitleTrackId: null,
-      playbackSpeed: 1,
-      aspectOverride: "no",
-      picture: { ...DEFAULT_PICTURE },
-      startedAt,
-      updatedAt: new Date().toISOString(),
-    };
-  }
-
-  private createClosedSession(
-    session: KsPlayerMetalRuntimeSession,
-  ): KsPlayerMetalSession {
-    return {
-      id: session.id,
-      backend: BACKEND,
-      title: session.title,
-      streamUrl: session.streamUrl,
-      status: "closed",
-      positionSeconds: 0,
-      durationSeconds: null,
-      volume: session.volume,
-      audioTracks: [],
-      selectedAudioTrackId: null,
-      subtitleTracks: [],
-      selectedSubtitleTrackId: null,
-      playbackSpeed: 1,
-      aspectOverride: "no",
-      picture: { ...DEFAULT_PICTURE },
-      startedAt: session.startedAt,
-      updatedAt: new Date().toISOString(),
-    };
-  }
-
-  private nonNegativeNumber(value: unknown): number {
-    return typeof value === "number" && Number.isFinite(value)
-      ? Math.max(0, value)
-      : 0;
   }
 
   private updatePowerBlocker(): void {

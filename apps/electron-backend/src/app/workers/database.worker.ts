@@ -1,125 +1,76 @@
-import {getSourcePlaybackCandidates} from '../database/operations/source-playback.operations';
-import type {SourceCandidateQuery} from '@arm-nator/shared/interfaces';
-import {readSourcePlaybackEvidence,saveSourcePlaybackEvidence,saveSourcePlaybackAccount} from '../database/operations/source-playback.operations';
-import type {SourceAccountSnapshot} from '@arm-nator/shared/interfaces';
-import type { ViewingItem, ViewingStateUpdate, CatalogueItemIdentity, TitleTrackPreferences } from '@arm-nator/shared/interfaces';
-import { reconcileViewingHistoryItem, getViewingHistory, saveViewingItemProgress, readViewingResume, getViewingTitlePreferences, saveViewingTitlePreferences } from '../database/operations/viewing-state.operations';
 import {
-    closeWorkerDatabase,
-    getWorkerDatabase,
+  closeWorkerDatabase,
+  getWorkerDatabase,
 } from './database.worker-connection';
-import { parentPort } from 'worker_threads';
-import { SearchQueryCache, isSearchCatalogueMutation } from './search-query-cache';
+import {
+  parentPort,
+} from 'worker_threads';
+import {
+  SearchQueryCache,
+  isSearchCatalogueMutation,
+} from './search-query-cache';
 import type {
-    GlobalSearchPaginationOptions,
-    XtreamCatalogueSnapshot,
-    XtreamCatalogueAccountIdentity,
-    XtreamBackupFavoriteItem,
-    XtreamBackupRecentlyViewedItem,
-    XtreamContentMetadata,
-    XtreamMetadataEnrichmentState,
+  XtreamCatalogueSnapshot,
+  XtreamCatalogueAccountIdentity,
+  XtreamBackupFavoriteItem,
+  XtreamBackupRecentlyViewedItem,
 } from '@arm-nator/shared/interfaces';
 import type {
-    DbOperationEvent,
-    DbWorkerIncomingMessage,
-    DbWorkerMessage,
-    DbWorkerRequestMessage,
+  DbOperationEvent,
+  DbWorkerIncomingMessage,
+  DbWorkerMessage,
+  DbWorkerRequestMessage,
 } from './database-worker.types';
 import {
-    DB_OPERATION_NAMES,
-    DB_OPERATION_PHASES,
+  DB_OPERATION_NAMES,
+  DB_OPERATION_PHASES,
 } from './database-worker.types';
 import {
-    getAllCategories,
-    getCategories,
-    hasCategories,
-    saveCategories,
-    updateCategoryVisibility,
-} from '../database/operations/category.operations';
-import {
-    addFavorite,
-    getAllGlobalFavorites,
-    getFavorites,
-    getGlobalFavorites,
-    isFavorite,
-    removeFavorite,
-    reorderGlobalFavorites,
-} from '../database/operations/favorites.operations';
-import {
-    clearXtreamImportCache,
-    replaceXtreamCatalogue,
-    getContent,
-    getContentByXtreamId,
-    getGlobalRecentlyAdded,
-    globalSearch,
-    hasContent,
-    saveContent,
-    searchContent,
+  replaceXtreamCatalogue,
+  globalSearch,
+  saveContent,
 } from '../database/operations/content.operations';
-import { setContentBackdropIfMissing } from '../database/operations/content-backdrop.operations';
-import { updateXtreamContentMetadata } from '../database/operations/content-metadata.operations';
 import {
-    clearAllPlaybackPositions,
-    clearPlaybackPosition,
-    getAllPlaybackPositions,
-    getPlaybackPosition,
-    getRecentPlaybackPositions,
-    getSeriesPlaybackPositions,
-    savePlaybackPosition,
-} from '../database/operations/playback-position.operations';
-import {
-    createPlaylist,
-    deleteAllPlaylists,
-    deletePlaylist,
-    getAppPlaylist,
-    getAppPlaylistMetas,
-    getAppPlaylists,
-    getAppState,
-    getPlaylist,
-    setAppState,
-    type AppPlaylistGetPhaseCapture,
-    type AppPlaylistUpsertPhaseCapture,
-    updatePlaylist,
-    upsertAppPlaylist,
-    upsertAppPlaylists,
+  deleteAllPlaylists,
+  deletePlaylist,
+  getAppPlaylist,
+  type AppPlaylistGetPhaseCapture,
+  type AppPlaylistUpsertPhaseCapture,
+  upsertAppPlaylist,
 } from '../database/operations/playlist.operations';
 import {
-    addRecentItem,
-    clearPlaylistRecentItems,
-    clearRecentlyViewed,
-    getRecentItems,
-    getRecentlyViewed,
-    removeRecentItem,
-    removeRecentItemsBatch,
-} from '../database/operations/recently-viewed.operations';
-import { matchTitles } from '../database/operations/title-match.operations';
-import {
-    clearTmdbMetadata,
-    getTmdbCacheStats,
-    getTmdbMetadata,
-    setTmdbMetadata,
-} from '../database/operations/tmdb.operations';
-import {
-    deleteXtreamContent,
-    restoreXtreamUserData,
+  deleteXtreamContent,
+  restoreXtreamUserData,
 } from '../database/operations/xtream.operations';
 import {
-    armWorkerPerformanceCapture,
-    executeWithWorkerPerformanceCapture,
-    registerDatabaseWorkerPerformanceCapture,
-    releaseDatabaseWorkerPerformanceCapture,
-    stampWorkerPerformanceResponsePostedEpoch,
-    startWorkerPerformanceCapture,
-    type WorkerPerformanceCapture,
+  armWorkerPerformanceCapture,
+  executeWithWorkerPerformanceCapture,
+  registerDatabaseWorkerPerformanceCapture,
+  releaseDatabaseWorkerPerformanceCapture,
+  stampWorkerPerformanceResponsePostedEpoch,
+  startWorkerPerformanceCapture,
+  type WorkerPerformanceCapture,
 } from './worker-performance-capture';
 import {
-    captureWorkerPerformancePhase,
-    captureWorkerPerformancePhaseAsync,
+  captureWorkerPerformancePhase,
+  captureWorkerPerformancePhaseAsync,
 } from './worker-performance-phase';
 import {
-    handleDatabaseWorkerPostGcHeapRequest,
-    isDatabaseWorkerPostGcHeapRequest,
+  handleDatabaseWorkerPostGcHeapRequest,
+  isDatabaseWorkerPostGcHeapRequest,
 } from './database-worker-post-gc-heap';
+import {
+  handleCatalogRequest,
+} from './database-worker-catalog-requests';
+import {
+  handlePlaylistRequest,
+} from './database-worker-playlist-requests';
+import {
+  handleUserDataRequest,
+} from './database-worker-user-data-requests';
+import {
+  UNHANDLED_DB_REQUEST,
+} from './database-worker-unhandled';
 
 const loggerLabel = '[DB Worker]';
 const batchDelayMs = Number.parseInt(
@@ -377,102 +328,16 @@ async function executeRequest(
 ) {
     const db = await getWorkerDatabase();
 
+    for (const handle of [
+        handleCatalogRequest,
+        handlePlaylistRequest,
+        handleUserDataRequest,
+    ]) {
+        const result = await handle(db, message);
+        if (result !== UNHANDLED_DB_REQUEST) return result;
+    }
+
     switch (message.operation) {
-        case 'DB_GET_SOURCE_PLAYBACK_CANDIDATES': return getSourcePlaybackCandidates(db,message.payload as SourceCandidateQuery);
-        case 'DB_GET_SOURCE_PLAYBACK_EVIDENCE': return readSourcePlaybackEvidence(db,(message.payload as {sourceIds:unknown}).sourceIds);
-        case 'DB_SAVE_SOURCE_PLAYBACK_EVIDENCE': return saveSourcePlaybackEvidence(db,message.payload);
-        case 'DB_SAVE_SOURCE_PLAYBACK_ACCOUNT': {const p=message.payload as {sourceId:string;revision:string;account:SourceAccountSnapshot};return saveSourcePlaybackAccount(db,p.sourceId,p.revision,p.account);}
-
-        case 'DB_HAS_CATEGORIES': {
-            const payload = message.payload as {
-                playlistId: string;
-                type: 'live' | 'movies' | 'series';
-            };
-            return hasCategories(db, payload.playlistId, payload.type);
-        }
-
-        case 'DB_GET_CATEGORIES': {
-            const payload = message.payload as {
-                playlistId: string;
-                type: 'live' | 'movies' | 'series';
-            };
-            return getCategories(db, payload.playlistId, payload.type);
-        }
-
-        case 'DB_SAVE_CATEGORIES': {
-            const payload = message.payload as {
-                playlistId: string;
-                categories: Array<{
-                    category_name: string;
-                    category_id: string | number;
-                }>;
-                type: 'live' | 'movies' | 'series';
-                hiddenCategoryXtreamIds?: number[];
-            };
-            return saveCategories(
-                db,
-                payload.playlistId,
-                payload.categories,
-                payload.type,
-                payload.hiddenCategoryXtreamIds
-            );
-        }
-
-        case 'DB_GET_ALL_CATEGORIES': {
-            const payload = message.payload as {
-                playlistId: string;
-                type: 'live' | 'movies' | 'series';
-            };
-            return getAllCategories(db, payload.playlistId, payload.type);
-        }
-
-        case 'DB_UPDATE_CATEGORY_VISIBILITY': {
-            const payload = message.payload as {
-                categoryIds: number[];
-                hidden: boolean;
-            };
-            return updateCategoryVisibility(
-                db,
-                payload.categoryIds,
-                payload.hidden
-            );
-        }
-
-        case 'DB_HAS_CONTENT': {
-            const payload = message.payload as {
-                playlistId: string;
-                type: 'live' | 'movie' | 'series';
-            };
-            return hasContent(db, payload.playlistId, payload.type);
-        }
-
-        case 'DB_GET_CONTENT': {
-            const payload = message.payload as {
-                playlistId: string;
-                type: 'live' | 'movie' | 'series';
-            };
-            return getContent(db, payload.playlistId, payload.type);
-        }
-
-        case 'DB_GET_CONTENT_SERIALIZED': {
-            const payload = message.payload as { playlistId: string; type: 'live' | 'movie' | 'series' };
-            return JSON.stringify(await getContent(db, payload.playlistId, payload.type));
-        }
-
-        case 'DB_GET_GLOBAL_RECENTLY_ADDED': {
-            const payload = message.payload as {
-                kind?: 'all' | 'vod' | 'series';
-                limit?: number;
-                playlistType?: 'xtream';
-            };
-            return getGlobalRecentlyAdded(
-                db,
-                payload.kind,
-                payload.limit,
-                payload.playlistType
-            );
-        }
-
         case 'DB_SAVE_CONTENT': {
             const payload = message.payload as {
                 playlistId: string;
@@ -525,73 +390,6 @@ async function executeRequest(
             }, preRegisteredState);
         }
 
-        case 'DB_CLEAR_XTREAM_IMPORT_CACHE': {
-            const payload = message.payload as {
-                playlistId: string;
-                type: 'live' | 'movie' | 'series';
-            };
-
-            return clearXtreamImportCache(db, payload.playlistId, payload.type);
-        }
-
-        case 'DB_GET_CONTENT_BY_XTREAM_ID': {
-            const payload = message.payload as {
-                xtreamId: number;
-                playlistId: string;
-                contentType?: 'live' | 'movie' | 'series';
-            };
-            return getContentByXtreamId(
-                db,
-                payload.xtreamId,
-                payload.playlistId,
-                payload.contentType
-            );
-        }
-
-        case 'DB_SET_CONTENT_BACKDROP_IF_MISSING': {
-            const payload = message.payload as {
-                contentId: number;
-                backdropUrl?: string;
-            };
-            return setContentBackdropIfMissing(
-                db,
-                payload.contentId,
-                payload.backdropUrl
-            );
-        }
-
-        case 'DB_UPDATE_XTREAM_CONTENT_METADATA': {
-            const payload = message.payload as {
-                contentId: number;
-                metadata: XtreamContentMetadata;
-                enrichment?: XtreamMetadataEnrichmentState;
-            };
-            return updateXtreamContentMetadata(
-                db,
-                payload.contentId,
-                payload.metadata,
-                payload.enrichment
-            );
-        }
-
-        case 'DB_SEARCH_CONTENT': {
-            const payload = message.payload as {
-                playlistId: string;
-                searchTerm: string;
-                types: string[];
-                excludeHidden?: boolean;
-                options?: GlobalSearchPaginationOptions;
-            };
-            return searchContent(
-                db,
-                payload.playlistId,
-                payload.searchTerm,
-                payload.types,
-                payload.excludeHidden,
-                payload.options
-            );
-        }
-
         case 'DB_GLOBAL_SEARCH': {
             const payload = message.payload as {
                 searchTerm: string;
@@ -611,22 +409,6 @@ async function executeRequest(
                 payload.sources,
                 payload.options
             ));
-        }
-
-        case 'DB_CREATE_PLAYLIST': {
-            return createPlaylist(
-                db,
-                message.payload as {
-                    id: string;
-                    name: string;
-                    serverUrl?: string;
-                    username?: string;
-                    password?: string;
-                    macAddress?: string;
-                    url?: string;
-                    type: string;
-                }
-            );
         }
 
         case 'DB_UPSERT_APP_PLAYLIST': {
@@ -656,19 +438,6 @@ async function executeRequest(
             );
         }
 
-        case 'DB_UPSERT_APP_PLAYLISTS': {
-            return upsertAppPlaylists(
-                db,
-                message.payload as Record<string, unknown>[]
-            );
-        }
-
-        case 'DB_GET_APP_PLAYLISTS':
-            return getAppPlaylists(db);
-
-        case 'DB_GET_APP_PLAYLIST_METAS':
-            return getAppPlaylistMetas(db);
-
         case 'DB_GET_APP_PLAYLIST': {
             const payload = message.payload as { playlistId: string };
             const capturePhase: AppPlaylistGetPhaseCapture | undefined =
@@ -691,25 +460,6 @@ async function executeRequest(
                       }
                     : undefined;
             return getAppPlaylist(db, payload.playlistId, capturePhase);
-        }
-
-        case 'DB_GET_PLAYLIST': {
-            const payload = message.payload as { playlistId: string };
-            return getPlaylist(db, payload.playlistId);
-        }
-
-        case 'DB_UPDATE_PLAYLIST': {
-            const payload = message.payload as {
-                playlistId: string;
-                updates: {
-                    name?: string;
-                    username?: string;
-                    password?: string;
-                    serverUrl?: string;
-                    lastUpdated?: string;
-                };
-            };
-            return updatePlaylist(db, payload.playlistId, payload.updates);
         }
 
         case 'DB_DELETE_PLAYLIST': {
@@ -747,48 +497,6 @@ async function executeRequest(
                 },
                 preRegisteredState
             );
-        }
-
-        case 'DB_GET_APP_STATE': {
-            const payload = message.payload as { key: string };
-            return getAppState(db, payload.key);
-        }
-
-        case 'DB_SET_APP_STATE': {
-            const payload = message.payload as { key: string; value: string };
-            return setAppState(db, payload.key, payload.value);
-        }
-
-        case 'DB_GET_TMDB_METADATA': {
-            const payload = message.payload as {
-                mediaType: 'movie' | 'tv';
-                lookupKey: string;
-                language: string;
-            };
-            return getTmdbMetadata(
-                db,
-                payload.mediaType,
-                payload.lookupKey,
-                payload.language
-            );
-        }
-
-        case 'DB_SET_TMDB_METADATA': {
-            const payload = message.payload as {
-                entry: Parameters<typeof setTmdbMetadata>[1];
-            };
-            return setTmdbMetadata(db, payload.entry);
-        }
-
-        case 'DB_GET_TMDB_CACHE_STATS':
-            return getTmdbCacheStats(db);
-
-        case 'DB_CLEAR_TMDB_METADATA':
-            return clearTmdbMetadata(db);
-
-        case 'DB_MATCH_TITLES': {
-            const payload = message.payload as { titles: string[] };
-            return matchTitles(db, payload.titles);
         }
 
         case 'DB_DELETE_ALL_PLAYLISTS': {
@@ -901,194 +609,6 @@ async function executeRequest(
                     return result;
                 },
                 preRegisteredState
-            );
-        }
-
-        case 'DB_ADD_FAVORITE': {
-            const payload = message.payload as {
-                contentId: number;
-                playlistId: string;
-                backdropUrl?: string;
-            };
-            return addFavorite(db, payload.contentId, payload.playlistId, {
-                backdropUrl: payload.backdropUrl,
-            });
-        }
-
-        case 'DB_REMOVE_FAVORITE': {
-            const payload = message.payload as {
-                contentId: number;
-                playlistId: string;
-            };
-            return removeFavorite(db, payload.contentId, payload.playlistId);
-        }
-
-        case 'DB_IS_FAVORITE': {
-            const payload = message.payload as {
-                contentId: number;
-                playlistId: string;
-            };
-            return isFavorite(db, payload.contentId, payload.playlistId);
-        }
-
-        case 'DB_GET_FAVORITES': {
-            const payload = message.payload as { playlistId: string };
-            return getFavorites(db, payload.playlistId);
-        }
-
-        case 'DB_GET_GLOBAL_FAVORITES':
-            return getGlobalFavorites(db);
-
-        case 'DB_GET_ALL_GLOBAL_FAVORITES':
-            return getAllGlobalFavorites(db);
-
-        case 'DB_REORDER_GLOBAL_FAVORITES': {
-            const payload = message.payload as {
-                updates: {
-                    content_id: number;
-                    playlist_id: string;
-                    position: number;
-                }[];
-            };
-            return reorderGlobalFavorites(db, payload.updates);
-        }
-
-        case 'DB_GET_RECENTLY_VIEWED':
-            return getRecentlyViewed(db);
-
-        case 'DB_CLEAR_RECENTLY_VIEWED':
-            return clearRecentlyViewed(db);
-
-        case 'DB_GET_RECENT_ITEMS': {
-            const payload = message.payload as { playlistId: string };
-            return getRecentItems(db, payload.playlistId);
-        }
-
-        case 'DB_ADD_RECENT_ITEM': {
-            const payload = message.payload as {
-                contentId: number;
-                playlistId: string;
-                backdropUrl?: string;
-            };
-            return addRecentItem(db, payload.contentId, payload.playlistId, {
-                backdropUrl: payload.backdropUrl,
-            });
-        }
-
-        case 'DB_CLEAR_PLAYLIST_RECENT_ITEMS': {
-            const payload = message.payload as { playlistId: string };
-            return clearPlaylistRecentItems(db, payload.playlistId);
-        }
-
-        case 'DB_REMOVE_RECENT_ITEM': {
-            const payload = message.payload as {
-                contentId: number;
-                playlistId: string;
-            };
-            return removeRecentItem(db, payload.contentId, payload.playlistId);
-        }
-
-        case 'DB_REMOVE_RECENT_ITEMS_BATCH': {
-            const payload = message.payload as {
-                items: { contentId: number; playlistId: string }[];
-            };
-            return removeRecentItemsBatch(db, payload.items);
-        }
-
-        case 'DB_RECONCILE_VIEWING_ITEM': {
-            const item = message.payload as ViewingItem;
-            const alias = reconcileViewingHistoryItem(db, item);
-            return { identityKey: alias.identityKey, workId: alias.workId };
-        }
-        case 'DB_GET_TITLE_PREFERENCES': return getViewingTitlePreferences(db, message.payload as ViewingItem);
-        case 'DB_SAVE_TITLE_PREFERENCES': {
-            const payload = message.payload as { item: ViewingItem; patch: TitleTrackPreferences; confirmedAt: number };
-            return saveViewingTitlePreferences(db, payload.item, payload.patch, payload.confirmedAt);
-        }
-        case 'DB_SAVE_VIEWING_STATE': return saveViewingItemProgress(db, message.payload as ViewingStateUpdate);
-        case 'DB_GET_VIEWING_HISTORY': return getViewingHistory(db, (message.payload as { playlistId?: string }).playlistId);
-        case 'DB_GET_VIEWING_RESUME': {
-            const payload = message.payload as { identity: CatalogueItemIdentity; actualDuration?: number };
-            return readViewingResume(db, payload.identity, payload.actualDuration);
-        }
-        case 'DB_SAVE_PLAYBACK_POSITION': {
-            const payload = message.payload as {
-                playlistId: string;
-                data: {
-                    contentXtreamId: number;
-                    contentType: 'vod' | 'episode';
-                    seriesXtreamId?: number;
-                    seasonNumber?: number;
-                    episodeNumber?: number;
-                    positionSeconds: number;
-                    durationSeconds?: number;
-                    confirmedAt?: number;
-                    playlistType?:
-                        | 'xtream';
-                };
-            };
-            return savePlaybackPosition(db, payload.playlistId, payload.data);
-        }
-
-        case 'DB_GET_PLAYBACK_POSITION': {
-            const payload = message.payload as {
-                playlistId: string;
-                contentXtreamId: number;
-                contentType: 'vod' | 'episode';
-            };
-            return getPlaybackPosition(
-                db,
-                payload.playlistId,
-                payload.contentXtreamId,
-                payload.contentType
-            );
-        }
-
-        case 'DB_GET_SERIES_PLAYBACK_POSITIONS': {
-            const payload = message.payload as {
-                playlistId: string;
-                seriesXtreamId: number;
-            };
-            return getSeriesPlaybackPositions(
-                db,
-                payload.playlistId,
-                payload.seriesXtreamId
-            );
-        }
-
-        case 'DB_GET_RECENT_PLAYBACK_POSITIONS': {
-            const payload = message.payload as {
-                playlistId: string;
-                limit?: number;
-            };
-            return getRecentPlaybackPositions(
-                db,
-                payload.playlistId,
-                payload.limit
-            );
-        }
-
-        case 'DB_GET_ALL_PLAYBACK_POSITIONS': {
-            const payload = message.payload as { playlistId: string };
-            return getAllPlaybackPositions(db, payload.playlistId);
-        }
-
-        case 'DB_CLEAR_ALL_PLAYBACK_POSITIONS': {
-            const payload = message.payload as { playlistId: string };
-            return clearAllPlaybackPositions(db, payload.playlistId);
-        }
-
-        case 'DB_CLEAR_PLAYBACK_POSITION': {
-            const payload = message.payload as {
-                playlistId: string;
-                contentXtreamId: number;
-                contentType: 'vod' | 'episode';
-            };
-            return clearPlaybackPosition(
-                db,
-                payload.playlistId,
-                payload.contentXtreamId,
-                payload.contentType
             );
         }
     }
