@@ -1,5 +1,7 @@
 import { isDnsFailure, isSourceRejection, isSourceRouteFailure } from './automatic-playback-sources';
-import { LIVE_MAX_ATTEMPTS_PER_EPISODE, LIVE_MAX_AUTOMATIC_REPLACEMENTS, LIVE_TOTAL_BUDGET_MS, isLiveReconnectable, liveRetryDelayMs } from './live-playback-policy';
+import { classifyPlaybackFailure } from './playback-failure-classifier';
+export { classifyPlaybackFailure };
+import { LIVE_MAX_ATTEMPTS_PER_EPISODE, LIVE_MAX_AUTOMATIC_REPLACEMENTS, LIVE_SELF_REPAIR_GRACE_MS, LIVE_TOTAL_BUDGET_MS, isLiveReconnectable, liveRetryDelayMs } from './live-playback-policy';
 
 export type PlaybackKind = 'live' | 'vod';
 export type PlaybackFailureCategory = 'transport' | 'decoder' | 'account' | 'autoplay' | 'drm' | 'resource' | 'unknown';
@@ -48,6 +50,8 @@ export interface PlaybackProgressSnapshot {
     readonly seeking?: boolean;
     readonly autoplayBlocked?: boolean;
     readonly ended?: boolean;
+    /** The player is repairing a dropped live connection itself. */
+    readonly selfRepairing?: boolean;
 }
 
 export type PlaybackPollResult =
@@ -74,29 +78,6 @@ interface CurrentAttempt {
     verified: boolean;
 }
 
-function normalizedCode(code: string | undefined): string {
-    return (code ?? '').trim().toLowerCase().replace(/[\s_]+/g, '-');
-}
-
-/** Maps known transport and player diagnostics into recovery policy categories. */
-export function classifyPlaybackFailure(input: PlaybackFailureInput): PlaybackFailureCategory {
-    const status = input.status;
-    const code = normalizedCode(input.code);
-    if (status === 401 || status === 403) return 'account';
-    if (status === 408 || status === 429 || (status !== undefined && status !== null && status >= 500 && status <= 599)) return 'transport';
-    if (status === 404 || status === 410) return 'resource';
-    if (code === 'provider-rejected') return 'account';
-    if (status !== undefined && status !== null && status >= 400 && status <= 499) return 'unknown';
-    if (['unsupported-container', 'unsupported-codec', 'media-decode-error', 'decoder-error', 'decode-error'].includes(code)) return 'decoder';
-    if (['autoplay-blocked', 'autoplay-error', 'not-allowed', 'user-gesture-required'].includes(code)) return 'autoplay';
-    if (['license-error', 'drm-error', 'drm-or-encryption', 'encrypted', 'key-system-error'].includes(code)) return 'drm';
-    if (['resource-not-found', 'not-found', 'invalid-resource', 'resource-error', 'unsupported-resource', 'browser-access-error', 'native-unavailable'].includes(code)) return 'resource';
-    if (['unauthorized', 'forbidden', 'auth-required', 'account-expired', 'subscription-required'].includes(code)) return 'account';
-    if (['network', 'network-error', 'timeout', 'startup-timeout', 'fetch-error', 'connection-error', 'playback-timeout', 'playback-stalled'].includes(code)) return 'transport';
-    if (code === 'http-error') return status === undefined || status === null ? 'transport' : 'unknown';
-    return 'unknown';
-}
-
 /** Pure policy state for retries, engine replacement, progress verification, and stall polling. */
 export class PlaybackAttemptManager {
     private readonly now: () => number;
@@ -119,6 +100,7 @@ export class PlaybackAttemptManager {
     private eligible = true;
     private suspendedAtMs: number | null = null;
     private selectionPlayed = false;
+    private selfRepairSinceMs: number | null = null;
 
     constructor(options: PlaybackAttemptManagerOptions = {}) {
         this.now = options.now ?? Date.now;
@@ -253,7 +235,8 @@ export class PlaybackAttemptManager {
         const mediaTime = Number.isFinite(snapshot.mediaTimeSeconds) ? snapshot.mediaTimeSeconds : null;
         const frames = Number.isFinite(snapshot.presentedFrames) ? snapshot.presentedFrames as number : null;
         // Live "ended" means the provider closed the connection: count it as a stall.
-        const excluded = Boolean(snapshot.paused || snapshot.seeking || snapshot.autoplayBlocked || (snapshot.ended && !this.isLive()));
+        const excluded = Boolean(snapshot.paused || snapshot.seeking || snapshot.autoplayBlocked || (snapshot.ended && !this.isLive()) ||
+            this.selfRepairWindowOpen(snapshot.selfRepairing === true, now));
 
         if (excluded) {
             if (this.suspendedAtMs === null) this.suspendedAtMs = now;
@@ -304,6 +287,10 @@ export class PlaybackAttemptManager {
 
     /** Polls startup and progress deadlines. Repeated polls publish each failure only once. */
     poll(configuredSourceFallbackAvailable = false): PlaybackPollResult {
+        if (this.selfRepairSinceMs !== null && this.now() - this.selfRepairSinceMs >= LIVE_SELF_REPAIR_GRACE_MS) {
+            // The player's own repair ran out of time: stop waiting and judge the stall now.
+            this.selfRepairSinceMs = null; this.suspendedAtMs = null; this.eligible = true;
+        }
         if (!this.selection || !this.currentAttempt || this.failureReported || !this.eligible || this.suspendedAtMs !== null) return NO_ACTION;
         const now = this.now();
         if (this.currentAttempt.verified && this.lastProgressAtMs !== null) {
@@ -354,6 +341,12 @@ export class PlaybackAttemptManager {
         };
     }
 
+    /** Live only: wait for the player's own repair, for a limited time, before replacing it. */
+    private selfRepairWindowOpen(active: boolean, now: number): boolean {
+        if (!active || !this.isLive()) { this.selfRepairSinceMs = null; return false; }
+        this.selfRepairSinceMs ??= now;
+        return now - this.selfRepairSinceMs < LIVE_SELF_REPAIR_GRACE_MS;
+    }
     private isLive(): boolean { return this.selection?.kind === 'live'; }
     private maxAttempts(): number { return this.isLive() ? LIVE_MAX_ATTEMPTS_PER_EPISODE : MAX_ATTEMPTS_PER_EPISODE; }
     private maxAutomaticReplacements(): number { return this.isLive() ? LIVE_MAX_AUTOMATIC_REPLACEMENTS : MAX_AUTOMATIC_REPLACEMENTS; }
@@ -369,7 +362,7 @@ export class PlaybackAttemptManager {
         this.attemptCount = 0; this.retryCount = 0; this.renewalUsed = false; this.episodeClosed = false;
         this.failureReported = false; this.selectionPlayed = false; this.frameSeen = false; this.verified = false;
         this.lastProgressAtMs = null; this.stableSinceAtMs = null; this.lastMediaTimeSeconds = null; this.lastPresentedFrames = null;
-        this.eligible = true; this.suspendedAtMs = null;
+        this.eligible = true; this.suspendedAtMs = null; this.selfRepairSinceMs = null;
     }
 
     private closeStableEpisode(): void {

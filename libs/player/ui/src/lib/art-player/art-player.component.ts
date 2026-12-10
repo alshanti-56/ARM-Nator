@@ -79,6 +79,8 @@ export class ArtPlayerComponent implements OnInit, OnDestroy, OnChanges {
   ).registerPlaybackTeardown(() => this.teardownPlayback(), {
     repeatable: true,
   });
+  /** True while the source session repairs a dropped live connection itself. */
+  private readonly selfRepairing = signal(false);
   private readonly runtimeSnapshotEffect = effect(() => {
     const state = this.controlsAdapter.state();
     const capabilities = this.controlsAdapter.capabilities();
@@ -89,6 +91,7 @@ export class ArtPlayerComponent implements OnInit, OnDestroy, OnChanges {
       media: {
         ...media,
         ...readBrowserPlaybackEvidence(this.player?.video),
+        selfRepairing: this.selfRepairing(),
       },
       engine: {
         engine: "artplayer",
@@ -174,6 +177,7 @@ export class ArtPlayerComponent implements OnInit, OnDestroy, OnChanges {
       return;
     }
     this.playbackIssue.emit(null);
+    this.selfRepairing.set(false);
     const channel = this.channel();
     const sourceUrl = channel.url;
     const requestHeaders = this.getRequestHeaders(channel);
@@ -183,6 +187,7 @@ export class ArtPlayerComponent implements OnInit, OnDestroy, OnChanges {
       isLive: () => this.isLive(),
       showCaptions: () => this.showCaptions(),
       emitPlaybackIssue: (issue) => this.playbackIssue.emit(issue),
+      onSelfRepairChange: (active) => this.selfRepairing.set(active),
       getDrm: () => this.channel().drm,
       providerRecovery: () => this.channel().http.providerRecovery === true,
       startPaused: channel.http.startPaused,

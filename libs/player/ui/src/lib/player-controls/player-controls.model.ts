@@ -115,6 +115,8 @@ export interface PlayerMediaTelemetry {
     readonly frameReady?: boolean;
     /** True only when the active media has been identified as audio-only. */
     readonly audioOnly?: boolean;
+    /** True while the player repairs a dropped live connection on its own. */
+    readonly selfRepairing?: boolean;
     /** Positive decoded-audio evidence when exposed by the engine. */
     readonly audioReady?: boolean;
     /** Current media mute state when the engine exposes it. */

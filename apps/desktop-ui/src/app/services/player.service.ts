@@ -215,7 +215,7 @@ export class PlayerService implements PlayerFacade {
       this.automatic.observeProgress({
         mediaTimeSeconds: snapshot.state.positionSeconds,
         presentedFrames: snapshot.media?.presentedFrames, frameReady: snapshot.media?.frameReady,
-        audioOnly: snapshot.media?.audioOnly, paused: snapshot.state.status === 'paused',
+        audioOnly: snapshot.media?.audioOnly, selfRepairing: snapshot.media?.selfRepairing, paused: snapshot.state.status === 'paused',
         seeking: snapshot.state.seeking, ended: snapshot.state.status === 'ended',
       }, playback.streamUrl);
     });

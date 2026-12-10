@@ -37,7 +37,10 @@ import {
   createMpegTsConfig,
   isRecoverableMpegTsLiveFailure,
 } from "../web-video-support/mpegts-live-recovery";
-import { LivePlaybackRecovery } from "../web-video-support/live-playback-recovery";
+import {
+  LivePlaybackRecovery,
+  type LiveRecoveryRequestOptions,
+} from "../web-video-support/live-playback-recovery";
 import { LivePlaybackWatchdog } from "../web-video-support/live-playback-watchdog";
 import { seekVideoToLiveEdge } from "../web-video-support/live-edge-resume";
 import { VodPlaybackRecovery } from "../web-video-support/vod-playback-recovery";
@@ -57,6 +60,8 @@ const LIVE_WINDOW_SAFETY_SEGMENTS = 2;
 const debugMpegTs = createDevLogger("ArtPlayer MPEG-TS");
 const debugSource = createDevLogger("ArtPlayer source teardown");
 const MPEGTS_STARTUP_GRACE_MS = 20_000;
+/** How long ArtPlayer repairs a dropped live MPEG-TS connection before reporting it. */
+const LIVE_SELF_REPAIR_BUDGET_MS = 30_000;
 
 export interface ArtPlayerSourceSessionConfig {
   controlsAdapter: WebVideoControlsAdapter;
@@ -65,6 +70,11 @@ export interface ArtPlayerSourceSessionConfig {
   startPaused?: boolean;
   showCaptions: () => boolean;
   emitPlaybackIssue: (issue: PlaybackDiagnostic) => void;
+  /**
+   * True while ArtPlayer is repairing a dropped live connection itself. The
+   * app waits for that repair instead of restarting the whole player.
+   */
+  onSelfRepairChange?: (active: boolean) => void;
   /** DRM config of the active channel, used by the DASH (`mpd`) engine. */
   getDrm?: () => ChannelDrm | undefined;
   /** Test seam for the lazily imported shaka-player module. */
@@ -138,6 +148,8 @@ export class ArtPlayerSourceSession {
   private mpegTsVideo: HTMLVideoElement | null = null;
   private readonly mpegTsWatchdog = new LivePlaybackWatchdog();
   private readonly mpegTsRecovery: MpegTsLiveRecovery;
+  private lastMpegTsIssue: PlaybackDiagnostic | null = null;
+  private selfRepairing = false;
   private mpegTsErrorListener:
     ((type: string, details: string, info: unknown) => void) | null = null;
   private pendingMpegTsIssue: PlaybackDiagnostic | null = null;
@@ -149,6 +161,7 @@ export class ArtPlayerSourceSession {
     this.mpegTsRecovery = new MpegTsLiveRecovery({
       isLive: this.config.isLive,
       restart: () => this.restartMpegTsAfterDisconnect(),
+      getRecoveryBudgetMs: () => LIVE_SELF_REPAIR_BUDGET_MS,
       onExhausted: ({ reason }) => this.handleMpegTsRecoveryExhausted(reason),
       onScheduled: ({ attempt, delayMs, reason }) =>
         debugMpegTs(`Reconnect ${attempt} in ${delayMs}ms:`, reason),
@@ -241,6 +254,7 @@ export class ArtPlayerSourceSession {
     this.mpegTsWatchdog.destroy();
     this.hlsWatchdog.destroy();
     this.hlsRecovery.destroy();
+    this.setSelfRepairing(false);
     this.vodHlsRecovery.destroy();
     this.progressiveVodProxy.release();
     this.mpegTsProxy.release();
@@ -351,15 +365,19 @@ export class ArtPlayerSourceSession {
           if (this.config.isLive()) {
             this.hlsWatchdog.start(video, {
               isLive: this.config.isLive,
-              onNoProgress: (reason) => this.hlsRecovery.request(reason),
+              onNoProgress: (reason) => this.requestSelfRepair(this.hlsRecovery, reason),
               onPlaying: () => {
+                this.setSelfRepairing(false);
                 this.clearPendingPlaybackIssue();
                 this.clearHlsResumeTimer();
                 this.lastHlsIssue = null;
                 this.hlsRecovery.markPlaying();
               },
               onUnstable: () => this.hlsRecovery.markUnstable(),
-              onUserPause: () => this.hlsRecovery.reset(),
+              onUserPause: () => {
+                this.hlsRecovery.reset();
+                this.setSelfRepairing(false);
+              },
             });
           }
           if (resumePlayback && this.playbackIntent !== "pause") {
@@ -529,13 +547,12 @@ export class ArtPlayerSourceSession {
       }
       debugMpegTs("Engine error:", { type, details });
       if (isLive && isRecoverableMpegTsLiveFailure(type, details, info)) {
-        this.deferMpegTsIssue(
-          classifyMpegTsPlaybackIssue(
-            { type, details, info },
-            this.createSourceMetadata(sourceUrl, "video/mp2t"),
-          ),
+        // Repair quietly; the issue is reported only if the repair gives up.
+        this.lastMpegTsIssue = classifyMpegTsPlaybackIssue(
+          { type, details, info },
+          this.createSourceMetadata(sourceUrl, "video/mp2t"),
         );
-        this.mpegTsRecovery.request(`${type}: ${details}`);
+        this.requestSelfRepair(this.mpegTsRecovery, `${type}: ${details}`);
       } else {
         this.config.emitPlaybackIssue(
           classifyMpegTsPlaybackIssue(
@@ -547,11 +564,13 @@ export class ArtPlayerSourceSession {
     };
     this.mpegTsEndedListener = () => {
       if (isLive) {
-        this.mpegTsRecovery.request("Live MPEG-TS connection reached EOF.");
+        this.requestSelfRepair(this.mpegTsRecovery, "Live MPEG-TS connection reached EOF.");
       }
     };
     this.mpegTsPlayingListener = () => {
       this.mpegTsRecovery.markPlaying();
+      this.lastMpegTsIssue = null;
+      this.setSelfRepairing(false);
       this.clearMpegTsIssue();
     };
     this.mpegTsNativeErrorListener = () => {
@@ -575,9 +594,12 @@ export class ArtPlayerSourceSession {
       this.mpegTsWatchdog.start(video, {
         isLive: this.config.isLive,
         startupGraceMs: MPEGTS_STARTUP_GRACE_MS,
-        onNoProgress: (reason) => this.mpegTsRecovery.request(reason),
+        onNoProgress: (reason) => this.requestSelfRepair(this.mpegTsRecovery, reason),
         onUnstable: () => this.mpegTsRecovery.markUnstable(),
-        onUserPause: () => this.mpegTsRecovery.reset(),
+        onUserPause: () => {
+          this.mpegTsRecovery.reset();
+          this.setSelfRepairing(false);
+        },
       });
     }
     engine.load();
@@ -847,6 +869,21 @@ export class ArtPlayerSourceSession {
     );
   }
 
+  private requestSelfRepair(
+    recovery: LivePlaybackRecovery,
+    reason: string,
+    options?: LiveRecoveryRequestOptions,
+  ): void {
+    recovery.request(reason, options);
+    this.setSelfRepairing(true);
+  }
+
+  private setSelfRepairing(active: boolean): void {
+    if (this.selfRepairing === active) return;
+    this.selfRepairing = active;
+    this.config.onSelfRepairChange?.(active);
+  }
+
   private getHlsRecoveryBudgetMs(): number {
     // Three target durations cover the minimum live-window expectation.
     // Before the playlist is parsed, the documented fallback above is used.
@@ -909,8 +946,10 @@ export class ArtPlayerSourceSession {
   }
 
   private handleMpegTsRecoveryExhausted(reason: string): void {
+    this.setSelfRepairing(false);
     const issue =
       this.pendingMpegTsIssue ??
+      this.lastMpegTsIssue ??
       classifyMpegTsPlaybackIssue(
         { type: "network", details: reason, info: undefined },
         this.createSourceMetadata(this.mpegTsUrl, "video/mp2t"),
@@ -1028,18 +1067,17 @@ export class ArtPlayerSourceSession {
     );
     if (this.config.providerRecovery?.() && (issue.network?.status === 401 || issue.network?.status === 403)) {
       this.hlsRecovery.reset(); this.vodHlsRecovery.reset();
-      this.hlsWatchdog.stop(); this.clearPendingPlaybackIssue(); this.clearHlsResumeTimer();
+      this.hlsWatchdog.stop(); this.clearPendingPlaybackIssue(); this.clearHlsResumeTimer(); this.setSelfRepairing(false);
       hls.stopLoad();
       this.config.emitPlaybackIssue(issue);
       return;
     }
     if (this.config.isLive()) {
-      if (
-        data.type === ErrorTypes.NETWORK_ERROR ||
-        data.type === ErrorTypes.MEDIA_ERROR
-      ) {
+      // A network drop is repaired quietly; its issue is reported only if
+      // the repair gives up (handleHlsRecoveryExhausted).
+      if (data.type === ErrorTypes.MEDIA_ERROR) {
         this.deferLiveHlsIssue(hls, issue);
-      } else {
+      } else if (data.type !== ErrorTypes.NETWORK_ERROR) {
         this.config.emitPlaybackIssue(issue);
       }
       if (data.type === ErrorTypes.NETWORK_ERROR) {
@@ -1050,7 +1088,7 @@ export class ArtPlayerSourceSession {
         // Recovery remains scheduled, but restartHls() will only
         // replace the engine after the buffer is nearly exhausted.
         hls.stopLoad();
-        this.hlsRecovery.request(`${data.type}: ${data.details}`, {
+        this.requestSelfRepair(this.hlsRecovery, `${data.type}: ${data.details}`, {
           cancelOnPlaying: false,
         });
       } else if (data.type === ErrorTypes.MEDIA_ERROR) {
@@ -1124,6 +1162,7 @@ export class ArtPlayerSourceSession {
   private handleHlsRecoveryExhausted(
     reason = "Live HLS recovery budget was exhausted.",
   ): void {
+    this.setSelfRepairing(false);
     const issue =
       this.lastHlsIssue ??
       classifyHlsPlaybackIssue(

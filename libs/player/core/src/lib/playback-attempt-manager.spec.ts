@@ -382,3 +382,39 @@ test('live recoveries that play steadily again do not use up the ten-minute limi
         manager.startAttempt();
     }
 });
+
+test('live waits while the player repairs a dropped connection itself', () => {
+    const { manager, setNow } = createHarness('live');
+    manager.startAttempt();
+    playFor(manager, setNow, 0, 5);
+    setNow(13_000);
+    manager.observeProgress({ mediaTimeSeconds: 5, presentedFrames: 5, selfRepairing: true });
+    setNow(40_000);
+    assert.equal(manager.poll().type, 'none', 'no restart while the player is still repairing');
+    playFor(manager, setNow, 41_000, 3);
+    setNow(50_000);
+    assert.equal(manager.poll().type, 'none', 'a successful repair leaves playback alone');
+});
+
+test('live stops waiting for a player repair after 45 seconds', () => {
+    const { manager, setNow } = createHarness('live');
+    manager.startAttempt();
+    playFor(manager, setNow, 0, 5);
+    setNow(13_000);
+    manager.observeProgress({ mediaTimeSeconds: 5, presentedFrames: 5, selfRepairing: true });
+    setNow(57_999);
+    assert.equal(manager.poll().type, 'none');
+    setNow(58_000);
+    const result = manager.poll();
+    assert.equal(result.type, 'failure');
+    assert.equal(result.type === 'failure' && result.decision.action, 'retry');
+});
+
+test('movies ignore the player repair signal', () => {
+    const { manager, setNow } = createHarness('vod');
+    manager.startAttempt();
+    playFor(manager, setNow, 0, 5);
+    manager.observeProgress({ mediaTimeSeconds: 5, presentedFrames: 5, selfRepairing: true });
+    setNow(5_000 + 20_000);
+    assert.equal(manager.poll().type, 'failure');
+});
