@@ -5,7 +5,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { CategoryContentViewComponent } from '@arm-nator/providers/catalog/feature';
 import { CatalogueNavigationStateService, PORTAL_CATALOG_FACADE, PORTAL_PLAYER } from '@arm-nator/providers/shared/util';
-import { StalkerStore } from '@arm-nator/providers/stalker/data-access';
+import { StalkerFavoritesService, StalkerStore } from '@arm-nator/providers/stalker/data-access';
 import { UiPerformanceService } from '@arm-nator/services';
 import { StalkerLiveStreamLayoutComponent } from './stalker-live-stream-layout/stalker-live-stream-layout.component';
 
@@ -62,7 +62,7 @@ describe('catalogue navigation render restoration', () => {
         };
         await TestBed.configureTestingModule({ imports: [StalkerLiveStreamLayoutComponent], providers: [
             ...provideTranslateService(), { provide: Router, useValue: router }, { provide: ActivatedRoute, useValue: route },
-            { provide: StalkerStore, useValue: store }, { provide: PORTAL_PLAYER, useValue: {} },
+            { provide: StalkerStore, useValue: store }, { provide: PORTAL_PLAYER, useValue: {} }, { provide: StalkerFavoritesService, useValue: { isFavorite: () => false, toggle: jest.fn() } },
         ] }).overrideComponent(StalkerLiveStreamLayoutComponent, { set: { template: '<div class="stalker-list"></div>', imports: [] } }).compileComponents();
         const memory = TestBed.inject(CatalogueNavigationStateService).stalkerLists;
         memory.save(router.url, { scrollTop: 410, visibleLimit: 150, viewMode: 'list', sortMode: 'name-desc' });
@@ -88,7 +88,7 @@ describe('discovery live navigation ownership',()=>{
   const currentPlaylist=signal<{_id:string}|undefined>(undefined);
   const store={currentPlaylist,getCategoryResource:signal([]),getPaginatedContent:signal([]),isPaginatedContentLoading:signal(false),hasMoreContent:signal(false),totalContentItems:signal(0),loadError:signal(null),selectedCategoryId:signal('20'),setSelectedContentType:jest.fn(),setSelectedCategory:jest.fn(),preloadItvChannels:jest.fn(),preloadSelectedContent:jest.fn(),setSearchPhrase:jest.fn(),setSelectedItem:jest.fn()};
   const play=jest.spyOn(StalkerLiveStreamLayoutComponent.prototype,'play').mockResolvedValue(undefined);
-  await TestBed.configureTestingModule({imports:[StalkerLiveStreamLayoutComponent],providers:[...provideTranslateService(),{provide:Router,useValue:router},{provide:ActivatedRoute,useValue:route},{provide:StalkerStore,useValue:store},{provide:PORTAL_PLAYER,useValue:{}}]}).overrideComponent(StalkerLiveStreamLayoutComponent,{set:{template:'',imports:[]}}).compileComponents();
+  await TestBed.configureTestingModule({imports:[StalkerLiveStreamLayoutComponent],providers:[...provideTranslateService(),{provide:Router,useValue:router},{provide:ActivatedRoute,useValue:route},{provide:StalkerStore,useValue:store},{provide:PORTAL_PLAYER,useValue:{}},{provide:StalkerFavoritesService,useValue:{isFavorite:()=>false,toggle:jest.fn()}}]}).overrideComponent(StalkerLiveStreamLayoutComponent,{set:{template:'',imports:[]}}).compileComponents();
   const fixture=TestBed.createComponent(StalkerLiveStreamLayoutComponent);fixture.detectChanges();expect(play).not.toHaveBeenCalled();
   currentPlaylist.set({_id:'source'});fixture.detectChanges();
   expect(play).toHaveBeenCalledTimes(selectedSource==='source'?1:0);

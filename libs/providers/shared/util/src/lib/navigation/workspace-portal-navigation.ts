@@ -374,7 +374,36 @@ export function getUnifiedCollectionNavigation(
         });
     }
 
+    if (item.sourceType === 'stalker') {
+        return buildStalkerCollectionNavigation(item);
+    }
+
     return null;
+}
+
+/** Navigation state that lets the Stalker detail page show a saved row at once. */
+export const OPEN_STALKER_ITEM_STATE_KEY = 'openStalkerItem';
+
+function buildStalkerCollectionNavigation(
+    item: UnifiedCollectionItem
+): WorkspaceNavigationTarget | null {
+    const row = item.stalkerItem;
+    const itemId = String(row?.['id'] ?? row?.['stream_id'] ?? '').trim();
+    if (!itemId) return null;
+    const section =
+        item.contentType === 'live'
+            ? 'itv'
+            : item.contentType === 'series'
+              ? 'series'
+              : 'vod';
+    const categoryId = toPathSegment(item.categoryId) || '*';
+    if (section === 'itv') {
+        return { link: ['/workspace', 'stalker', item.playlistId, 'itv', categoryId] };
+    }
+    return {
+        link: ['/workspace', 'stalker', item.playlistId, section, categoryId, itemId],
+        state: { [OPEN_STALKER_ITEM_STATE_KEY]: row },
+    };
 }
 
 export function clearNavigationStateKeys(keys: string[]): void {
@@ -456,7 +485,7 @@ function normalizeCollectionScope(
 function normalizeCollectionSourceType(
     value: unknown
 ): CollectionSourceType | null {
-    return value === 'xtream' ? value : null;
+    return value === 'xtream' || value === 'stalker' ? value : null;
 }
 
 function buildDashboardCollectionDetailItem(

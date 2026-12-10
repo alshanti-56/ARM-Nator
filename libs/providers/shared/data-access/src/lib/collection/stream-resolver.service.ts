@@ -1,4 +1,4 @@
-import { inject, Injectable } from "@angular/core";
+import { inject, Injectable, Injector } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 import { PlaylistsService } from "@arm-nator/services";
 import {
@@ -13,6 +13,10 @@ import {
   buildXtreamSavedPlaybackHeaders,
 } from "@arm-nator/providers/xtream/data-access";
 import { UnifiedCollectionItem } from "@arm-nator/providers/shared/util";
+import {
+  StalkerStore,
+  type StalkerCatalogRow,
+} from "@arm-nator/providers/stalker/data-access";
 
 export interface ResolvedLiveCollectionDetail {
   readonly playback: ResolvedPortalPlayback;
@@ -23,6 +27,7 @@ export class StreamResolverService {
   private readonly playlistsService = inject(PlaylistsService);
   private readonly xtreamApi = inject(XtreamApiService);
   private readonly xtreamUrl = inject(XtreamUrlService);
+  private readonly injector = inject(Injector);
 
   async resolvePlayback(
     item: UnifiedCollectionItem,
@@ -36,6 +41,9 @@ export class StreamResolverService {
     const playlist = (await firstValueFrom(
       this.playlistsService.getPlaylistById(item.playlistId),
     )) as Playlist | undefined;
+    if (item.sourceType === "stalker") {
+      return this.resolveStalkerLive(item, playlist);
+    }
     if (!playlist?.serverUrl || !playlist.username || !playlist.password) {
       throw new Error("Missing Xtream credentials");
     }
@@ -100,6 +108,32 @@ export class StreamResolverService {
         userAgent: playlist.userAgent,
         referer: playlist.referrer,
         origin: playlist.origin,
+      },
+    };
+  }
+
+  private async resolveStalkerLive(
+    item: UnifiedCollectionItem,
+    playlist: Playlist | undefined,
+  ): Promise<ResolvedLiveCollectionDetail> {
+    if (!playlist?.portalUrl || !playlist.macAddress) {
+      throw new Error("Stalker portal credentials are missing");
+    }
+    if (!item.stalkerItem) {
+      throw new Error("This favorite has no saved channel details");
+    }
+    // Looked up only here so Xtream playback never loads the Stalker store.
+    const playback = await this.injector.get(StalkerStore).resolveItvPlayback(
+      item.stalkerItem as StalkerCatalogRow,
+      true,
+      undefined,
+      { playlist, selectedContentType: "itv" },
+    );
+    return {
+      playback: {
+        ...playback,
+        title: playback.title || item.name,
+        thumbnail: playback.thumbnail ?? item.logo ?? null,
       },
     };
   }

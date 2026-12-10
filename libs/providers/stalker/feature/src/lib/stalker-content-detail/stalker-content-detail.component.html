@@ -9,9 +9,12 @@
     >
         <ng-template appDetailTags>
             @if (isSeries()) {
-                <span class="details__tag">Series</span>
+                <span class="details__tag">{{ 'WORKSPACE.DASHBOARD.TYPE_SERIES' | translate }}</span>
             } @else {
-                <span class="details__tag">Movie</span>
+                <span class="details__tag">{{ 'WORKSPACE.DASHBOARD.TYPE_MOVIE' | translate }}</span>
+            }
+            @if (movieWatched()) {
+                <span class="details__tag details__tag--watched">✓ {{ 'XTREAM.WATCHED' | translate }}</span>
             }
             @if (year()) {
                 <span class="details__tag">{{ year() }}</span>
@@ -113,13 +116,48 @@
 
         <ng-template appDetailActions>
             @if (!isSeries()) {
-                <button class="play-btn" type="button" (click)="playMovie()">
+                @if (canResumeMovie()) {
+                    <button class="play-btn play-btn--resume" type="button" (click)="playMovie()">
+                        <span class="play-btn__icon-shell" aria-hidden="true">
+                            <mat-icon class="play-btn__icon">play_arrow</mat-icon>
+                        </span>
+                        <span class="play-btn__copy">
+                            <span class="play-btn__label">{{ resumeLabel() }}</span>
+                        </span>
+                    </button>
+                    <button class="favorite-btn" type="button" (click)="playMovie(true)">
+                        <mat-icon>replay</mat-icon>
+                        {{ 'STALKER.PLAY_FROM_START' | translate }}
+                    </button>
+                } @else {
+                    <button class="play-btn" type="button" (click)="playMovie(movieWatched())">
+                        <span class="play-btn__icon-shell" aria-hidden="true">
+                            <mat-icon class="play-btn__icon">play_arrow</mat-icon>
+                        </span>
+                        <span class="play-btn__copy">
+                            <span class="play-btn__label">{{ 'STALKER.PLAY_MOVIE' | translate }}</span>
+                        </span>
+                    </button>
+                }
+            } @else if (resumeEpisode(); as episode) {
+                <button class="play-btn play-btn--resume" type="button" (click)="playEpisode(episode)">
                     <span class="play-btn__icon-shell" aria-hidden="true">
                         <mat-icon class="play-btn__icon">play_arrow</mat-icon>
                     </span>
                     <span class="play-btn__copy">
-                        <span class="play-btn__label">Play movie</span>
+                        <span class="play-btn__label">{{ resumeEpisodeLabel(episode) }}</span>
                     </span>
+                </button>
+            }
+            @if (isFavorite()) {
+                <button class="favorite-btn favorite-btn--active" type="button" (click)="toggleFavorite()">
+                    <mat-icon>check</mat-icon>
+                    {{ 'PORTALS.REMOVE_FROM_FAVORITES' | translate }}
+                </button>
+            } @else {
+                <button class="favorite-btn" type="button" (click)="toggleFavorite()">
+                    <mat-icon>add</mat-icon>
+                    {{ 'PORTALS.ADD_TO_FAVORITES' | translate }}
                 </button>
             }
         </ng-template>
@@ -134,20 +172,20 @@
             <section class="series-details" detail-episodes aria-label="Seasons and episodes">
                 <div class="series-details__heading">
                     <div>
-                        <span class="series-details__eyebrow">Series</span>
-                        <h2>Seasons and episodes</h2>
+                        <span class="series-details__eyebrow">{{ 'WORKSPACE.DASHBOARD.TYPE_SERIES' | translate }}</span>
+                        <h2>{{ 'PORTALS.SEASONS_AND_EPISODES' | translate }}</h2>
                     </div>
                     @if (seasonsLoading()) {
-                        <span class="series-details__status">Loading seasons…</span>
+                        <span class="series-details__status">{{ 'PORTALS.LOADING_SEASONS' | translate }}</span>
                     }
                 </div>
 
                 @if (seriesError(); as error) {
                     <div class="detail-error" role="alert">
-                        Could not load seasons and episodes: {{ error }}
+                        {{ 'STALKER.SERIES_LOAD_FAILED' | translate: { error: error } }}
                     </div>
                 } @else if (!seasonsLoading() && seasons().length === 0) {
-                    <p class="series-details__empty">No seasons were returned for this series.</p>
+                    <p class="series-details__empty">{{ 'STALKER.NO_SEASONS' | translate }}</p>
                 } @else {
                     <div class="season-tabs">
                         @for (season of seasons(); track season.id ?? $index) {
@@ -166,16 +204,34 @@
                 @if (selectedSeason(); as season) {
                     <p class="series-details__status">
                         {{ seasonLabel(season) }} ·
-                        {{ episodesLoading() ? 'Loading episodes…' : episodes().length + ' episodes' }}
+                        {{ episodesLoading()
+                            ? ('STALKER.LOADING_EPISODES' | translate)
+                            : ('STALKER.EPISODE_COUNT' | translate: { count: episodes().length }) }}
                     </p>
                 }
 
                 @if (!episodesLoading() && episodes().length > 0) {
                     <div class="episode-list">
                         @for (episode of episodes(); track episode.id ?? $index; let index = $index) {
-                            <button type="button" class="episode-list__item" (click)="playEpisode(episode)">
-                                <mat-icon aria-hidden="true">play_circle</mat-icon>
-                                <span>{{ episodeLabel(episode, index) }}</span>
+                            <button
+                                type="button"
+                                class="episode-list__item"
+                                [class.episode-list__item--watched]="episodeWatched(episode)"
+                                [class.episode-list__item--progress]="episodeProgress(episode) > 0"
+                                (click)="playEpisode(episode)"
+                            >
+                                <mat-icon class="episode-list__icon" aria-hidden="true">
+                                    {{ episodeWatched(episode) ? 'check_circle' : 'play_circle' }}
+                                </mat-icon>
+                                <span class="episode-list__label">{{ episodeLabel(episode, index) }}</span>
+                                @if (episodeWatched(episode)) {
+                                    <span class="episode-list__state">{{ 'XTREAM.WATCHED' | translate }}</span>
+                                } @else if (episodeProgress(episode) > 0) {
+                                    <span class="episode-list__state">{{ episodeResumeLabel(episode) }}</span>
+                                    <span class="episode-list__progress" aria-hidden="true">
+                                        <span [style.width.%]="episodeProgress(episode)"></span>
+                                    </span>
+                                }
                             </button>
                         }
                     </div>
@@ -184,6 +240,31 @@
         }
 
         <div detail-extras>
+            @if (similarInPortals().length) {
+                <section class="details__similar">
+                    <h3>{{ 'XTREAM.SIMILAR' | translate }}</h3>
+                    <div class="details__similar-strip">
+                        @for (similar of similarInPortals(); track similar.match.playlistId + ':' + similar.match.xtreamId) {
+                            <button
+                                type="button"
+                                class="details__similar-card"
+                                [title]="similar.title + ' — ' + similar.match.playlistName"
+                                (click)="openSimilarInPortals(similar)"
+                            >
+                                @if (similar.posterUrl) {
+                                    <img class="details__similar-poster" [src]="similar.posterUrl" [alt]="similar.title" loading="lazy" />
+                                } @else {
+                                    <span class="details__similar-poster details__similar-poster--fallback">
+                                        {{ similar.title.charAt(0) }}
+                                    </span>
+                                }
+                                <span class="details__similar-title">{{ similar.title }}</span>
+                                <span class="details__similar-source">{{ similar.match.playlistName }}</span>
+                            </button>
+                        }
+                    </div>
+                </section>
+            }
             @if (trailerEmbedUrl(); as trailerUrl) {
                 <div class="youtube-trailer">
                     <h3>{{ 'XTREAM.YOUTUBE_TRAILER' | translate }}</h3>

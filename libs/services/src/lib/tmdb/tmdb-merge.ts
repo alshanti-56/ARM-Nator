@@ -230,5 +230,8 @@ export function mergeStalkerInfoWithTmdb(
             ? { tmdb_directors: merged.tmdb_directors }
             : {}),
         ...(merged.tmdb_status ? { tmdb_status: merged.tmdb_status } : {}),
+        ...(merged.tmdb_recommendations?.length
+            ? { tmdb_recommendations: merged.tmdb_recommendations }
+            : {}),
     };
 }

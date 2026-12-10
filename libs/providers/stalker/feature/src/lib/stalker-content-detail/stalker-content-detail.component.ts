@@ -13,9 +13,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { combineLatest } from 'rxjs';
 import { MatIcon } from '@angular/material/icon';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SafePipe } from '@arm-nator/pipes';
-import { TmdbEnrichmentService, type TmdbEpisode } from '@arm-nator/services';
+import {
+    CrossPortalSimilarService,
+    TmdbEnrichmentService,
+    type CrossPortalSimilarItem,
+    type TmdbEpisode,
+} from '@arm-nator/services';
 import {
     DetailActionsTemplateDirective,
     DetailMetaTemplateDirective,
@@ -24,20 +29,31 @@ import {
 } from '@arm-nator/ui/components';
 import {
     PORTAL_PLAYER as PORTAL_PLAYER_TOKEN,
+    OPEN_STALKER_ITEM_STATE_KEY,
     resolveCatalogueOrigin,
     DiscoverySelectionService,
 } from '@arm-nator/providers/shared/util';
 import {
     StalkerCatalogRow,
     StalkerContentType,
+    StalkerFavoritesService,
     StalkerStore,
+    isStalkerResumeInProgress,
+    loadStalkerViewingStates,
+    stalkerPlaybackIdentity,
+    stalkerResumeProgressPercent,
+    stalkerViewingStateFor,
+    type StalkerViewingStates,
 } from '@arm-nator/providers/stalker/data-access';
 import {
     isStalkerSeriesFlag,
     resolveEnrichmentSeasonNumber,
     ResolvedPortalPlayback,
     TmdbEnrichedCastMember,
+    catalogueIdentityKey,
     youtubeEmbedUrl,
+    type TmdbRecommendation,
+    type ViewingResume,
 } from '@arm-nator/shared/interfaces';
 import { createStalkerPlaybackRecoveryContext } from '../stalker-playback-recovery';
 
@@ -69,6 +85,13 @@ export class StalkerContentDetailComponent {
     private readonly portalPlayer = inject(PORTAL_PLAYER_TOKEN);
     private readonly discoverySelection = inject(DiscoverySelectionService);
     private readonly tmdbEnrichment = inject(TmdbEnrichmentService);
+    private readonly favorites = inject(StalkerFavoritesService);
+    private readonly crossPortalSimilar = inject(CrossPortalSimilarService);
+    private readonly translate = inject(TranslateService);
+    /** Saved watch progress for this portal (movie and episodes). */
+    readonly viewingStates = signal<StalkerViewingStates>(new Map());
+    private viewingStatesRequest = 0;
+    private readonly crossPortalItems = signal<CrossPortalSimilarItem[]>([]);
 
     readonly contentType = signal<DetailContentType>('vod');
     readonly item = this.store.selectedItem;
@@ -102,7 +125,7 @@ export class StalkerContentDetailComponent {
         this.contentType() === 'series' ? 'series' : 'vod'
     );
 
-    readonly title = computed(() => this.readText(this.item(), 'o_name', 'name', 'title') || 'Untitled');
+    readonly title = computed(() => this.readText(this.item(), 'o_name', 'name', 'title') || this.translate.instant('STALKER.UNTITLED'));
     readonly description = computed(() =>
         this.readNestedText(this.item(), 'description', 'plot')
     );
@@ -162,6 +185,36 @@ export class StalkerContentDetailComponent {
         youtubeEmbedUrl(this.readNestedText(this.item(), 'tmdb_trailer'))
     );
 
+    readonly isFavorite = computed(() =>
+        this.favorites.isFavorite(this.contentType(), this.item())
+    );
+    /** Saved progress for the movie shown on this page. */
+    readonly movieState = computed<ViewingResume | null>(() => {
+        const item = this.item();
+        const playlistId = this.store.currentPlaylist()?._id;
+        if (!item || !playlistId || this.isSeries()) return null;
+        return stalkerViewingStateFor(this.viewingStates(), playlistId, item);
+    });
+    readonly canResumeMovie = computed(() =>
+        isStalkerResumeInProgress(this.movieState())
+    );
+    readonly movieWatched = computed(() => this.movieState()?.finished === true);
+    readonly resumeLabel = computed(() =>
+        this.translate.instant('STALKER.RESUME_AT', {
+            time: formatClock(this.movieState()?.positionSeconds ?? 0),
+        })
+    );
+    /** The episode to continue in the open season, if one was started. */
+    readonly resumeEpisode = computed<StalkerCatalogRow | null>(() => {
+        const episodes = this.episodes();
+        return (
+            episodes.find((episode) =>
+                isStalkerResumeInProgress(this.episodeState(episode))
+            ) ?? null
+        );
+    });
+    readonly similarInPortals = this.crossPortalItems.asReadonly();
+
     constructor() {
         this.destroyRef.onDestroy(() => this.invalidatePlaybackRequest());
         effect(() => {
@@ -192,6 +245,30 @@ export class StalkerContentDetailComponent {
                 seasonId,
                 requestVersion
             ));
+        });
+
+        effect(() => {
+            const playlistId = this.store.currentPlaylist()?._id;
+            const item = this.item();
+            if (!playlistId || !item) return;
+            untracked(() => void this.refreshViewingStates(playlistId));
+        });
+        effect(() => {
+            const recommendations = this.readRecommendations(this.item());
+            const type = this.isSeries() ? 'series' : 'movie';
+            untracked(() => {
+                this.crossPortalItems.set([]);
+                if (!recommendations.length || !this.crossPortalSimilar.isAvailable) {
+                    return;
+                }
+                void this.crossPortalSimilar
+                    .matchRecommendations(recommendations, type)
+                    .then((items) => {
+                        if (this.readRecommendations(this.item()) === recommendations) {
+                            this.crossPortalItems.set(items);
+                        }
+                    });
+            });
         });
 
         combineLatest([this.route.data, this.route.paramMap])
@@ -248,13 +325,48 @@ export class StalkerContentDetailComponent {
         );
     }
 
-    async playMovie(): Promise<void> {
+    async playMovie(startOver = false): Promise<void> {
         const item = this.item();
-        if (item) await this.play(item);
+        if (item) await this.play(item, startOver);
     }
 
     async playEpisode(episode: StalkerCatalogRow): Promise<void> {
         await this.play(episode);
+    }
+
+    toggleFavorite(): void {
+        void this.favorites.toggle(this.contentType(), this.item());
+    }
+
+    openSimilarInPortals(item: CrossPortalSimilarItem): void {
+        void this.router.navigate(this.crossPortalSimilar.buildLink(item));
+    }
+
+    episodeState(episode: StalkerCatalogRow): ViewingResume | null {
+        const playlistId = this.store.currentPlaylist()?._id;
+        return playlistId
+            ? stalkerViewingStateFor(this.viewingStates(), playlistId, episode)
+            : null;
+    }
+
+    episodeProgress(episode: StalkerCatalogRow): number {
+        return stalkerResumeProgressPercent(this.episodeState(episode));
+    }
+
+    episodeWatched(episode: StalkerCatalogRow): boolean {
+        return this.episodeState(episode)?.finished === true;
+    }
+
+    episodeResumeLabel(episode: StalkerCatalogRow): string {
+        return this.translate.instant('STALKER.RESUME_AT', {
+            time: formatClock(this.episodeState(episode)?.positionSeconds ?? 0),
+        });
+    }
+
+    resumeEpisodeLabel(episode: StalkerCatalogRow): string {
+        const index = this.episodes().indexOf(episode);
+        const number = this.readEpisodeNumber(episode) ?? index + 1;
+        return this.translate.instant('STALKER.RESUME_EPISODE', { number });
     }
 
     goBack(): void {
@@ -281,21 +393,23 @@ export class StalkerContentDetailComponent {
     seasonLabel(season: StalkerCatalogRow): string {
         const providerLabel = this.readText(season, 'name', 'title', 'o_name');
         if (/^\d+$/.test(providerLabel)) {
-            return `Season ${Number(providerLabel)}`;
+            return this.translate.instant('PORTALS.SEASON_TAB', { number: Number(providerLabel) });
         }
         const numberedSeason = providerLabel.match(/^season\s*0*(\d+)$/i);
         if (numberedSeason) {
-            return `Season ${Number(numberedSeason[1])}`;
+            return this.translate.instant('PORTALS.SEASON_TAB', { number: Number(numberedSeason[1]) });
         }
         if (providerLabel && !/^season$/i.test(providerLabel)) return providerLabel;
         const seasonNumber = this.resolveTmdbSeasonNumber(this.item(), season, []);
-        return seasonNumber === null ? 'Season' : `Season ${seasonNumber}`;
+        return seasonNumber === null
+            ? this.translate.instant('STALKER.SEASON')
+            : this.translate.instant('PORTALS.SEASON_TAB', { number: seasonNumber });
     }
 
     episodeLabel(episode: StalkerCatalogRow, index: number): string {
         const number = this.readEpisodeNumber(episode) ?? index + 1;
         const name = this.episodeDisplayName(episode, number);
-        return `Episode ${number}${name ? ` · ${name}` : ''}`;
+        return `${this.translate.instant('XTREAM.EPISODE')} ${number}${name ? ` · ${name}` : ''}`;
     }
 
     isSelectedSeason(season: StalkerCatalogRow): boolean {
@@ -319,7 +433,7 @@ export class StalkerContentDetailComponent {
         requestVersion = this.detailRequestVersion()
     ): Promise<void> {
         if (!itemId) {
-            this.detailError.set('This item could not be identified.');
+            this.detailError.set(this.translate.instant('STALKER.ITEM_NOT_IDENTIFIED'));
             this.detailLoading.set(false);
             return;
         }
@@ -329,14 +443,17 @@ export class StalkerContentDetailComponent {
             this.matchesId(row, itemId)
         );
         const selected = this.store.selectedItem();
+        const saved = this.savedNavigationItem(itemId);
         const item = this.matchesId(selected, itemId)
             ? selected
-            : current ?? (await this.store.loadContentItem(this.contentType(), itemId));
+            : current ??
+              saved ??
+              (await this.store.loadContentItem(this.contentType(), itemId));
 
         if (requestVersion !== this.detailRequestVersion() || ownerId !== this.store.currentPlaylist()?._id) return;
 
         if (!item) {
-            this.detailError.set('The portal did not return details for this item.');
+            this.detailError.set(this.translate.instant('STALKER.NO_DETAILS'));
             this.detailLoading.set(false);
             return;
         }
@@ -362,12 +479,12 @@ export class StalkerContentDetailComponent {
             if (request?.episode) {
                 const target = request.episode;
                 const season = seasons.find(season => { const number=this.readText(season,'season_number','season'); return number.trim() !== '' && Number(number) === target.seasonNumber; });
-                if (!season) { this.playbackError.set('This version does not contain the same season.'); return; }
+                if (!season) { this.playbackError.set(this.translate.instant('STALKER.SEASON_MISSING')); return; }
                 await this.selectSeason(season);
                 if (requestVersion !== this.detailRequestVersion() || ownerId !== this.store.currentPlaylist()?._id || this.item() !== item) return;
                 const episode = this.episodes().find(episode => Number(this.readText(episode,'episode_num','episode_number')) === target.episodeNumber);
                 if (episode) await this.playEpisode(episode);
-                else this.playbackError.set('This version does not contain the same episode.');
+                else this.playbackError.set(this.translate.instant('STALKER.EPISODE_MISSING'));
             } else await this.selectSeason(seasons[0]);
         } else {
             const playlistId = this.store.currentPlaylist()?._id;
@@ -375,7 +492,59 @@ export class StalkerContentDetailComponent {
         }
     }
 
-    private async play(item: StalkerCatalogRow): Promise<void> {
+    /** A favorite opened from the Favorites page carries its saved row. */
+    private savedNavigationItem(itemId: string): StalkerCatalogRow | null {
+        const state = this.location.getState() as Record<string, unknown> | null;
+        const row = state?.[OPEN_STALKER_ITEM_STATE_KEY];
+        if (!row || typeof row !== 'object') return null;
+        const candidate = row as StalkerCatalogRow;
+        return this.matchesId(candidate, itemId) ? candidate : null;
+    }
+
+        private async refreshViewingStates(playlistId: string): Promise<void> {
+        const request = ++this.viewingStatesRequest;
+        const states = await loadStalkerViewingStates(playlistId);
+        if (request === this.viewingStatesRequest) {
+            this.viewingStates.set(states);
+        }
+    }
+
+    /** Keep the page's marks current while the player reports progress. */
+    private recordLocalProgress(
+        row: StalkerCatalogRow,
+        event: {
+            currentTime: number;
+            duration: number;
+            action?: 'progress' | 'finished' | 'reset';
+        }
+    ): void {
+        const playlistId = this.store.currentPlaylist()?._id;
+        const identity = playlistId ? stalkerPlaybackIdentity(playlistId, row) : null;
+        if (!identity) return;
+        const finished =
+            event.action === 'finished' ||
+            (event.duration > 0 && event.currentTime / event.duration >= 0.95);
+        const next = new Map(this.viewingStates());
+        next.set(catalogueIdentityKey(identity), {
+            positionSeconds: event.action === 'reset' ? 0 : event.currentTime,
+            durationSeconds: event.duration > 0 ? event.duration : null,
+            confirmedAt: Date.now(),
+            action: event.action ?? 'progress',
+            finished,
+        });
+        this.viewingStates.set(next);
+    }
+
+    private readRecommendations(
+        item: StalkerCatalogRow | null
+    ): readonly TmdbRecommendation[] {
+        const info = item?.['info'] as
+            | { tmdb_recommendations?: TmdbRecommendation[] }
+            | undefined;
+        return info?.tmdb_recommendations ?? EMPTY_RECOMMENDATIONS;
+    }
+
+    private async play(item: StalkerCatalogRow, startOver = false): Promise<void> {
         const owner = this.item();
         if (!owner) return;
 
@@ -417,7 +586,31 @@ export class StalkerContentDetailComponent {
                 ? { ...playback, title: this.seriesEpisodePlaybackTitle(item, playback.title) }
                 : playback;
             this.activePlayback.set(displayPlayback);
-            void this.portalPlayer.openResolvedPlayback(displayPlayback, true, {
+            const episodes = selectedContentType === 'series' ? this.episodes() : [];
+            const episodeIndex = episodes.indexOf(item);
+            const openedPlayback: ResolvedPortalPlayback = startOver
+                ? { ...displayPlayback, resumePolicy: 'start-over' }
+                : displayPlayback;
+            void this.portalPlayer.openResolvedPlayback(openedPlayback, true, {
+                ...(episodeIndex >= 0
+                    ? {
+                          canPrevious: episodeIndex > 0,
+                          canNext: episodeIndex < episodes.length - 1,
+                          onPrevious: () => {
+                              const previous = episodes[episodeIndex - 1];
+                              if (previous) void this.playEpisode(previous);
+                          },
+                          onNext: () => {
+                              const next = episodes[episodeIndex + 1];
+                              if (next) void this.playEpisode(next);
+                          },
+                      }
+                    : {}),
+                onTimeUpdate: (event) => this.recordLocalProgress(item, event),
+                onClosed: () => {
+                    const playlistId = this.store.currentPlaylist()?._id;
+                    if (playlistId) void this.refreshViewingStates(playlistId);
+                },
                 ...createStalkerPlaybackRecoveryContext(displayPlayback, async ({ signal }) => {
                     const recovered = await this.store.resolveItvPlayback(item, false, signal, {
                         playlist,
@@ -431,7 +624,9 @@ export class StalkerContentDetailComponent {
         } catch (cause) {
             if (!isCurrentRequest()) return;
             this.playbackError.set(
-                cause instanceof Error ? cause.message : 'Unable to play this item'
+                cause instanceof Error
+                    ? cause.message
+                    : this.translate.instant('STALKER.UNABLE_TO_PLAY')
             );
         }
     }
@@ -671,4 +866,16 @@ export class StalkerContentDetailComponent {
             return artwork;
         }
     }
+}
+
+const EMPTY_RECOMMENDATIONS: readonly TmdbRecommendation[] = [];
+
+function formatClock(totalSeconds: number): string {
+    const seconds = Math.max(0, Math.floor(totalSeconds));
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const rest = String(seconds % 60).padStart(2, '0');
+    return hours > 0
+        ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}`
+        : `${minutes}:${rest}`;
 }

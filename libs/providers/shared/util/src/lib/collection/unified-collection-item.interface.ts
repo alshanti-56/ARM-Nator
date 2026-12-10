@@ -5,7 +5,7 @@
  * Extends the previous live-only UnifiedFavoriteChannel to cover
  * all content types: live TV, movies, and series.
  */
-export type CollectionSourceType = 'xtream';
+export type CollectionSourceType = 'xtream' | 'stalker';
 export type CollectionContentType = 'live' | 'movie' | 'series';
 
 export interface UnifiedCollectionItem {
@@ -57,6 +57,12 @@ export interface UnifiedCollectionItem {
 
     /** ISO timestamp when viewed (recently-viewed) */
     viewedAt?: string;
+
+    /** The saved Stalker portal row — used to play or open it again */
+    stalkerItem?: Record<string, unknown>;
+
+    /** The id the Stalker portal's favorites list stores for this item */
+    stalkerFavoriteId?: string;
 
 }
 

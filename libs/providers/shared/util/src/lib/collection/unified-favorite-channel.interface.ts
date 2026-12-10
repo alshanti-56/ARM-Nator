@@ -2,7 +2,7 @@
  * Unified interface for displaying live TV favorites from any source
  * (Xtream and Stalker portals) in one list.
  */
-export type FavoriteSourceType = 'xtream';
+export type FavoriteSourceType = 'xtream' | 'stalker';
 
 export interface UnifiedFavoriteChannel {
     /**

@@ -3,8 +3,13 @@ import { signal, type WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DiscoverySelectionService, PORTAL_PLAYER } from '@arm-nator/providers/shared/util';
-import { StalkerCatalogRow, StalkerStore } from '@arm-nator/providers/stalker/data-access';
-import { TmdbEnrichmentService } from '@arm-nator/services';
+import {
+    StalkerCatalogRow,
+    StalkerFavoritesService,
+    StalkerStore,
+} from '@arm-nator/providers/stalker/data-access';
+import { CrossPortalSimilarService, TmdbEnrichmentService } from '@arm-nator/services';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { ResolvedPortalPlayback } from '@arm-nator/shared/interfaces';
 import { NEVER } from 'rxjs';
 import { StalkerContentDetailComponent } from './stalker-content-detail.component';
@@ -65,6 +70,19 @@ describe('StalkerContentDetailComponent episode playback', () => {
                 { provide: PORTAL_PLAYER, useValue: { openResolvedPlayback } },
                 { provide: DiscoverySelectionService, useValue: {} },
                 { provide: TmdbEnrichmentService, useValue: { getSeason } },
+                {
+                    provide: StalkerFavoritesService,
+                    useValue: { isFavorite: () => false, toggle: jest.fn() },
+                },
+                {
+                    provide: CrossPortalSimilarService,
+                    useValue: {
+                        isAvailable: false,
+                        matchRecommendations: jest.fn().mockResolvedValue([]),
+                        buildLink: jest.fn(),
+                    },
+                },
+                ...provideTranslateService(),
             ],
         })
             .overrideComponent(StalkerContentDetailComponent, {
@@ -72,6 +90,13 @@ describe('StalkerContentDetailComponent episode playback', () => {
             })
             .compileComponents();
 
+        const translate = TestBed.inject(TranslateService);
+        translate.setTranslation('en', {
+            XTREAM: { EPISODE: 'Episode' },
+            PORTALS: { SEASON_TAB: 'Season {{number}}' },
+            STALKER: { SEASON: 'Season', UNTITLED: 'Untitled' },
+        });
+        translate.use('en');
         fixture = TestBed.createComponent(StalkerContentDetailComponent);
         fixture.componentInstance.contentType.set('series');
         fixture.detectChanges();

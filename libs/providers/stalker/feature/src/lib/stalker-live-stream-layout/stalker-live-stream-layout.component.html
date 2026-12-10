@@ -2,7 +2,7 @@
     @if (playbackError(); as message) {
         <div class="stalker-error" role="alert">
             <mat-icon>error_outline</mat-icon>
-            <strong>Playback could not start</strong>
+            <strong>{{ 'STALKER.PLAYBACK_FAILED' | translate }}</strong>
             <span>{{ message }}</span>
         </div>
     }
@@ -60,8 +60,8 @@
                         type="button"
                         [class.is-active]="viewMode() === 'grid'"
                         [attr.aria-pressed]="viewMode() === 'grid'"
-                        matTooltip="Grid view"
-                        aria-label="Grid view"
+                        [matTooltip]="'PORTALS.GRID_VIEW' | translate"
+                        [attr.aria-label]="'PORTALS.GRID_VIEW' | translate"
                         (click)="setViewMode('grid')"
                     >
                         <mat-icon>grid_view</mat-icon>
@@ -71,8 +71,8 @@
                         type="button"
                         [class.is-active]="viewMode() === 'list'"
                         [attr.aria-pressed]="viewMode() === 'list'"
-                        matTooltip="List view"
-                        aria-label="List view"
+                        [matTooltip]="'PORTALS.LIST_VIEW' | translate"
+                        [attr.aria-label]="'PORTALS.LIST_VIEW' | translate"
                         (click)="setViewMode('list')"
                     >
                         <mat-icon>view_list</mat-icon>
@@ -91,7 +91,7 @@
             } @else if (loadError(); as error) {
                 <div class="stalker-error" role="alert">
                     <mat-icon>error_outline</mat-icon>
-                    <strong>Could not load this portal</strong>
+                    <strong>{{ 'STALKER.LOAD_FAILED' | translate }}</strong>
                     <span>{{ error }}</span>
                 </div>
             } @else {
@@ -113,11 +113,14 @@
                                 role="listitem"
                                 [name]="listTitle(item)"
                                 [logo]="listLogo(item)"
+                                [showFavoriteButton]="true"
+                                [isFavorite]="isFavorite(item)"
+                                (favoriteToggled)="toggleFavorite($event, item)"
                                 (clicked)="play(item)"
                             />
                         } @empty {
                             <div class="stalker-list-empty">
-                                No items found
+                                {{ 'STALKER.NO_ITEMS' | translate }}
                             </div>
                         }
                     </div>
@@ -130,9 +133,9 @@
                         (click)="loadMore()"
                     >
                         @if (loading()) {
-                            Loading…
+                            {{ 'CHANNELS.LOADING_MORE' | translate }}
                         } @else {
-                            Load more
+                            {{ 'CHANNELS.LOAD_MORE' | translate }}
                         }
                     </button>
                 }

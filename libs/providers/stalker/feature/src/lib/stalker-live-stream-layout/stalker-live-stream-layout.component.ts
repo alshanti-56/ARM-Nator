@@ -20,7 +20,7 @@ import { MatButtonModule } from "@angular/material/button";
 import { MatIcon } from "@angular/material/icon";
 import { MatMenuModule } from "@angular/material/menu";
 import { MatTooltipModule } from "@angular/material/tooltip";
-import { TranslatePipe } from "@ngx-translate/core";
+import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import { GridListComponent } from "@arm-nator/providers/shared/ui";
 import { ChannelListItemComponent } from "@arm-nator/ui/components";
 import {
@@ -30,7 +30,12 @@ import {
 } from "@arm-nator/providers/shared/util";
 import {
   StalkerCatalogRow,
+  StalkerFavoritesService,
   StalkerStore,
+  loadStalkerViewingStates,
+  stalkerResumeProgressPercent,
+  stalkerViewingStateFor,
+  type StalkerViewingStates,
 } from "@arm-nator/providers/stalker/data-access";
 import { createStalkerPlaybackRecoveryContext } from "../stalker-playback-recovery";
 import { ResolvedPortalPlayback } from "@arm-nator/shared/interfaces";
@@ -76,6 +81,11 @@ export class StalkerLiveStreamLayoutComponent {
   private readonly portalPlayer = inject(PORTAL_PLAYER);
   private readonly hostElement = inject(ElementRef<HTMLElement>);
   private readonly navigationState = inject(CatalogueNavigationStateService);
+  private readonly favorites = inject(StalkerFavoritesService);
+  private readonly translate = inject(TranslateService);
+  /** Saved watch progress for this portal, used for poster marks. */
+  private readonly viewingStates = signal<StalkerViewingStates>(new Map());
+  private viewingStatesRequest = 0;
   private readonly listUrl = signal("");
   private restoredListUrl: string | null = null;
   private readonly discoveryLiveSelection = signal<{
@@ -143,11 +153,11 @@ export class StalkerLiveStreamLayoutComponent {
   );
   readonly selectedCategoryName = computed(() => {
     if (this.isRecentlyAdded()) {
-      return "Recently added";
+      return this.t("PORTALS.SIDEBAR.RECENTLY_ADDED");
     }
 
     if (this.isSearchRoute()) {
-      return "Search";
+      return this.t("PORTALS.SEARCH");
     }
 
     const selected = this.selectedCategory();
@@ -158,32 +168,34 @@ export class StalkerLiveStreamLayoutComponent {
     return (
       this.categories().find(
         (category) => String(category.category_id) === String(selected),
-      )?.category_name ?? "Category"
+      )?.category_name ?? this.t("STALKER.CATEGORY")
     );
   });
   readonly contentLabel = computed(() => {
     if (this.isRecentlyAdded()) {
-      return "Recently added";
+      return this.t("PORTALS.SIDEBAR.RECENTLY_ADDED");
     }
 
     if (this.isSearchRoute()) {
-      return "Search";
+      return this.t("PORTALS.SEARCH");
     }
 
     switch (this.contentType()) {
       case "vod":
-        return "Movies";
+        return this.t("PORTALS.MOVIES");
       case "series":
-        return "Series";
+        return this.t("PORTALS.SERIES");
       default:
-        return "Live TV";
+        return this.t("PORTALS.LIVE_TV");
     }
   });
   readonly contentCountLabel = computed(() => {
     const count = this.search().trim()
       ? this.filteredChannels().length
       : this.totalContentItems() || this.filteredChannels().length;
-    return `${count} ${count === 1 ? "item" : "items"}`;
+    return this.t(count === 1 ? "STALKER.ONE_ITEM" : "STALKER.ITEM_COUNT", {
+      count,
+    });
   });
   readonly gridItems = computed(() =>
     this.visibleChannels().map((item) => {
@@ -203,6 +215,7 @@ export class StalkerLiveStreamLayoutComponent {
       return {
         ...rest,
         ...(is_series == null ? {} : { is_series }),
+        ...this.progressMarks(item),
         title: item.title ?? item.o_name ?? item.name,
         poster_url: artwork,
         cover: artwork,
@@ -225,6 +238,36 @@ export class StalkerLiveStreamLayoutComponent {
 
   setSortMode(mode: StalkerSortMode): void {
     this.sortMode.set(mode);
+  }
+
+  isFavorite(item: StalkerCatalogRow): boolean {
+    return this.favorites.isFavorite(this.contentType(), item);
+  }
+
+  toggleFavorite(event: Event, item: StalkerCatalogRow): void {
+    event.stopPropagation();
+    void this.favorites.toggle(this.contentType(), item);
+  }
+
+  /** Watched / in-progress marks for movie posters. */
+  private progressMarks(
+    item: StalkerCatalogRow,
+  ): { progress?: number; isWatched?: boolean } {
+    const playlistId = this.store.currentPlaylist()?._id;
+    if (this.contentType() !== "vod" || !playlistId) return {};
+    const state = stalkerViewingStateFor(
+      this.viewingStates(),
+      playlistId,
+      item,
+    );
+    if (!state) return {};
+    if (state.finished) return { isWatched: true };
+    const progress = stalkerResumeProgressPercent(state);
+    return progress > 0 ? { progress } : {};
+  }
+
+  private t(key: string, params?: Record<string, unknown>): string {
+    return this.translate.instant(key, params);
   }
 
   listTitle(item: StalkerCatalogRow): string {
@@ -282,6 +325,7 @@ export class StalkerLiveStreamLayoutComponent {
     });
     this.destroyRef.onDestroy(() => {
       this.playRequestVersion += 1;
+      this.viewingStatesRequest += 1;
     });
 
     combineLatest([
@@ -354,6 +398,30 @@ export class StalkerLiveStreamLayoutComponent {
       }
     });
 
+    effect(() => {
+      const playlistId = this.store.currentPlaylist()?._id;
+      const type = this.contentType();
+      this.listUrl();
+      const request = ++this.viewingStatesRequest;
+      if (!playlistId || type !== "vod") {
+        if (untracked(this.viewingStates).size) this.viewingStates.set(new Map());
+        return;
+      }
+      // Load after this render pass so list scroll restoration runs first.
+      setTimeout(() => {
+        if (request !== this.viewingStatesRequest) return;
+        void loadStalkerViewingStates(playlistId).then((states) => {
+          // Skip empty results so a portal with no history causes no redraw.
+          if (
+            request === this.viewingStatesRequest &&
+            (states.size > 0 || this.viewingStates().size > 0)
+          ) {
+            this.viewingStates.set(states);
+          }
+        });
+      });
+    });
+
     // The workspace route resolves the persisted portal asynchronously.
     // The first route-param emission can therefore happen before the
     // store has credentials; retry once the playlist is actually ready.
@@ -394,7 +462,7 @@ export class StalkerLiveStreamLayoutComponent {
             "",
         ).trim();
         if (!portalId || !itemId) {
-          this.playbackError.set("This item has no usable portal ID");
+          this.playbackError.set(this.t("STALKER.NO_PORTAL_ID"));
           return;
         }
 
@@ -464,7 +532,9 @@ export class StalkerLiveStreamLayoutComponent {
           return;
         }
         this.playbackError.set(
-          cause instanceof Error ? cause.message : "Unable to play this item",
+          cause instanceof Error
+            ? cause.message
+            : this.t("STALKER.UNABLE_TO_PLAY"),
         );
       }
     });
@@ -509,11 +579,11 @@ export class StalkerLiveStreamLayoutComponent {
   private allItemsLabel(): string {
     switch (this.contentType()) {
       case "vod":
-        return "All movies";
+        return this.t("STALKER.ALL_MOVIES");
       case "series":
-        return "All series";
+        return this.t("STALKER.ALL_SERIES");
       default:
-        return "All channels";
+        return this.t("CHANNELS.ALL_CHANNELS");
     }
   }
 }

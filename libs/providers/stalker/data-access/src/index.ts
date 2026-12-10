@@ -26,3 +26,6 @@ export * from './lib/stalker-category-counts';
 
 export * from './lib/source-playback-context.service';
 export * from './lib/source-playback-sampler.service';
+export * from './lib/stalker-favorites';
+export * from './lib/stalker-favorites.service';
+export * from './lib/stalker-viewing-progress';
