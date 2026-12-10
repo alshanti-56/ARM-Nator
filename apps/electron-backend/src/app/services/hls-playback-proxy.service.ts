@@ -4,25 +4,21 @@ import {
   type Server,
   type ServerResponse,
 } from "node:http";
-import { randomBytes } from "node:crypto";
-import { Readable } from "node:stream";
-import { fetch as undiciFetch } from "undici";
-import { CookieJar } from "tough-cookie";
+import {
+  Readable,
+} from "node:stream";
 import type {
   PlaybackRequestPolicy,
   PlaybackResourceKind,
 } from "@arm-nator/shared/interfaces";
 import {
-  MpegTsRemuxStartupError,
-  relayMpegTsWithFfmpeg,
-} from "./mpegts-remux-relay";
-import { resolveMpegTsRemuxerPath } from "./mpegts-remux-runtime";
-import { withFetchDiagnostics } from "./fetch-wire-diagnostics";
-import { recoverProgressiveResponse } from "./progressive-response-recovery";
-import { PlaybackCookieSession } from "./playback-cookie-session";
+  resolveMpegTsRemuxerPath,
+} from "./mpegts-remux-runtime";
+import {
+  PlaybackCookieSession,
+} from "./playback-cookie-session";
 import {
   playbackAccountProfiles,
-  type PlaybackPortalCredentials,
 } from "./playback-account-profile.service";
 import {
   inspectResponseForMedia,
@@ -32,603 +28,77 @@ import {
 } from "./media-response-inspection";
 import {
   playbackDiagnostics,
-  type PlaybackDiagnosticHeaders,
   type PlaybackDiagnosticsStore,
 } from "./playback-diagnostics.service";
+import {
+  SESSION_IDLE_MS,
+  SESSION_SWEEP_MS,
+  PROGRESSIVE_VOD_PREFETCH_BYTES,
+  PROGRESSIVE_VOD_MAX_CACHE_BYTES,
+  PROGRESSIVE_VOD_MAX_CACHEABLE_REQUEST_BYTES,
+  AUTO_WARM_RESPONSE_TTL_MS,
+  DEFAULT_AUTO_STARTUP_TIMEOUT_MS,
+  DEFAULT_RELEASE_TEARDOWN_TIMEOUT_MS,
+  MAX_DASH_RESOURCES_PER_SESSION,
+  DASH_UPSTREAM_URI_HEADER,
+  DASH_REQUEST_ID_HEADER,
+  DASH_RESOURCE_KIND_HEADER,
+  readResponseBodyBounded,
+  destroyReadableAndWait,
+  isHttpUrl,
+  opaqueId,
+  parseByteRange,
+  parseContentRange,
+} from "./hls-proxy-helpers";
+import {
+  sanitizeHlsProxyHeaders,
+  sanitizeMpegTsProxyHeaders,
+  sanitizeLicenseHeaders,
+  isAllowedRendererOrigin,
+  copyResponseHeaders,
+} from "./hls-proxy-headers";
+import {
+  isHlsManifest,
+  isDashManifestUrl,
+  shouldRefreshLiveManifest,
+  addLiveManifestRefreshNonce,
+  serveHlsManifest,
+} from "./hls-proxy-manifest";
+import type {
+  HlsProxySession,
+  HlsProxySessionInput,
+  ProgressiveVodProxySession,
+  MpegTsProxySession,
+  DashProxySession,
+  AutoPlaybackProxySession,
+  ProxySession,
+  ProxyRequestDiagnostics,
+  AutoPlaybackAttempt,
+  HlsPlaybackProxyServiceOptions,
+} from "./hls-proxy-types";
 
-const SESSION_IDLE_MS = 15 * 60_000;
-const SESSION_SWEEP_MS = 60_000;
-const HLS_CONTENT_TYPE = /(?:application|audio)\/(?:vnd\.apple\.|x-)?mpegurl/i;
-const PROGRESSIVE_VOD_PREFETCH_BYTES = 25 * 1024 * 1024;
-const PROGRESSIVE_VOD_MAX_CACHE_BYTES = PROGRESSIVE_VOD_PREFETCH_BYTES * 2;
-const PROGRESSIVE_VOD_MAX_CACHEABLE_REQUEST_BYTES = 2 * 1024 * 1024;
-const MPEGTS_UPSTREAM_IDLE_MS = 3_000;
-const AUTO_WARM_RESPONSE_TTL_MS = 30_000;
-const DEFAULT_AUTO_STARTUP_TIMEOUT_MS = 15_000;
-const DEFAULT_RELEASE_TEARDOWN_TIMEOUT_MS = 5_000;
-const MAX_DASH_LICENSE_REQUEST_BYTES = 32 * 1024 * 1024;
-const MAX_DASH_RESOURCES_PER_SESSION = 4096;
-const DASH_UPSTREAM_URI_HEADER = "x-arm-nator-upstream-uri";
-const DASH_REQUEST_ID_HEADER = "x-arm-nator-request-id";
-const DASH_RESOURCE_KIND_HEADER = "x-arm-nator-resource-kind";
+export type {
+  HlsProxySession,
+  HlsProxySessionInput,
+  ProgressiveVodProxySession,
+  MpegTsProxySession,
+  DashProxySession,
+  AutoPlaybackProxySession,
+  HlsPlaybackProxyServiceOptions,
+} from "./hls-proxy-types";
+export {
+  sanitizeHlsProxyHeaders,
+  sanitizeMpegTsProxyHeaders,
+} from "./hls-proxy-headers";
+export {
+  resolveHlsProxyTarget,
+  rewriteHlsManifest,
+} from "./hls-proxy-manifest";
 
-function fetchProviderUpstream(requestUrl: URL, init: RequestInit): Promise<Response> {
-  // Electron 44's Node 24 global fetch crashes if an HTTP/1 socket reaches EOF
-  // while its response parser is paused. The pinned Undici client includes the
-  // upstream fix; its Fetch types are separate from Electron's DOM globals.
-  return undiciFetch(
-    requestUrl.toString(),
-    init as unknown as Parameters<typeof undiciFetch>[1],
-  ) as unknown as Promise<Response>;
-}
-
-export interface HlsProxySession {
-  id: string;
-  url: string;
-}
-
-export interface HlsProxySessionInput {
-  url: string;
-  headers?: Record<string, string>;
-  isLive?: boolean;
-  requestPolicy?: PlaybackRequestPolicy;
-  /** Electron WebContents that owns this session; omitted only in unit tests. */
-  ownerId?: number;
-}
-
-export interface ProgressiveVodProxySession {
-  id: string;
-  url: string;
-}
-
-export interface MpegTsProxySession {
-  id: string;
-  url: string;
-}
-
-export interface DashProxySession {
-  id: string;
-  url: string;
-}
-
-export interface AutoPlaybackProxySession {
-  id: string;
-  url: string;
-  format: AutoPlaybackFormat;
-  container?: InspectedMediaContainer;
-  mimeType?: string;
-  videoCodecs?: readonly string[];
-  audioCodecs?: readonly string[];
-  audioOnly?: boolean;
-  encrypted?: boolean;
-  processingMode?: "direct" | "proxy" | "remux" | "convert";
-}
-
-type ProxyResource = {
-  url: string;
-  isManifest?: boolean;
-  resourceKind?: PlaybackResourceKind;
-  isLicense?: boolean;
-  licenseHeaders?: Record<string, string>;
-  fallbackUrl?: string;
-  lastManifest?: { sequence: number; body: string };
-  manifestMode?: "live" | "vod" | "unknown";
-  progressiveVodCache?: ProgressiveVodCache;
-  progressiveVodTotal?: number;
-  progressiveVodPrefetch?: Promise<void>;
-  progressiveVodPrefetchRange?: ByteRange;
-};
-type ProgressiveVodCache = {
-  start: number;
-  end: number;
-  total: number;
-  contentType: string | null;
-  body: Buffer;
-};
-type ByteRangeRequest = { start: number; end: number | null };
-type ByteRange = { start: number; end: number };
-type ProxySession = {
-  kind: "hls" | "progressive-vod" | "mpegts" | "dash";
-  isLive: boolean;
-  sourceUrl: string;
-  headers: Record<string, string>;
-  sourceOrigin: string;
-  requestPolicy: PlaybackRequestPolicy;
-  ownerId?: number;
-  loginCookieJar?: CookieJar;
-  portalCredentials?: PlaybackPortalCredentials;
-  portalHeaders?: Record<string, string>;
-  resources: Map<string, ProxyResource>;
-  resourceIds: Map<string, string>;
-  requests: Set<AbortController>;
-  activeHandlers: Set<Promise<void>>;
-  warmedResponse?: {
-    resourceId: string;
-    sourceUrl: string;
-    method: "GET";
-    range: undefined;
-    response: Response;
-    controller: AbortController;
-    requestDiagnostics: ProxyRequestDiagnostics;
-    expiresTimer: ReturnType<typeof setTimeout>;
-  };
-  warmedResponseCleanup?: Promise<void>;
-  cookies: PlaybackCookieSession;
-  lastUsedAt: number;
-};
-
-type ProxyRequestDiagnostics = {
-  requestId: string;
-  sessionId: string;
-  resourceId: string;
-  sourceUrl: string;
-  resourceKind: string;
-  phase: string;
-  upstreamErrorRecorded: boolean;
-};
-
-type AutoPlaybackAttempt = {
-  attemptId?: string;
-  ownerId?: number;
-  cancelled: boolean;
-  sessionId?: string;
-  controller?: AbortController;
-  promise?: Promise<AutoPlaybackProxySession>;
-};
-
-export interface HlsPlaybackProxyServiceOptions {
-  readonly mpegTsRemuxerPath?: string | null;
-  readonly diagnostics?: PlaybackDiagnosticsStore | null;
-  /** Test-only startup deadlines; the application uses the bounded 15 second defaults. */
-  readonly startupHeaderTimeoutMs?: number;
-  readonly startupPrefixTimeoutMs?: number;
-  /** Test-only teardown deadline; production teardown has a bounded 5 second deadline. */
-  readonly releaseTeardownTimeoutMs?: number;
-}
-
-/**
- * Read an upstream range only while it remains within the proxy's bounded
- * cache budget. Some providers ignore a Range header and return a much larger
- * body, so arrayBuffer() would otherwise allow an unbounded allocation.
- */
-async function readResponseBodyBounded(
-  response: Response,
-  maxBytes: number,
-): Promise<Buffer | null> {
-  const declaredLength = Number(response.headers.get("content-length"));
-  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
-    await response.body?.cancel().catch(() => undefined);
-    return null;
-  }
-
-  if (!response.body) {
-    return Buffer.alloc(0);
-  }
-
-  const reader = response.body.getReader();
-  const chunks: Buffer[] = [];
-  let total = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) {
-        return Buffer.concat(chunks, total);
-      }
-      const chunk = Buffer.from(value);
-      total += chunk.length;
-      if (total > maxBytes) {
-        await reader.cancel().catch(() => undefined);
-        return null;
-      }
-      chunks.push(chunk);
-    }
-  } finally {
-    reader.releaseLock();
-  }
-}
-
-/**
- * Destroy a bridged Fetch body and wait for Node's local readable to close.
- * Readable.fromWeb() can emit its cancellation error asynchronously, so keep a
- * listener installed until the terminal close event instead of acknowledging
- * cleanup immediately after destroy().
- */
-function destroyReadableAndWait(body: Readable): Promise<Error | undefined> {
-  if (body.closed) return Promise.resolve(undefined);
-  return new Promise((resolve) => {
-    let failure: Error | undefined;
-    const cleanup = () => {
-      body.off("error", onError);
-      body.off("close", onClose);
-    };
-    const onError = (error: Error) => { failure ??= error; };
-    const onClose = () => {
-      cleanup();
-      resolve(failure);
-    };
-    body.on("error", onError);
-    body.once("close", onClose);
-    if (body.closed) {
-      onClose();
-    } else if (!body.destroyed) {
-      body.destroy();
-    }
-  });
-}
-
-function isHttpUrl(value: string): boolean {
-  try {
-    const url = new URL(value);
-    return (
-      (url.protocol === "http:" || url.protocol === "https:") &&
-      !url.username &&
-      !url.password
-    );
-  } catch {
-    return false;
-  }
-}
-
-function opaqueId(bytes = 24): string {
-  return randomBytes(bytes).toString("hex");
-}
-
-/** Retain only supported playback headers; credentials are scoped to the source origin. */
-export function sanitizeHlsProxyHeaders(
-  headers: Record<string, string> | undefined,
-): Record<string, string> {
-  return sanitizeProxyHeaders(
-    headers,
-    new Set([
-      "user-agent",
-      "referer",
-      "origin",
-      "authorization",
-      "cookie",
-      "sn",
-      "x-user-agent",
-    ]),
-  );
-}
-
-/**
- * Retain the headers needed by raw MPEG-TS providers, including Stalker
- * session credentials. These values stay in the Electron main process and
- * are never sent by the renderer to the provider directly.
- */
-export function sanitizeMpegTsProxyHeaders(
-  headers: Record<string, string> | undefined,
-): Record<string, string> {
-  return sanitizeProxyHeaders(
-    headers,
-    new Set([
-      "accept",
-      "authorization",
-      "cookie",
-      "icy-metadata",
-      "origin",
-      "referer",
-      "sn",
-      "user-agent",
-      "x-user-agent",
-    ]),
-  );
-}
-
-function sanitizeProxyHeaders(
-  headers: Record<string, string> | undefined,
-  accepted: ReadonlySet<string>,
-): Record<string, string> {
-  const result: Record<string, string> = {};
-  for (const [name, value] of Object.entries(headers ?? {})) {
-    const normalizedName = name.toLowerCase();
-    if (
-      accepted.has(normalizedName) &&
-      typeof value === "string" &&
-      value.trim() &&
-      !/[\r\n]/.test(value)
-    ) {
-      result[normalizedName] = value.trim();
-    }
-  }
-  return result;
-}
-
-/** Resolve an HLS URI against the response URL and reject non-network schemes. */
-export function resolveHlsProxyTarget(
-  value: string,
-  responseUrl: string,
-): string | null {
-  try {
-    const url = new URL(value, responseUrl);
-    return (url.protocol === "http:" || url.protocol === "https:") &&
-      !url.username &&
-      !url.password
-      ? url.toString()
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Rewrites HLS URI lines and URI attributes to opaque, session-scoped paths.
- * The target URL never reaches the renderer, including after a provider redirect.
- */
-export function rewriteHlsManifest(
-  manifest: string,
-  responseUrl: string,
-  makeProxyUrl: (targetUrl: string) => string,
-): string {
-  const rewrite = (value: string): string => {
-    const target = resolveHlsProxyTarget(value, responseUrl);
-    return target ? makeProxyUrl(target) : value;
-  };
-
-  return manifest
-    .split(/(\r?\n)/)
-    .map((part) => {
-      const trimmed = part.trim();
-      if (!trimmed || trimmed.startsWith("#")) {
-        return part.replace(
-          /URI=("([^"]*)"|'([^']*)'|([^,\s]*))/gi,
-          (match, _whole, doubleQuoted, singleQuoted, bare) => {
-            const value = doubleQuoted ?? singleQuoted ?? bare;
-            const rewritten = rewrite(value);
-            if (rewritten === value) {
-              return match;
-            }
-            return `URI="${rewritten}"`;
-          },
-        );
-      }
-      return part.replace(trimmed, rewrite(trimmed));
-    })
-    .join("");
-}
-
-function isHlsManifest(contentType: string | null, url: string): boolean {
-  return (
-    HLS_CONTENT_TYPE.test(contentType ?? "") ||
-    new URL(url).pathname.toLowerCase().endsWith(".m3u8")
-  );
-}
-
-function isDashManifestUrl(url: string): boolean {
-  try {
-    return new URL(url).pathname.toLowerCase().endsWith(".mpd");
-  } catch {
-    return false;
-  }
-}
-
-function mergeCookieHeaders(
-  preferred: string | undefined,
-  fallback: string | undefined,
-): string | undefined {
-  const cookies = new Map<string, string>();
-  for (const header of [fallback, preferred]) {
-    for (const pair of header?.split(";") ?? []) {
-      const separator = pair.indexOf("=");
-      if (separator <= 0) continue;
-      const name = pair.slice(0, separator).trim();
-      const value = pair.slice(separator + 1).trim();
-      if (name) cookies.set(name, `${name}=${value}`);
-    }
-  }
-  const value = [...cookies.values()].join("; ");
-  return value || undefined;
-}
-
-function allUnexpiredCookieHeader(jar: CookieJar | undefined): string | undefined {
-  if (!jar) return undefined;
-  const now = Date.now();
-  const pairs = jar.serializeSync().cookies.flatMap((cookie) => {
-    if (!cookie.key || typeof cookie.value !== "string") return [];
-    const expires = cookie.expires;
-    const expiresAt = expires === undefined || expires === "Infinity"
-      ? Number.POSITIVE_INFINITY
-      : typeof expires === "number"
-        ? expires
-        : Date.parse(String(expires));
-    if (Number.isFinite(expiresAt) && expiresAt <= now) return [];
-    return [`${cookie.key}=${cookie.value}`];
-  });
-  return pairs.length > 0 ? pairs.join("; ") : undefined;
-}
-
-function sanitizeLicenseHeaders(
-  headers: Record<string, string> | undefined,
-): Record<string, string> {
-  const forbidden = new Set([
-    "connection",
-    "content-length",
-    "host",
-    "keep-alive",
-    "proxy-authenticate",
-    "proxy-authorization",
-    "te",
-    "trailer",
-    "transfer-encoding",
-    "upgrade",
-  ]);
-  const result: Record<string, string> = {};
-  for (const [name, value] of Object.entries(headers ?? {})) {
-    const normalizedName = name.toLowerCase();
-    if (
-      /^[!#$%&'*+.^_`|~0-9a-z-]+$/i.test(name) &&
-      !forbidden.has(normalizedName) &&
-      typeof value === "string" &&
-      !/[\r\n]/.test(value)
-    ) {
-      result[normalizedName] = value;
-    }
-  }
-  return result;
-}
-
-function shouldRefreshLiveManifest(status: number): boolean {
-  return (
-    status === 401 ||
-    status === 403 ||
-    status === 404 ||
-    status === 406 ||
-    status === 410 ||
-    status === 429 ||
-    status >= 500
-  );
-}
-
-function detectManifestMode(manifest: string): "live" | "vod" | "unknown" {
-  if (
-    /#EXT-X-ENDLIST\s*(?:\r?\n|$)/i.test(manifest) ||
-    /#EXT-X-PLAYLIST-TYPE\s*:\s*VOD\s*(?:\r?\n|$)/i.test(manifest)
-  ) {
-    return "vod";
-  }
-  if (
-    /#EXT-X-TARGETDURATION\s*:/i.test(manifest) ||
-    /#EXT-X-MEDIA-SEQUENCE\s*:/i.test(manifest) ||
-    /#EXTINF\s*:/i.test(manifest)
-  ) {
-    return "live";
-  }
-  return "unknown";
-}
-
-function addLiveManifestRefreshNonce(url: string): string {
-  try {
-    const refreshed = new URL(url);
-    refreshed.searchParams.set(
-      "_arm_nator_refresh",
-      `${Date.now()}-${randomBytes(6).toString("hex")}`,
-    );
-    return refreshed.toString();
-  } catch {
-    return url;
-  }
-}
-
-function getHlsMediaSequence(manifest: string): number | null {
-  const match = manifest.match(/^#EXT-X-MEDIA-SEQUENCE:(\d+)\s*$/m);
-  return match ? Number(match[1]) : null;
-}
-
-function isAllowedRendererOrigin(origin: string | undefined): boolean {
-  if (!origin || origin === "null") {
-    return true;
-  }
-  try {
-    const url = new URL(origin);
-    return (
-      (url.protocol === "http:" || url.protocol === "https:") &&
-      (url.hostname === "localhost" ||
-        url.hostname === "127.0.0.1" ||
-        url.hostname === "[::1]")
-    );
-  } catch {
-    return false;
-  }
-}
-
-function copyResponseHeaders(
-  upstream: Response,
-  response: ServerResponse,
-  preserveContentLength = false,
-): void {
-  const encoded = upstream.headers.has("content-encoding");
-  const excluded = new Set([
-    "connection",
-    "keep-alive",
-    "proxy-authenticate",
-    "proxy-authorization",
-    "te",
-    "trailer",
-    "transfer-encoding",
-    "upgrade",
-    "vary",
-  ]);
-  upstream.headers.forEach((value, name) => {
-    const normalizedName = name.toLowerCase();
-    if (
-      !excluded.has(normalizedName) &&
-      !normalizedName.startsWith("access-control-") &&
-      normalizedName !== "content-encoding" &&
-      ((preserveContentLength && !encoded) ||
-        normalizedName !== "content-length")
-    ) {
-      response.setHeader(name, value);
-    }
-  });
-}
-
-async function readIncomingBodyBounded(
-  request: IncomingMessage,
-  maxBytes: number,
-): Promise<Buffer | null> {
-  const declaredLength = Number(request.headers["content-length"]);
-  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
-    request.resume();
-    return null;
-  }
-  const chunks: Buffer[] = [];
-  let total = 0;
-  for await (const chunk of request) {
-    const value = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-    total += value.length;
-    if (total > maxBytes) {
-      chunks.length = 0;
-      request.resume();
-      return null;
-    }
-    chunks.push(value);
-  }
-  return Buffer.concat(chunks, total);
-}
-
-function parseByteRange(range: string | undefined): ByteRangeRequest | null {
-  if (!range) {
-    return null;
-  }
-
-  const match = /^bytes=(\d+)-(\d*)$/.exec(range.trim());
-  if (!match) {
-    return null;
-  }
-
-  const start = Number(match[1]);
-  const end = match[2] ? Number(match[2]) : null;
-  if (
-    !Number.isSafeInteger(start) ||
-    (end !== null && (!Number.isSafeInteger(end) || end < start))
-  ) {
-    return null;
-  }
-  return { start, end };
-}
-
-function parseContentRange(
-  value: string | null,
-): (ByteRange & { total: number }) | null {
-  const match = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(value?.trim() ?? "");
-  if (!match) {
-    return null;
-  }
-
-  const start = Number(match[1]);
-  const end = Number(match[2]);
-  const total = Number(match[3]);
-  if (
-    !Number.isSafeInteger(start) ||
-    !Number.isSafeInteger(end) ||
-    !Number.isSafeInteger(total) ||
-    end < start ||
-    total <= end
-  ) {
-    return null;
-  }
-  return { start, end, total };
-}
+import { HlsProxyUpstream } from "./hls-proxy-upstream";
+import { streamProgressiveOpenRange } from "./hls-proxy-vod-stream";
+import { HlsProxyVodCache } from "./hls-proxy-vod-cache";
+import { HlsProxyStreamHandlers } from "./hls-proxy-stream-handlers";
 
 export class HlsPlaybackProxyService {
   private readonly sessions = new Map<string, ProxySession>();
@@ -646,6 +116,9 @@ export class HlsPlaybackProxyService {
   private readonly releaseOperations = new Map<string, Promise<void>>();
   private readonly releaseContexts = new Map<string, ProxySession>();
   private readonly unsubscribeAccountInvalidation: () => void;
+  private readonly upstream = new HlsProxyUpstream(this.sessions, () => this.diagnostics);
+  private readonly vodCache = new HlsProxyVodCache(this.sessions, this.upstream);
+  private readonly streams = new HlsProxyStreamHandlers(this.upstream, () => this.mpegTsRemuxerPath);
   private readonly sweepTimer = setInterval(
     () => this.sweepExpiredSessions(),
     SESSION_SWEEP_MS,
@@ -932,13 +405,13 @@ export class HlsPlaybackProxyService {
 
     let upstream: Response | undefined;
     try {
-      const fetchStartupResponse = (phase: string): Promise<Response> => this.fetchUpstream(
+      const fetchStartupResponse = (phase: string): Promise<Response> => this.upstream.fetchUpstream(
         requestDiagnostics,
         phase,
         url,
         {
           method: "GET",
-          headers: this.upstreamHeaders(session, url, undefined),
+          headers: this.upstream.upstreamHeaders(session, url, undefined),
           redirect: "follow",
           signal: controller.signal,
         },
@@ -1478,7 +951,7 @@ export class HlsPlaybackProxyService {
           : null;
       const continuous = !!match[4] && (!requestedRange || requestedRange.end === null);
       if (session.kind === "mpegts") {
-        await this.handleMpegTsStreamRequest(
+        await this.streams.handleMpegTsStreamRequest(
           request,
           response,
           session,
@@ -1490,7 +963,7 @@ export class HlsPlaybackProxyService {
         return;
       }
       if (session.kind === "dash") {
-        await this.handleDashResourceRequest(
+        await this.streams.handleDashResourceRequest(
           request,
           response,
           session,
@@ -1502,7 +975,7 @@ export class HlsPlaybackProxyService {
       }
       if (requestedRange && request.method === "GET" && !continuous) {
         if (
-          this.serveProgressiveVodCache(
+          this.vodCache.serveProgressiveVodCache(
             session,
             resource,
             requestedRange,
@@ -1511,9 +984,9 @@ export class HlsPlaybackProxyService {
         ) {
           return;
         }
-        await this.waitForProgressiveVodPrefetch(resource, requestedRange);
+        await this.vodCache.waitForProgressiveVodPrefetch(resource, requestedRange);
         if (
-          this.serveProgressiveVodCache(
+          this.vodCache.serveProgressiveVodCache(
             session,
             resource,
             requestedRange,
@@ -1530,13 +1003,13 @@ export class HlsPlaybackProxyService {
               requestedRange.start + PROGRESSIVE_VOD_PREFETCH_BYTES - 1,
             )}`
           : request.headers.range;
-      let upstream = warmedResponse?.response ?? await this.fetchUpstream(
+      let upstream = warmedResponse?.response ?? await this.upstream.fetchUpstream(
           requestDiagnostics,
           "initial",
           resource.url,
           {
             method: request.method,
-            headers: this.upstreamHeaders(session, resource.url, upstreamRange),
+            headers: this.upstream.upstreamHeaders(session, resource.url, upstreamRange),
             redirect: "follow",
             signal: controller.signal,
           },
@@ -1565,13 +1038,13 @@ export class HlsPlaybackProxyService {
             (resource.progressiveVodTotal ?? Number.MAX_SAFE_INTEGER) - 1,
             requestedRange.start + PROGRESSIVE_VOD_PREFETCH_BYTES - 1,
           );
-          upstream = await this.fetchUpstream(
+          upstream = await this.upstream.fetchUpstream(
             requestDiagnostics,
             "range-retry",
             resource.url,
             {
               method: "GET",
-              headers: this.upstreamHeaders(
+              headers: this.upstream.upstreamHeaders(
                 session,
                 resource.url,
                 `bytes=${requestedRange.start}-${expandedEnd}`,
@@ -1591,20 +1064,20 @@ export class HlsPlaybackProxyService {
           upstream.status >= 500)
       ) {
         await upstream.body?.cancel().catch(() => undefined);
-        upstream = await this.fetchUpstream(
+        upstream = await this.upstream.fetchUpstream(
           requestDiagnostics,
           "range-retry",
           resource.url,
           {
             method: "GET",
-            headers: this.upstreamHeaders(session, resource.url, upstreamRange),
+            headers: this.upstream.upstreamHeaders(session, resource.url, upstreamRange),
             redirect: "follow",
             signal: controller.signal,
           },
         );
       }
       if (session.kind === "progressive-vod" && request.method === "GET") {
-        upstream = this.recoverProgressiveUpstream(upstream, requestDiagnostics, session, resource, controller.signal, continuous);
+        upstream = this.vodCache.recoverProgressiveUpstream(upstream, requestDiagnostics, session, resource, controller.signal, continuous);
       }
       let usedSuccessfulLiveManifestFallback = false;
       if (
@@ -1619,7 +1092,7 @@ export class HlsPlaybackProxyService {
           resource.fallbackUrl,
         ];
         for (const refreshUrl of refreshUrls) {
-          upstream = await this.fetchUpstream(
+          upstream = await this.upstream.fetchUpstream(
             requestDiagnostics,
             refreshUrl === refreshUrls[0]
               ? "manifest-refresh"
@@ -1627,7 +1100,7 @@ export class HlsPlaybackProxyService {
             refreshUrl,
             {
               method: request.method,
-              headers: this.upstreamHeaders(
+              headers: this.upstream.upstreamHeaders(
                 session,
                 refreshUrl,
                 request.headers.range,
@@ -1667,57 +1140,17 @@ export class HlsPlaybackProxyService {
       ) {
         resource.isManifest = true;
         const manifest = await upstream.text();
-        const manifestMode = detectManifestMode(manifest);
-        if (manifestMode !== "unknown") {
-          resource.manifestMode = manifestMode;
-        }
-        const sequence = getHlsMediaSequence(manifest);
-        const previous = resource.lastManifest;
-        const resetAfterFallback =
-          usedSuccessfulLiveManifestFallback &&
-          resource.manifestMode === "live" &&
-          sequence !== null &&
-          previous !== undefined &&
-          sequence < previous.sequence;
-        if (resetAfterFallback) {
-          // A successful fallback can land on an encoder that restarted at a
-          // lower media sequence, even when its URL is unchanged. Drop only
-          // the cached comparison point for this response; ordinary lower
-          // sequences still reuse the last known-good manifest.
-          resource.lastManifest = undefined;
-        }
-        const previousForComparison = resetAfterFallback
-          ? undefined
-          : previous;
-        const previousToReuse =
-          resource.manifestMode === "live" &&
-          sequence !== null &&
-          previousForComparison &&
-          sequence < previousForComparison.sequence
-            ? previousForComparison
-            : undefined;
-        const body = previousToReuse
-          ? previousToReuse.body
-          : rewriteHlsManifest(
-              manifest,
-              upstream.url || resource.url,
-              (target) => {
-                const childId = this.addResource(session, target);
-                return `http://127.0.0.1:${this.port}/hls/${sessionId}/${childId}`;
-              },
-            );
-        if (
-          resource.manifestMode === "live" &&
-          sequence !== null &&
-          (resetAfterFallback ||
-            !previous ||
-            sequence >= previous.sequence)
-        ) {
-          resource.lastManifest = { sequence, body };
-        }
-        copyResponseHeaders(upstream, response);
-        response.writeHead(upstream.status);
-        response.end(body);
+        serveHlsManifest({
+          manifest,
+          resource,
+          upstream,
+          response,
+          usedSuccessfulLiveManifestFallback,
+          localUrl: (target) => {
+            const childId = this.addResource(session, target);
+            return `http://127.0.0.1:${this.port}/hls/${sessionId}/${childId}`;
+          },
+        });
         return;
       }
       const progressiveOpenRange =
@@ -1734,127 +1167,17 @@ export class HlsPlaybackProxyService {
         progressiveOpenRange.start <= requestedRange.start &&
         progressiveOpenRange.end >= requestedRange.start
       ) {
-        resource.progressiveVodTotal = progressiveOpenRange.total;
-        // Chromium sends open-ended ranges for progressive MP4 playback.
-        // Some providers close those responses before the advertised
-        // Content-Length is delivered. Do not forward that promise on
-        // the streaming path; chunked transfer lets the media element
-        // observe the actual bytes and request the next range.
-        copyResponseHeaders(upstream, response);
-        response.setHeader(
-          "Content-Range",
-          `bytes ${progressiveOpenRange.start}-${progressiveOpenRange.end}/${progressiveOpenRange.total}`,
-        );
-        const [clientStream, cacheStream] = (
-          upstream.body as ReadableStream<Uint8Array>
-        ).tee();
-        // Chromium may cancel the first open-ended response after it
-        // has learned the MP4 tail offset. Keep the finite upstream
-        // read alive so the overlapping follow-up range can use the
-        // local cache instead of hitting the provider again.
-        request.off("aborted", abort);
-        response.off("close", abort);
-        const cachePromise = (async () => {
-          const reader = cacheStream.getReader();
-          const chunks: Buffer[] = [];
-          let cachedBytes = 0;
-          try {
-            while (cachedBytes < PROGRESSIVE_VOD_PREFETCH_BYTES) {
-              const { done, value } = await reader.read();
-              if (done) {
-                break;
-              }
-              const remaining = PROGRESSIVE_VOD_PREFETCH_BYTES - cachedBytes;
-              const copy = Buffer.from(value.subarray(0, remaining));
-              chunks.push(copy);
-              cachedBytes += copy.length;
-            }
-            const expectedBytes =
-              progressiveOpenRange.end - progressiveOpenRange.start + 1;
-            if (cachedBytes === expectedBytes) {
-              this.storeProgressiveVodCache(
-                session,
-                resource,
-                progressiveOpenRange,
-                upstream.headers.get("content-type"),
-                Buffer.concat(chunks),
-                true,
-                true,
-                requestDiagnostics,
-              );
-            }
-          } finally {
-            void reader.cancel().catch(() => undefined);
-            reader.releaseLock();
-          }
-        })();
-        response.writeHead(upstream.status);
-        const clientPromise = new Promise<void>((resolve, reject) => {
-          const body = Readable.fromWeb(clientStream as never);
-          let settled = false;
-          let terminating = false;
-          const cleanup = () => {
-            body.off("error", fail);
-            response.off("error", fail);
-            response.off("close", close);
-            response.off("finish", finish);
-          };
-          const complete = () => {
-            if (settled) return;
-            settled = true;
-            cleanup();
-            resolve();
-          };
-          const close = () => {
-            if (settled || terminating) return;
-            terminating = true;
-            body.unpipe(response);
-            void destroyReadableAndWait(body).then((destroyError) => {
-              if (settled) return;
-              if (destroyError) {
-                settled = true;
-                cleanup();
-                reject(destroyError);
-              } else {
-                complete();
-              }
-            });
-          };
-          const fail = (error: Error) => {
-            if (settled || terminating) return;
-            terminating = true;
-            body.unpipe(response);
-            void destroyReadableAndWait(body).then((destroyError) => {
-              if (settled) return;
-              settled = true;
-              cleanup();
-              reject(error ?? destroyError);
-            });
-          };
-          const finish = () => {
-            if (!terminating) complete();
-          };
-          body.once("error", fail);
-          response.once("error", fail);
-          response.once("close", close);
-          response.once("finish", finish);
-          if (response.destroyed) {
-            close();
-            return;
-          }
-          if (response.writableFinished) {
-            complete();
-            return;
-          }
-          body.pipe(response);
+        await streamProgressiveOpenRange({
+          request,
+          response,
+          abort,
+          upstream,
+          session,
+          resource,
+          openRange: progressiveOpenRange,
+          requestDiagnostics,
+          vodCache: this.vodCache,
         });
-        const [clientResult] = await Promise.allSettled([
-          clientPromise,
-          cachePromise,
-        ]);
-        if (clientResult.status === "rejected") {
-          throw clientResult.reason;
-        }
         return;
       }
       copyResponseHeaders(
@@ -1917,7 +1240,7 @@ export class HlsPlaybackProxyService {
           );
           response.writeHead(upstream.status);
           response.end(clientBody);
-          this.storeProgressiveVodCache(
+          this.vodCache.storeProgressiveVodCache(
             session,
             resource,
             contentRange,
@@ -2019,7 +1342,7 @@ export class HlsPlaybackProxyService {
           resourceId: requestDiagnostics.resourceId,
           sourceUrl: requestDiagnostics.sourceUrl,
           requestUrl: resource.url,
-          requestHeaders: this.upstreamHeaders(session, resource.url, request.headers.range),
+          requestHeaders: this.upstream.upstreamHeaders(session, resource.url, request.headers.range),
           phase: requestDiagnostics.phase,
           transport: "electron-main-fetch",
           resourceKind: requestDiagnostics.resourceKind,
@@ -2091,791 +1414,6 @@ export class HlsPlaybackProxyService {
     }
   }
 
-  private recoverProgressiveUpstream(
-    upstream: Response,
-    context: ProxyRequestDiagnostics,
-    session: ProxySession,
-    resource: ProxyResource,
-    signal: AbortSignal,
-    continuous = false,
-  ): Response {
-    const phase = `${context.phase}-continuation`;
-    return recoverProgressiveResponse(upstream, signal, async (range, validator) => {
-      const headers = this.upstreamHeaders(session, resource.url, range);
-      if (validator) headers["if-range"] = validator;
-      const deadline = new AbortController();
-      const timer = setTimeout(() => deadline.abort(), DEFAULT_AUTO_STARTUP_TIMEOUT_MS);
-      try {
-        // Revisit the provider URL so one-use redirect tokens can be reacquired.
-        return await this.fetchUpstream(context, phase, resource.url, {
-          method: "GET", headers, redirect: "follow",
-          signal: AbortSignal.any([signal, deadline.signal]),
-        });
-      } finally {
-        clearTimeout(timer);
-      }
-    }, continuous);
-  }
-
-  private async fetchUpstream(
-    context: ProxyRequestDiagnostics,
-    phase: string,
-    requestUrl: string,
-    init: RequestInit & { headers: Record<string, string> },
-    useAccountPolicy = true,
-    explicitCredentialOrigin?: string,
-  ): Promise<Response> {
-    context.phase = phase;
-    context.upstreamErrorRecorded = false;
-    const startedAt = Date.now();
-    try {
-      const session = this.sessions.get(context.sessionId);
-      const response = await this.fetchWithPlaybackCookies(
-        requestUrl,
-        init,
-        session?.sourceOrigin,
-        useAccountPolicy ? session?.cookies : undefined,
-        useAccountPolicy ? session?.loginCookieJar : undefined,
-        useAccountPolicy ? session?.portalCredentials : undefined,
-        useAccountPolicy ? session?.portalHeaders : undefined,
-        useAccountPolicy ? session?.requestPolicy : undefined,
-        explicitCredentialOrigin,
-        this.diagnostics
-          ? (event) => {
-            this.diagnostics?.record({
-              ...event,
-              sourceUrl: context.sourceUrl,
-              requestId: context.requestId,
-              sessionId: context.sessionId,
-              resourceId: context.resourceId,
-              phase,
-              transport: "electron-main-fetch",
-              resourceKind: context.resourceKind,
-              activeSessions: this.sessions.size,
-            });
-          }
-          : undefined,
-      );
-      this.diagnostics?.record({
-        event: "upstream-response",
-        requestId: context.requestId,
-        sourceUrl: context.sourceUrl,
-        requestUrl,
-        responseUrl: response.url,
-        requestHeaders: { ...init.headers },
-        responseHeaders: this.responseHeaders(response.headers),
-        status: response.status,
-        details: response.statusText,
-        durationMs: Date.now() - startedAt,
-        sessionId: context.sessionId,
-        resourceId: context.resourceId,
-        phase,
-        transport: "electron-main-fetch",
-        resourceKind: context.resourceKind,
-        activeSessions: this.sessions.size,
-      });
-      return response;
-    } catch (error) {
-      context.upstreamErrorRecorded = true;
-      this.diagnostics?.record({
-        event: "upstream-error",
-        requestId: context.requestId,
-        sourceUrl: context.sourceUrl,
-        requestUrl,
-        requestHeaders: { ...init.headers },
-        durationMs: Date.now() - startedAt,
-        sessionId: context.sessionId,
-        resourceId: context.resourceId,
-        phase,
-        transport: "electron-main-fetch",
-        resourceKind: context.resourceKind,
-        activeSessions: this.sessions.size,
-        error,
-      });
-      throw error;
-    }
-  }
-
-  private async fetchWithPlaybackCookies(
-    requestUrl: string,
-    init: RequestInit & { headers: Record<string, string> },
-    sourceOrigin: string | undefined,
-    cookies: PlaybackCookieSession | undefined,
-    loginCookieJar: CookieJar | undefined,
-    portalCredentials: PlaybackPortalCredentials | undefined,
-    portalHeaders: Record<string, string> | undefined,
-    requestPolicy: PlaybackRequestPolicy | undefined,
-    explicitCredentialOrigin: string | undefined,
-    observe?: Parameters<typeof withFetchDiagnostics>[1],
-  ): Promise<Response> {
-    const method = (init.method ?? "GET").toUpperCase();
-    if (method !== "GET" && method !== "HEAD" && method !== "POST") {
-      throw new TypeError("Playback proxy supports GET, HEAD, and POST requests only.");
-    }
-    const redirectMode = init.redirect ?? "follow";
-    const initial = new URL(requestUrl);
-    if (!isHttpUrl(initial.toString())) {
-      throw new TypeError("Playback proxy targets must be HTTP(S) URLs without userinfo.");
-    }
-    let currentUrl = initial;
-    let currentMethod = method;
-    let currentBody = init.body;
-    const baseHeaders = { ...init.headers };
-    if (requestPolicy?.portalCredentials === true && portalHeaders) {
-      Object.assign(baseHeaders, portalHeaders);
-    }
-    let forwardManualCredentials =
-      (sourceOrigin !== undefined && currentUrl.origin === sourceOrigin) ||
-      (explicitCredentialOrigin !== undefined &&
-        currentUrl.origin === explicitCredentialOrigin);
-    let redirectCount = 0;
-    while (true) {
-      const headers = { ...baseHeaders };
-      delete headers.cookie;
-      if (!forwardManualCredentials && requestPolicy?.portalCredentials !== true) {
-        delete headers.authorization;
-      }
-      if (requestPolicy?.portalCredentials === true && portalCredentials && !headers.authorization) {
-        headers.authorization = `Basic ${Buffer.from(
-          `${portalCredentials.username}:${portalCredentials.password}`,
-          "utf8",
-        ).toString("base64")}`;
-      }
-      const accountCookieHeader = requestPolicy?.loginCookies === true
-        ? allUnexpiredCookieHeader(loginCookieJar)
-        : undefined;
-      const selectedPortalCookieHeader = requestPolicy?.portalCredentials === true
-        ? portalHeaders?.cookie
-        : undefined;
-      const playbackCookieHeader = await cookies?.getCookieHeader(
-        currentUrl.toString(),
-        forwardManualCredentials,
-      );
-      const configuredLicenseCookie = explicitCredentialOrigin !== undefined && forwardManualCredentials
-        ? baseHeaders.cookie
-        : undefined;
-      const cookieHeader = mergeCookieHeaders(
-        mergeCookieHeaders(playbackCookieHeader, accountCookieHeader),
-        mergeCookieHeaders(selectedPortalCookieHeader, configuredLicenseCookie),
-      );
-      if (cookieHeader) headers.cookie = cookieHeader;
-      const response = await (observe
-        ? withFetchDiagnostics(
-            () => fetchProviderUpstream(currentUrl, {
-              ...init,
-              method: currentMethod,
-              ...(currentMethod === "GET" || currentMethod === "HEAD"
-                ? { body: undefined }
-                : { body: currentBody }),
-              headers,
-              redirect: "manual",
-            }),
-            observe,
-          )
-        : fetchProviderUpstream(currentUrl, {
-            ...init,
-            method: currentMethod,
-            ...(currentMethod === "GET" || currentMethod === "HEAD"
-              ? { body: undefined }
-              : { body: currentBody }),
-            headers,
-            redirect: "manual",
-          }));
-      const getSetCookie = (
-        response.headers as Headers & { getSetCookie?: () => string[] }
-      ).getSetCookie;
-      const setCookieHeaders = getSetCookie?.call(response.headers);
-      if (setCookieHeaders?.length) {
-        await cookies?.storeSetCookieHeaders(
-          currentUrl.toString(),
-          setCookieHeaders,
-        );
-      }
-
-      const isRedirect = [301, 302, 303, 307, 308].includes(response.status);
-      const location = response.headers.get("location");
-      if (!isRedirect || location === null || redirectMode === "manual") {
-        return response;
-      }
-      if (redirectMode === "error") {
-        await response.body?.cancel().catch(() => undefined);
-        throw new TypeError("fetch failed");
-      }
-      if (redirectCount >= 20) {
-        await response.body?.cancel().catch(() => undefined);
-        throw new TypeError("fetch failed: redirect count exceeded");
-      }
-      let nextUrl: URL;
-      try {
-        nextUrl = new URL(location, currentUrl);
-      } catch {
-        await response.body?.cancel().catch(() => undefined);
-        throw new TypeError("fetch failed: invalid redirect URL");
-      }
-      if (!isHttpUrl(nextUrl.toString())) {
-        await response.body?.cancel().catch(() => undefined);
-        throw new TypeError("fetch failed: redirect target must be HTTP(S)");
-      }
-      await response.body?.cancel().catch(() => undefined);
-      if (
-        (response.status === 303 && currentMethod !== "HEAD") ||
-        ((response.status === 301 || response.status === 302) && currentMethod === "POST")
-      ) {
-        currentMethod = "GET";
-        currentBody = undefined;
-        delete baseHeaders["content-type"];
-        delete baseHeaders["content-length"];
-      }
-      if (nextUrl.origin !== currentUrl.origin) {
-        forwardManualCredentials = false;
-      }
-      currentUrl = nextUrl;
-      redirectCount += 1;
-    }
-  }
-
-  private responseHeaders(headers: Headers): PlaybackDiagnosticHeaders {
-    const result: PlaybackDiagnosticHeaders = {};
-    headers.forEach((value, name) => {
-      result[name] = value;
-    });
-    const getSetCookie = (headers as Headers & { getSetCookie?: () => string[] })
-      .getSetCookie;
-    const cookies = getSetCookie?.call(headers);
-    if (cookies?.length) result["set-cookie"] = cookies;
-    return result;
-  }
-
-  private upstreamHeaders(
-    session: ProxySession,
-    targetUrl: string,
-    range: string | undefined,
-  ): Record<string, string> {
-    const headers = {
-      ...session.headers,
-      ...(session.requestPolicy.portalCredentials === true
-        ? session.portalHeaders ?? {}
-        : {}),
-    };
-    // A manifest may point at a different CDN. Do not forward credentials
-    // supplied for the original provider to that host.
-    if (
-      (session.kind === "hls" || session.kind === "dash") &&
-      new URL(targetUrl).origin !== session.sourceOrigin &&
-      session.requestPolicy.portalCredentials !== true
-    ) {
-      delete headers.authorization;
-      delete headers.cookie;
-      delete headers.sn;
-      delete headers["x-user-agent"];
-    }
-    return {
-      ...headers,
-      "accept-encoding": "identity",
-      "cache-control": "no-cache",
-      pragma: "no-cache",
-      ...(range ? { range } : {}),
-    };
-  }
-
-  private async handleDashResourceRequest(
-    request: IncomingMessage,
-    response: ServerResponse,
-    session: ProxySession,
-    resource: ProxyResource,
-    controller: AbortController,
-    requestDiagnostics: ProxyRequestDiagnostics,
-  ): Promise<void> {
-    let body: Buffer | undefined;
-    if (request.method === "POST") {
-      const incoming = await readIncomingBodyBounded(
-        request,
-        MAX_DASH_LICENSE_REQUEST_BYTES,
-      );
-      if (incoming === null) {
-        response.writeHead(413).end();
-        return;
-      }
-      body = incoming;
-    }
-
-    const headers = resource.isLicense
-      ? {
-        ...(resource.licenseHeaders ?? {}),
-        ...(request.headers.accept ? { accept: request.headers.accept } : {}),
-        ...(request.headers["content-type"]
-          ? { "content-type": request.headers["content-type"] }
-          : {}),
-      }
-      : this.upstreamHeaders(
-        session,
-        resource.url,
-        typeof request.headers.range === "string"
-          ? request.headers.range
-          : undefined,
-      );
-    const upstream = await this.fetchUpstream(
-      requestDiagnostics,
-      "initial",
-      resource.url,
-      {
-        method: request.method,
-        headers,
-        ...(body === undefined ? {} : { body: body as unknown as BodyInit }),
-        redirect: "follow",
-        signal: controller.signal,
-      },
-      !resource.isLicense,
-      resource.isLicense ? new URL(resource.url).origin : undefined,
-    );
-
-    copyResponseHeaders(upstream, response, true);
-    response.setHeader(DASH_REQUEST_ID_HEADER, requestDiagnostics.requestId);
-    response.setHeader(
-      DASH_RESOURCE_KIND_HEADER,
-      resource.resourceKind ?? "unknown",
-    );
-    if (!resource.isLicense && isHttpUrl(upstream.url)) {
-      response.setHeader(DASH_UPSTREAM_URI_HEADER, upstream.url);
-    }
-    response.writeHead(upstream.status);
-
-    if (request.method === "HEAD" || !upstream.body) {
-      await upstream.body?.cancel().catch(() => undefined);
-      response.end();
-      return;
-    }
-
-    const stream = Readable.fromWeb(upstream.body as never);
-    await new Promise<void>((resolve, reject) => {
-      let settled = false;
-      const cleanup = () => {
-        stream.off("error", fail);
-        response.off("error", fail);
-        response.off("close", close);
-        response.off("finish", finish);
-      };
-      const finish = () => {
-        if (settled) return;
-        settled = true;
-        cleanup();
-        resolve();
-      };
-      const fail = (error: Error) => {
-        if (settled) return;
-        settled = true;
-        cleanup();
-        reject(error);
-      };
-      const close = () => {
-        if (response.writableFinished) finish();
-        else fail(new Error("DASH client closed the response."));
-      };
-      stream.once("error", fail);
-      response.once("error", fail);
-      response.once("close", close);
-      response.once("finish", finish);
-      if (response.destroyed) {
-        close();
-        return;
-      }
-      if (response.writableFinished) {
-        finish();
-        return;
-      }
-      stream.pipe(response);
-    });
-  }
-
-  /**
-   * Keep one renderer response and one FFmpeg output muxer alive while the
-   * authenticated upstream is reopened behind it. The relay drops partial TS
-   * packets at connection boundaries; FFmpeg regenerates timing, PSI tables,
-   * and continuity counters before bytes reach mpegts.js. If the portable
-   * remuxer is unavailable, preserve EOF and let the renderer's watchdog use
-   * its clean-remount fallback.
-   */
-  private async handleMpegTsStreamRequest(
-    request: IncomingMessage,
-    response: ServerResponse,
-    session: ProxySession,
-    resource: ProxyResource,
-    controller: AbortController,
-    requestDiagnostics: ProxyRequestDiagnostics,
-    warmedResponse?: Response,
-  ): Promise<void> {
-    const upstream = warmedResponse ?? await this.fetchUpstream(
-      requestDiagnostics,
-      "initial",
-      resource.url,
-      {
-        method: request.method,
-        headers: this.upstreamHeaders(session, resource.url, request.headers.range),
-        redirect: "follow",
-        signal: controller.signal,
-      },
-    );
-    if (request.method === "HEAD" || !upstream.body) {
-      copyResponseHeaders(upstream, response);
-      response.writeHead(upstream.status);
-      response.end();
-      return;
-    }
-
-    if (session.isLive && upstream.ok && this.mpegTsRemuxerPath) {
-      try {
-        const relayResult = await relayMpegTsWithFfmpeg({
-          ffmpegPath: this.mpegTsRemuxerPath,
-          firstUpstream: upstream,
-          reopenUpstream: (signal) =>
-            this.fetchUpstream(
-              requestDiagnostics,
-              "stream-reopen",
-              resource.url,
-              {
-                method: request.method,
-                headers: this.upstreamHeaders(
-                  session,
-                  resource.url,
-                  request.headers.range,
-                ),
-                redirect: "follow",
-                signal,
-              },
-            ),
-          output: response,
-          signal: controller.signal,
-          onActivity: () => {
-            session.lastUsedAt = Date.now();
-          },
-          onStarted: () => {
-            response.setHeader("Content-Type", "video/mp2t");
-            response.removeHeader("Content-Length");
-            response.removeHeader("Content-Range");
-            response.writeHead(200);
-          },
-          onUpstreamConnected: (connection) => {
-            if (connection > 1) {
-              console.info(
-                `[MPEG-TS relay] Reopened upstream connection ${connection}.`,
-              );
-            }
-          },
-        });
-        if (relayResult.stderr) {
-          const summary = `[MPEG-TS relay] FFmpeg exited after ${relayResult.upstreamConnections} upstream connection(s), produced=${relayResult.outputBytes} byte(s), delivered=${relayResult.rendererBytes} byte(s), rendererDisconnected=${relayResult.rendererDisconnected}`;
-          if (
-            relayResult.rendererDisconnected &&
-            relayResult.rendererBytes > 0
-          ) {
-            const diagnosticLines = relayResult.stderr
-              .split(/\r?\n/)
-              .filter(Boolean).length;
-            console.info(
-              `${summary}; recovered ${diagnosticLines} provider-stream warning line(s).`,
-            );
-          } else {
-            console.warn(`${summary}: ${relayResult.stderr}`);
-          }
-        }
-        if (!response.writableEnded && !response.destroyed) {
-          response.end();
-        }
-        return;
-      } catch (error) {
-        if (!(error instanceof MpegTsRemuxStartupError)) {
-          throw error;
-        }
-        // The upstream body is untouched when process startup fails, so the
-        // raw EOF-preserving fallback can still serve this request.
-      }
-    }
-
-    copyResponseHeaders(upstream, response);
-    response.writeHead(upstream.status);
-    await this.pipeMpegTsBody(upstream.body, response, session);
-    if (!response.writableEnded && !response.destroyed) {
-      response.end();
-    }
-  }
-
-  private pipeMpegTsBody(
-    upstreamBody: ReadableStream<Uint8Array>,
-    response: ServerResponse,
-    session: ProxySession,
-  ): Promise<number> {
-    const body = Readable.fromWeb(upstreamBody as never);
-    return new Promise<number>((resolve, reject) => {
-      let streamedBytes = 0;
-      let settled = false;
-      let idleTimer: ReturnType<typeof setTimeout> | undefined;
-
-      const cleanup = () => {
-        if (idleTimer !== undefined) {
-          clearTimeout(idleTimer);
-          idleTimer = undefined;
-        }
-        body.off("data", onData);
-        body.off("end", onEnd);
-        body.off("error", onError);
-        response.off("error", onError);
-        response.off("close", onClose);
-      };
-      const finish = (error?: Error) => {
-        if (settled) return;
-        settled = true;
-        cleanup();
-        if (error) reject(error);
-        else resolve(streamedBytes);
-      };
-      const onData = (chunk: Buffer | Uint8Array | string) => {
-        streamedBytes += Buffer.byteLength(chunk);
-        session.lastUsedAt = Date.now();
-        armIdleTimer();
-      };
-      const onEnd = () => finish();
-      const onError = (error: Error) => finish(error);
-      const onIdle = () => {
-        body.unpipe(response);
-        body.destroy();
-        finish();
-      };
-      const armIdleTimer = () => {
-        if (idleTimer !== undefined) {
-          clearTimeout(idleTimer);
-        }
-        idleTimer = setTimeout(onIdle, MPEGTS_UPSTREAM_IDLE_MS);
-      };
-      const onClose = () => {
-        body.unpipe(response);
-        body.destroy();
-        finish();
-      };
-
-      body.on("data", onData);
-      body.once("end", onEnd);
-      body.once("error", onError);
-      response.once("error", onError);
-      response.once("close", onClose);
-      armIdleTimer();
-      body.pipe(response, { end: false });
-    });
-  }
-
-  private serveProgressiveVodCache(
-    session: ProxySession,
-    resource: ProxyResource,
-    requestedRange: ByteRangeRequest,
-    response: ServerResponse,
-  ): boolean {
-    const cache = resource.progressiveVodCache;
-    const responseEnd =
-      cache && requestedRange.end !== null
-        ? Math.min(requestedRange.end, cache.total - 1)
-        : cache?.end;
-    if (
-      !cache ||
-      responseEnd === undefined ||
-      requestedRange.start < cache.start ||
-      requestedRange.start > cache.end ||
-      responseEnd > cache.end
-    ) {
-      return false;
-    }
-
-    const offset = requestedRange.start - cache.start;
-    const length = responseEnd - requestedRange.start + 1;
-    const body = cache.body.subarray(offset, offset + length);
-    response.setHeader("Accept-Ranges", "bytes");
-    response.setHeader("Content-Length", body.length);
-    response.setHeader(
-      "Content-Range",
-      `bytes ${requestedRange.start}-${responseEnd}/${cache.total}`,
-    );
-    if (cache.contentType) {
-      response.setHeader("Content-Type", cache.contentType);
-    }
-    response.writeHead(206);
-    response.end(body);
-    this.storeProgressiveVodCache(
-      session,
-      resource,
-      cache,
-      cache.contentType,
-      cache.body,
-      false,
-    );
-    return true;
-  }
-
-  private async waitForProgressiveVodPrefetch(
-    resource: ProxyResource,
-    requestedRange: ByteRangeRequest,
-  ): Promise<void> {
-    const prefetchRange = resource.progressiveVodPrefetchRange;
-    if (!prefetchRange || !resource.progressiveVodPrefetch) {
-      return;
-    }
-    const requestedEnd =
-      requestedRange.end ??
-      (resource.progressiveVodTotal ?? Number.MAX_SAFE_INTEGER) - 1;
-    if (
-      requestedRange.start < prefetchRange.start ||
-      requestedEnd > prefetchRange.end
-    ) {
-      return;
-    }
-    await resource.progressiveVodPrefetch.catch(() => undefined);
-  }
-
-  private storeProgressiveVodCache(
-    session: ProxySession,
-    resource: ProxyResource,
-    range: ByteRange & { total: number },
-    contentType: string | null,
-    body: Buffer,
-    prefetchNext = true,
-    preserveExistingWindow = false,
-    requestDiagnostics?: ProxyRequestDiagnostics,
-  ): void {
-    const incomingCache: ProgressiveVodCache = {
-      start: range.start,
-      end: range.end,
-      total: range.total,
-      contentType,
-      body,
-    };
-    const existingCache = resource.progressiveVodCache;
-    const isAdjacent =
-      !existingCache ||
-      (existingCache.total === incomingCache.total &&
-        incomingCache.start <= existingCache.end + 1 &&
-        incomingCache.end >= existingCache.start - 1);
-    if (
-      preserveExistingWindow &&
-      existingCache &&
-      !isAdjacent &&
-      !(
-        incomingCache.start < existingCache.start &&
-        incomingCache.start <= PROGRESSIVE_VOD_PREFETCH_BYTES
-      )
-    ) {
-      return;
-    }
-    const mergedStart = existingCache
-      ? Math.min(existingCache.start, incomingCache.start)
-      : incomingCache.start;
-    const mergedEnd = existingCache
-      ? Math.max(existingCache.end, incomingCache.end)
-      : incomingCache.end;
-    if (
-      existingCache &&
-      existingCache.total === incomingCache.total &&
-      incomingCache.start <= existingCache.end + 1 &&
-      incomingCache.end >= existingCache.start - 1 &&
-      mergedEnd - mergedStart + 1 <= PROGRESSIVE_VOD_MAX_CACHE_BYTES
-    ) {
-      const mergedBody = Buffer.alloc(mergedEnd - mergedStart + 1);
-      existingCache.body.copy(mergedBody, existingCache.start - mergedStart);
-      incomingCache.body.copy(mergedBody, incomingCache.start - mergedStart);
-      resource.progressiveVodCache = {
-        start: mergedStart,
-        end: mergedEnd,
-        total: incomingCache.total,
-        contentType: incomingCache.contentType ?? existingCache.contentType,
-        body: mergedBody,
-      };
-    } else {
-      resource.progressiveVodCache = incomingCache;
-    }
-    const nextStart = range.end + 1;
-    if (
-      !prefetchNext ||
-      nextStart >= range.total ||
-      resource.progressiveVodPrefetch
-    ) {
-      return;
-    }
-
-    const nextEnd = Math.min(
-      range.total - 1,
-      nextStart + PROGRESSIVE_VOD_PREFETCH_BYTES - 1,
-    );
-    const controller = new AbortController();
-    session.requests.add(controller);
-    resource.progressiveVodPrefetchRange = { start: nextStart, end: nextEnd };
-    // Prefetch is concurrent with the client response. Its phase/error state
-    // must not mutate the diagnostics context belonging to that response.
-    const context: ProxyRequestDiagnostics = {
-      requestId: opaqueId(16),
-      sessionId:
-        requestDiagnostics?.sessionId ??
-        [...this.sessions.entries()].find(
-          ([, candidate]) => candidate === session,
-        )?.[0] ??
-        "",
-      resourceId:
-        requestDiagnostics?.resourceId ??
-        session.resourceIds.get(resource.url) ??
-        "",
-      sourceUrl: session.sourceUrl,
-      resourceKind: "progressive-vod",
-      phase: "prefetch",
-      upstreamErrorRecorded: false,
-    };
-    const prefetch = this.fetchUpstream(context, "prefetch", resource.url, {
-      method: "GET",
-      headers: this.upstreamHeaders(
-        session,
-        resource.url,
-        `bytes=${nextStart}-${nextEnd}`,
-      ),
-      redirect: "follow",
-      signal: controller.signal,
-    })
-      .then(async (response) => {
-        const upstream = this.recoverProgressiveUpstream(response, context, session, resource, controller.signal);
-        if (!upstream.ok || upstream.status !== 206 || !upstream.body) {
-          await upstream.body?.cancel().catch(() => undefined);
-          return;
-        }
-        const contentRange = parseContentRange(
-          upstream.headers.get("content-range"),
-        );
-        if (!contentRange || contentRange.start !== nextStart) {
-          await upstream.body.cancel().catch(() => undefined);
-          return;
-        }
-        const prefetchedBody = await readResponseBodyBounded(
-          upstream,
-          PROGRESSIVE_VOD_MAX_CACHE_BYTES,
-        );
-        if (!prefetchedBody) {
-          return;
-        }
-        if (
-          prefetchedBody.length !==
-          contentRange.end - contentRange.start + 1
-        ) {
-          return;
-        }
-        this.storeProgressiveVodCache(
-          session,
-          resource,
-          contentRange,
-          upstream.headers.get("content-type"),
-          prefetchedBody,
-          false,
-        );
-      })
-      .catch(() => undefined)
-      .finally(() => {
-        session.requests.delete(controller);
-        resource.progressiveVodPrefetch = undefined;
-        resource.progressiveVodPrefetchRange = undefined;
-      });
-    resource.progressiveVodPrefetch = prefetch;
-  }
 
   // Keep issued URLs valid until the session is released, including across
   // playlist refreshes while the player may still request older segments.
