@@ -82,23 +82,13 @@
                     </div>
                 </div>
 
-                @if (showLiveRootPaginator()) {
-                    <mat-paginator
-                        [pageIndex]="liveRootPageIndex()"
-                        [length]="liveRootItemCount()"
-                        [pageSize]="liveRootLimit()"
-                        [pageSizeOptions]="liveRootPageSizeOptions"
-                        (page)="onLiveRootPageChange($event)"
-                        aria-label="Select page"
-                    />
-                }
             </div>
 
             @if (isSelectedTypeContentLoading()) {
                 <div class="live-loading-content">
                     <app-portal-channels-list
                         class="live-main-items-list"
-                        [channelsOverride]="liveRootItems()"
+                        [channelsOverride]="liveAllItems()"
                         [sortMode]="liveChannelSortMode()"
                         [searchTermInput]="workspaceSearchTerm()"
                         (playClicked)="playLive($event)"
@@ -119,11 +109,12 @@
                     [variant]="'logo'"
                     [type]="'live'"
                     (itemClicked)="onLiveRootItemClick($event)"
+                    (scroll)="onLiveGridScroll($event)"
                 />
             } @else {
                 <app-portal-channels-list
                     class="live-main-items-list"
-                    [channelsOverride]="liveRootItems()"
+                    [channelsOverride]="liveAllItems()"
                     [sortMode]="liveChannelSortMode()"
                     [searchTermInput]="workspaceSearchTerm()"
                     (playClicked)="playLive($event)"

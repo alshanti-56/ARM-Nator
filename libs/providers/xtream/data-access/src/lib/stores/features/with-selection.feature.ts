@@ -58,6 +58,12 @@ export interface SelectionState {
 }
 
 /**
+ * How many items a list shows at first, and how many more it adds each time
+ * the viewer scrolls near the bottom. Lists scroll instead of paging.
+ */
+export const XTREAM_LIST_STEP = 100;
+
+/**
  * Initial selection state
  */
 const initialSelectionState: SelectionState = {
@@ -65,7 +71,7 @@ const initialSelectionState: SelectionState = {
   selectedCategoryId: null,
   selectedItem: null,
   page: 0,
-  limit: Number(localStorage.getItem("xtream-page-size") ?? 25),
+  limit: XTREAM_LIST_STEP,
   contentSortMode: "date-desc",
   categorySearchTerm: "",
   personSearchTitleKeys: [],
@@ -598,6 +604,7 @@ export function withSelection() {
           selectedContentType: type,
           selectedCategoryId: null,
           page: 0,
+          limit: XTREAM_LIST_STEP,
           categorySearchTerm: "",
           personSearchTitleKeys: [],
           minRating: null,
@@ -619,6 +626,7 @@ export function withSelection() {
           patchState(store, {
             selectedCategoryId: newCategoryId,
             page: 0,
+            limit: XTREAM_LIST_STEP,
             categorySearchTerm: "",
             personSearchTitleKeys: [],
             // Clear the rating filter on category change too, mirroring
@@ -663,8 +671,22 @@ export function withSelection() {
        * Set the page limit (items per page)
        */
       setLimit(limit: number): void {
-        patchState(store, { limit });
-        localStorage.setItem("xtream-page-size", String(limit));
+        patchState(store, {
+          limit: Number.isFinite(limit) && limit > 0 ? limit : XTREAM_LIST_STEP,
+        });
+      },
+
+      /**
+       * Show the next batch of items in the current list. Called when the
+       * viewer scrolls near the bottom; does nothing once everything shows.
+       */
+      showMoreItems(): void {
+        const shown = (store.page() + 1) * store.limit();
+        const total = store.selectItemsFromSelectedCategory().length;
+        if (shown >= total) {
+          return;
+        }
+        patchState(store, { page: 0, limit: shown + XTREAM_LIST_STEP });
       },
 
       /**
@@ -739,7 +761,6 @@ export function withSelection() {
       resetSelection(): void {
         patchState(store, {
           ...initialSelectionState,
-          limit: Number(localStorage.getItem("xtream-page-size") ?? 25),
         });
       },
     })),

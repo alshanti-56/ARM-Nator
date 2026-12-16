@@ -13,10 +13,11 @@
 }
 
 .portal-rail-link {
-    width: 44px;
-    height: 44px;
+    width: 60px;
+    height: 50px;
     padding: 0;
-    gap: 0;
+    gap: 3px;
+    flex-direction: column;
     border-radius: 14px;
     position: relative;
     display: inline-flex;
@@ -180,4 +181,16 @@
     .portal-rail-link {
         flex: 0 0 44px;
     }
+}
+
+.rail-label {
+    display: block;
+    max-width: 58px;
+    overflow: hidden;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 12px;
+    letter-spacing: 0.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }

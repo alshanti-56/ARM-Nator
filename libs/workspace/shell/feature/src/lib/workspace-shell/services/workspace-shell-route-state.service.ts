@@ -73,44 +73,37 @@ export class WorkspaceShellRouteStateService {
   readonly workspaceLinks = computed<PortalRailLink[]>(() => {
     this.languageTick();
 
+    // Order in the side menu: Home first, then the playlist's own sections
+    // (added by the rail), then everyday lists, then occasional tools.
     const links: PortalRailLink[] = [];
 
     if (this.showDashboard()) {
       links.push({
         icon: "space_dashboard",
         tooltip: this.translateText("WORKSPACE.SHELL.RAIL_DASHBOARD"),
+        label: "Home",
+        group: "home",
         path: ["/workspace/dashboard"],
         exact: true,
       });
     }
 
-    links.push({
-      icon: "playlist_play",
-      tooltip: this.translateText("WORKSPACE.SHELL.RAIL_SOURCES"),
-      path: ["/workspace/sources"],
-    });
-
     if (this.runtime.supportsGlobalSearch) {
       links.push({
         icon: "manage_search",
         tooltip: this.translateText("WORKSPACE.SHELL.RAIL_GLOBAL_SEARCH"),
+        label: "Search",
+        group: "main",
         path: ["/workspace/search"],
         exact: true,
       });
-
-      if (this.playlists().some((playlist) => Boolean(playlist.serverUrl))) {
-        links.push({
-          icon: "theater_comedy",
-          tooltip: this.translateText("XTREAM.ACTOR_FILMOGRAPHY"),
-          path: ["/workspace/filmography"],
-          exact: true,
-        });
-      }
     }
 
     links.push({
       icon: "favorite",
       tooltip: this.translateText("HOME.PLAYLISTS.GLOBAL_FAVORITES"),
+      label: "Favorites",
+      group: "main",
       path: ["/workspace/global-favorites"],
       exact: true,
     });
@@ -118,13 +111,39 @@ export class WorkspaceShellRouteStateService {
     links.push({
       icon: "history",
       tooltip: this.translateText("WORKSPACE.SHELL.RAIL_GLOBAL_RECENT"),
+      label: "History",
+      group: "main",
       path: ["/workspace/global-recent"],
       exact: true,
     });
 
     links.push({
+      icon: "playlist_play",
+      tooltip: this.translateText("WORKSPACE.SHELL.RAIL_SOURCES"),
+      label: "Sources",
+      group: "tools",
+      path: ["/workspace/sources"],
+    });
+
+    if (
+      this.runtime.supportsGlobalSearch &&
+      this.playlists().some((playlist) => Boolean(playlist.serverUrl))
+    ) {
+      links.push({
+        icon: "theater_comedy",
+        tooltip: this.translateText("XTREAM.ACTOR_FILMOGRAPHY"),
+        label: "Actors",
+        group: "tools",
+        path: ["/workspace/filmography"],
+        exact: true,
+      });
+    }
+
+    links.push({
       icon: "arm_link_play",
       tooltip: this.translateText("WORKSPACE.SHELL.RAIL_DIRECT_PLAY"),
+      label: "Play link",
+      group: "tools",
       path: ["/workspace/tools/direct-play"],
       exact: true,
     });
@@ -132,6 +151,8 @@ export class WorkspaceShellRouteStateService {
     links.push({
       icon: "language",
       tooltip: this.translateText("WORKSPACE.SHELL.RAIL_BROWSER"),
+      label: "Browser",
+      group: "tools",
       path: ["/workspace/browser"],
       exact: true,
     });
@@ -139,6 +160,8 @@ export class WorkspaceShellRouteStateService {
     links.push({
       icon: "smart_display",
       tooltip: this.translateText("WORKSPACE.SHELL.RAIL_YOUTUBE"),
+      label: "YouTube",
+      group: "tools",
       path: ["/workspace/youtube"],
       exact: true,
     });

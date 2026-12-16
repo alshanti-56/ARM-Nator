@@ -14,7 +14,7 @@ import { filter } from "rxjs";
 import { MatButtonModule } from "@angular/material/button";
 import { MatIcon } from "@angular/material/icon";
 import { MatMenuModule } from "@angular/material/menu";
-import { MatPaginatorModule, PageEvent } from "@angular/material/paginator";
+import type { PageEvent } from "@angular/material/paginator";
 import { MatTooltipModule } from "@angular/material/tooltip";
 import { GridListComponent } from "@arm-nator/providers/shared/ui";
 import {
@@ -82,7 +82,6 @@ interface XtreamLiveChannelItem {
     MatButtonModule,
     MatIcon,
     MatMenuModule,
-    MatPaginatorModule,
     MatTooltipModule,
     GridListComponent,
     PortalChannelsListComponent,
@@ -146,6 +145,11 @@ export class LiveStreamLayoutComponent implements OnInit {
   readonly liveRootItems = computed(
     () =>
       this.xtreamStore.getPaginatedContent() as unknown as XtreamChannelListItem[],
+  );
+  /** Every channel in the category, for the scrolling list view. */
+  readonly liveAllItems = computed(
+    () =>
+      this.xtreamStore.selectItemsFromSelectedCategory() as unknown as XtreamChannelListItem[],
   );
   readonly liveRootItemCount = computed(
     () => this.xtreamStore.selectItemsFromSelectedCategory().length,
@@ -363,6 +367,13 @@ export class LiveStreamLayoutComponent implements OnInit {
       queryParamsHandling: "merge",
       replaceUrl: true,
     });
+  }
+
+  onLiveGridScroll(event: Event): void {
+    const grid = event.target as HTMLElement | null;
+    if (!grid) return;
+    const remaining = grid.scrollHeight - grid.scrollTop - grid.clientHeight;
+    if (remaining < grid.clientHeight) this.xtreamStore.showMoreItems();
   }
 
   onLiveRootItemClick(item: unknown): void {

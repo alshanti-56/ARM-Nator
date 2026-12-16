@@ -3,6 +3,22 @@
 Last updated: 9 December 2026. This file replaces earlier session handoffs.
 Use the project README for supported features and this file for delivery state.
 
+## Side menu and list layout (16 December 2026)
+
+- The side menu shows a short word under every icon and is grouped: Home;
+  the playlist's Movies, Live TV, Series and New; then Search, Favorites,
+  History; then the occasional tools (Sources, Actors, Play link, Browser,
+  YouTube). The Xtream "Search (this playlist)" rail icon was removed because
+  the top search bar opens the same page.
+- Lists scroll instead of paging. Live TV's list view hands every channel to
+  the virtual-scrolling list. Movies, Series and the Live TV grid start with
+  100 items and add 100 more as you near the bottom (`showMoreItems` in the
+  Xtream selection store). The page-size choice is no longer stored.
+- Xcode's SDK moved to 27.3, so the KSPlayer Metal build needed the Metal
+  Toolchain again (`xcodebuild -downloadComponent MetalToolchain`).
+- Installed in /Applications on 16 December. The new menu was checked on
+  screen; scrolling Live TV and Movies was not yet checked there.
+
 ## Dependency and toolchain upgrade (December 2026)
 
 - Node 26.14.0 and pnpm 12.26.0; every direct dependency on its latest stable

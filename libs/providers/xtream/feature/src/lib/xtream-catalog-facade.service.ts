@@ -161,6 +161,10 @@ export class XtreamCatalogFacadeService implements PortalCatalogFacade<
     this.xtreamStore.setLimit(limit);
   }
 
+  showMoreItems(): void {
+    this.xtreamStore.showMoreItems();
+  }
+
   setContentSortMode(mode: PortalCatalogSortMode): void {
     if (!this.supportsRatingSort && isMetadataSortMode(mode)) {
       return;

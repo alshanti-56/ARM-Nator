@@ -23,9 +23,12 @@
                 </span>
             } @else {
                 <mat-icon>{{ resolveIcon(link) }}</mat-icon>
-                @if (isYouTubeIcon(link)) {
+                @if (isYouTubeIcon(link) && !link.label) {
                     <span class="arm-icon-caption" aria-hidden="true">uYou +</span>
                 }
+            }
+            @if (link.label) {
+                <span class="rail-label">{{ link.label }}</span>
             }
         </a>
     }

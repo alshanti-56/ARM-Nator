@@ -7,7 +7,7 @@
 
 .workspace-shell__scene {
     display: grid;
-    grid-template-columns: clamp(52px, 5vw, 60px) minmax(0, 1fr);
+    grid-template-columns: 76px minmax(0, 1fr);
     grid-template-rows: clamp(52px, 4vw, 56px) minmax(0, 1fr) auto;
     width: 100%;
     height: 100%;
@@ -72,7 +72,7 @@ app-workspace-shell-context-sidebar {
 
 @media (max-width: 780px) {
     .workspace-shell {
-        grid-template-columns: clamp(52px, 7vw, 56px) minmax(0, 1fr);
+        grid-template-columns: 72px minmax(0, 1fr);
         grid-template-rows: clamp(52px, 7vw, 56px) minmax(0, 1fr) auto;
     }
 }

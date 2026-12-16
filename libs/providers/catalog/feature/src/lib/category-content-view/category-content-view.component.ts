@@ -17,7 +17,7 @@ import { map } from 'rxjs/operators';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import type { PageEvent } from '@angular/material/paginator';
 import { MatTooltip } from '@angular/material/tooltip';
 import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -55,7 +55,6 @@ interface CategoryContentItem {
         MatButtonModule,
         MatIcon,
         MatMenuModule,
-        MatPaginatorModule,
         MatTooltip,
         NgComponentOutlet,
         PlaylistErrorViewComponent,
@@ -284,6 +283,8 @@ export class CategoryContentViewComponent implements OnInit {
                 const fallback = saved ?? this.currentRefinements();
                 // An unrelated category starts with its own filters. URL state
                 // and an exact list snapshot take precedence when returning.
+                // Lists grow as you scroll; a list opened fresh starts short.
+                if (!saved) fallback.limit = Math.min(fallback.limit, 100);
                 if (!saved && !this.hasAppliedInitialQueryParams) {
                     fallback.minRating = null;
                     fallback.genreFilter = null;
@@ -320,6 +321,13 @@ export class CategoryContentViewComponent implements OnInit {
             queryParamsHandling: 'merge',
             replaceUrl: true,
         });
+    }
+
+    onGridScroll(event: Event): void {
+        const grid = event.target as HTMLElement | null;
+        if (!grid || !this.catalog.showMoreItems) return;
+        const remaining = grid.scrollHeight - grid.scrollTop - grid.clientHeight;
+        if (remaining < grid.clientHeight) this.catalog.showMoreItems();
     }
 
     onItemClick(item: CategoryContentItem): void {

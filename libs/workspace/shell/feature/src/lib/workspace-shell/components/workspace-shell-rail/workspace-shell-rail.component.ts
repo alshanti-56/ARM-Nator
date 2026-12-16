@@ -1,6 +1,7 @@
 import {
     ChangeDetectionStrategy,
     Component,
+    computed,
     input,
     output,
 } from '@angular/core';
@@ -39,4 +40,16 @@ export class WorkspaceShellRailComponent {
     readonly isSettingsRoute = input(false);
     readonly canOpenAccountInfo = input(false);
     readonly accountInfoRequested = output<void>();
+
+    readonly homeLinks = computed(() =>
+        this.workspaceLinks().filter((link) => link.group === 'home')
+    );
+    readonly mainLinks = computed(() =>
+        this.workspaceLinks().filter(
+            (link) => !link.group || link.group === 'main'
+        )
+    );
+    readonly toolLinks = computed(() =>
+        this.workspaceLinks().filter((link) => link.group === 'tools')
+    );
 }

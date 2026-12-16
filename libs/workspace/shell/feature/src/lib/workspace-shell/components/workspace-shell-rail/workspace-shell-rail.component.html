@@ -1,5 +1,5 @@
 <aside class="app-rail" [class.is-macos]="isMacOS()">
-    <app-workspace-shell-rail-links [links]="workspaceLinks()" />
+    <app-workspace-shell-rail-links [links]="homeLinks()" />
 
     @if (primaryContextLinks().length > 0) {
         <div
@@ -23,6 +23,13 @@
         </div>
     }
 
+    <app-workspace-shell-rail-links [links]="mainLinks()" />
+
+    @if (toolLinks().length > 0) {
+        <div class="rail-divider"></div>
+        <app-workspace-shell-rail-links [links]="toolLinks()" />
+    }
+
     <div class="rail-footer">
         @if (canOpenAccountInfo()) {
             <button
@@ -34,6 +41,7 @@
                 [attr.aria-label]="'WORKSPACE.SHELL.ACCOUNT_INFO' | translate"
             >
                 <mat-icon>person</mat-icon>
+                <span class="rail-label">Account</span>
             </button>
         }
         <a
@@ -45,6 +53,7 @@
             [attr.aria-label]="'WORKSPACE.SHELL.OPEN_SETTINGS' | translate"
         >
             <mat-icon>settings</mat-icon>
+            <span class="rail-label">Settings</span>
         </a>
     </div>
 </aside>

@@ -59,6 +59,8 @@ export interface PortalCatalogFacade<
     clearSelectedItem(): void;
     setPage(page: number): void;
     setLimit(limit: number): void;
+    /** Show the next batch when the viewer scrolls near the end of the list. */
+    showMoreItems?(): void;
     setContentSortMode(mode: PortalCatalogSortMode): void;
     setMinRating?(value: number | null): void;
     setGenreFilter?(value: string | null): void;
