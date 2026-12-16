@@ -16,8 +16,9 @@ Use the project README for supported features and this file for delivery state.
   Xtream selection store). The page-size choice is no longer stored.
 - Xcode's SDK moved to 27.3, so the KSPlayer Metal build needed the Metal
   Toolchain again (`xcodebuild -downloadComponent MetalToolchain`).
-- Installed in /Applications on 16 December. The new menu was checked on
-  screen; scrolling Live TV and Movies was not yet checked there.
+- Installed in /Applications on 16 December and checked there: the labelled
+  menu, Live TV reaching its last channels (End key) in one list, and Movies
+  adding new titles on each jump to the bottom.
 
 ## Dependency and toolchain upgrade (December 2026)
 
