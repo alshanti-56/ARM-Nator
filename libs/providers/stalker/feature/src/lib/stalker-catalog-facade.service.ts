@@ -22,6 +22,7 @@ import {
   stalkerViewingStateFor,
   type StalkerViewingStates,
 } from "@arm-nator/providers/stalker/data-access";
+import { stalkerRowArtwork, stalkerRowTitle } from "./stalker-artwork";
 
 /** Movie and series lists; live TV has its own screen. */
 export type StalkerCatalogContentType = "vod" | "series";
@@ -249,17 +250,10 @@ export class StalkerCatalogFacadeService implements PortalCatalogFacade<
   }
 
   private toGridRow(row: StalkerCatalogRow): StalkerCatalogRow {
-    const info =
-      row.info && typeof row.info === "object"
-        ? (row.info as { movie_image?: unknown })
-        : undefined;
-    const artwork =
-      this.artwork(info?.movie_image) ??
-      this.artwork(row.cover) ??
-      this.artwork(row.screenshot_uri) ??
-      this.artwork(row.logo) ??
-      this.artwork(row["movie_image"]) ??
-      this.artwork(row["stream_icon"]);
+    const artwork = stalkerRowArtwork(
+      row,
+      this.store.currentPlaylist()?.portalUrl,
+    );
     return {
       ...row,
       title: this.title(row),
@@ -270,20 +264,7 @@ export class StalkerCatalogFacadeService implements PortalCatalogFacade<
   }
 
   private title(row: StalkerCatalogRow): string {
-    return String(row.title ?? row.o_name ?? row.name ?? "");
-  }
-
-  /** Portals often give artwork as a path relative to the portal address. */
-  private artwork(value: unknown): string | undefined {
-    if (typeof value !== "string" || !value.trim()) return undefined;
-    const artwork = value.trim();
-    const portalUrl = this.store.currentPlaylist()?.portalUrl;
-    if (!portalUrl || /^https?:\/\//i.test(artwork)) return artwork;
-    try {
-      return new URL(artwork, portalUrl).toString();
-    } catch {
-      return artwork;
-    }
+    return stalkerRowTitle(row);
   }
 
   private allItemsLabel(): string {

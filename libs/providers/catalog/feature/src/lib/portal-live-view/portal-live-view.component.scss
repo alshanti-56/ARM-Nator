@@ -1,0 +1,172 @@
+@use '../../../../../../ui/styles/panel-header' as panel;
+
+:host {
+    display: flex;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+}
+
+.live-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    container-type: inline-size;
+}
+
+.live-header {
+    @include panel.standard-panel-header($sticky: true);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: clamp(6px, 0.8cqi, 10px) clamp(8px, 1.2cqi, 14px);
+}
+
+.live-meta {
+    @include panel.standard-panel-meta();
+    flex: 1 1 clamp(180px, 24cqi, 360px);
+    min-width: 0;
+}
+
+.live-title {
+    @include panel.standard-panel-title();
+}
+
+.live-subtitle {
+    @include panel.standard-panel-subtitle();
+}
+
+.live-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.view-toggle {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid color-mix(in srgb, var(--app-separator) 78%, transparent);
+    border-radius: 11px;
+    background: color-mix(
+        in srgb,
+        var(--mat-sys-surface-container) 82%,
+        transparent
+    );
+}
+
+.view-toggle-button {
+    width: 34px;
+    height: 34px;
+    color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
+
+    &.is-active {
+        color: var(--app-selection-color, var(--mat-sys-primary));
+        background: color-mix(
+            in srgb,
+            var(--app-selection-color, var(--mat-sys-primary)) 15%,
+            transparent
+        );
+    }
+}
+
+.playback-error {
+    margin: 10px clamp(12px, 2.4cqi, 20px) 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    color: var(--mat-sys-on-error-container);
+    background: var(--mat-sys-error-container);
+}
+
+app-grid-list.live-grid {
+    --cover-grid-min-width: clamp(
+        calc(var(--live-channel-grid-min-width, 148px) * 0.78),
+        20cqi,
+        var(--live-channel-grid-min-width, 148px)
+    );
+    --cover-gap: clamp(10px, 1.6cqi, var(--cover-gap, 16px));
+
+    display: block;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: clamp(12px, 1.6cqi, 16px) clamp(12px, 2.4cqi, 20px)
+        clamp(16px, 2.4cqi, 20px);
+}
+
+.live-list {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    padding: clamp(6px, 1.2cqi, 8px) clamp(8px, 1.8cqi, 12px)
+        clamp(12px, 2.4cqi, 16px);
+    box-sizing: border-box;
+}
+
+.live-loading {
+    display: grid;
+    align-content: start;
+    gap: 14px;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    padding: 16px clamp(12px, 2.4cqi, 20px);
+}
+
+.live-loading-title {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--mat-sys-on-surface);
+}
+
+.live-empty {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    text-align: center;
+    color: var(--app-muted-color);
+}
+
+.live-empty-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 48px;
+    opacity: 0.5;
+    margin-bottom: 16px;
+}
+
+.live-empty-title {
+    font-size: 1.05rem;
+    font-weight: 520;
+    margin: 0 0 8px;
+}
+
+.live-empty-hint {
+    font-size: 0.85rem;
+    margin: 0;
+    opacity: 0.65;
+}
+
+@container (max-width: 420px) {
+    .live-header {
+        gap: 6px 8px;
+        padding-inline: 12px;
+    }
+
+    .live-actions {
+        justify-content: space-between;
+        width: 100%;
+    }
+}

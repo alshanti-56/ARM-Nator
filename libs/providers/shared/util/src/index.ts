@@ -4,6 +4,7 @@ export * from './lib/channel-sort';
 export * from './lib/favorites-channel-sort';
 export * from './lib/portal-catalog-detail';
 export * from './lib/portal-catalog-facade';
+export * from './lib/portal-live-facade';
 export * from './lib/portal-external-playback';
 export * from './lib/portal-player';
 export * from './lib/portal-playback-positions';

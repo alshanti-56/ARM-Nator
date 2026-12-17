@@ -1,5 +1,6 @@
 import { Route } from "@angular/router";
 import { provideXtreamCatalogFacade } from "./xtream-catalog-facade.service";
+import { provideXtreamLiveFacade } from "./xtream-live-facade.service";
 import { provideXtreamWorkspaceRouteSession } from "./xtream-workspace-route-session.service";
 
 type ComponentLoader = NonNullable<Route["loadComponent"]>;
@@ -9,9 +10,9 @@ const loadXtreamContentGateComponent: ComponentLoader = () =>
     (c) => c.XtreamContentGateComponent,
   );
 
-const loadLiveStreamLayoutComponent: ComponentLoader = () =>
-  import("./live-stream-layout/live-stream-layout.component").then(
-    (c) => c.LiveStreamLayoutComponent,
+const loadPortalLiveViewComponent: ComponentLoader = () =>
+  import("@arm-nator/providers/catalog/feature").then(
+    (c) => c.PortalLiveViewComponent,
   );
 
 const loadCategoryContentViewComponent: ComponentLoader = () =>
@@ -66,11 +67,11 @@ export function createXtreamRoutes(): Route[] {
           children: [
             {
               path: "live",
-              loadComponent: loadLiveStreamLayoutComponent,
-            },
-            {
-              path: "live/:categoryId",
-              loadComponent: loadLiveStreamLayoutComponent,
+              providers: provideXtreamLiveFacade(),
+              children: [
+                { path: "", loadComponent: loadPortalLiveViewComponent },
+                { path: ":categoryId", loadComponent: loadPortalLiveViewComponent },
+              ],
             },
             {
               path: "vod",

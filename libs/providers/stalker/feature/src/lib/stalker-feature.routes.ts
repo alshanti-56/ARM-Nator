@@ -1,6 +1,7 @@
 import { Route } from '@angular/router';
 import { provideStalkerWorkspaceRouteSession } from './stalker-workspace-route-session.service';
 import { provideStalkerCatalogFacade } from './stalker-catalog-facade.service';
+import { provideStalkerLiveFacade } from './stalker-live-facade.service';
 
 type ComponentLoader = NonNullable<Route['loadComponent']>;
 
@@ -12,6 +13,11 @@ const loadStalkerLiveStreamLayoutComponent: ComponentLoader = () =>
 const loadCategoryContentViewComponent: ComponentLoader = () =>
     import('@arm-nator/providers/catalog/feature').then(
         (c) => c.CategoryContentViewComponent
+    );
+
+const loadPortalLiveViewComponent: ComponentLoader = () =>
+    import('@arm-nator/providers/catalog/feature').then(
+        (c) => c.PortalLiveViewComponent
     );
 
 const loadStalkerContentDetailComponent: ComponentLoader = () =>
@@ -33,12 +39,11 @@ export function createStalkerRoutes(): Route[] {
                 {
                     path: 'itv',
                     data: { contentType: 'itv' },
-                    loadComponent: loadStalkerLiveStreamLayoutComponent,
-                },
-                {
-                    path: 'itv/:categoryId',
-                    data: { contentType: 'itv' },
-                    loadComponent: loadStalkerLiveStreamLayoutComponent,
+                    providers: provideStalkerLiveFacade(),
+                    children: [
+                        { path: '', loadComponent: loadPortalLiveViewComponent },
+                        { path: ':categoryId', loadComponent: loadPortalLiveViewComponent },
+                    ],
                 },
                 {
                     path: 'vod',

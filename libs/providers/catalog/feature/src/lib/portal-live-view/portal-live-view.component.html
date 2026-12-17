@@ -1,0 +1,132 @@
+<div class="live-content">
+    <div class="live-header">
+        <div class="live-meta">
+            <h2 class="live-title">{{ live.categoryTitle() }}</h2>
+            @if (!isLoading()) {
+                <div class="live-subtitle">{{ subtitle() }}</div>
+            }
+        </div>
+
+        <div class="live-actions">
+            <button
+                mat-icon-button
+                type="button"
+                [matMenuTriggerFor]="sortMenu"
+                [matTooltip]="'Sort: ' + sortLabel()"
+                aria-label="Sort channels"
+            >
+                <mat-icon>sort_by_alpha</mat-icon>
+            </button>
+            <mat-menu #sortMenu="matMenu">
+                <button mat-menu-item (click)="setSortMode('server')">
+                    <span>Server Order</span>
+                    @if (sortMode() === 'server') {
+                        <mat-icon>check</mat-icon>
+                    }
+                </button>
+                <button mat-menu-item (click)="setSortMode('name-asc')">
+                    <span>Name A-Z</span>
+                    @if (sortMode() === 'name-asc') {
+                        <mat-icon>check</mat-icon>
+                    }
+                </button>
+                <button mat-menu-item (click)="setSortMode('name-desc')">
+                    <span>Name Z-A</span>
+                    @if (sortMode() === 'name-desc') {
+                        <mat-icon>check</mat-icon>
+                    }
+                </button>
+            </mat-menu>
+
+            <div class="view-toggle" role="group" aria-label="Live content view">
+                <button
+                    mat-icon-button
+                    type="button"
+                    class="view-toggle-button"
+                    [class.is-active]="viewMode() === 'grid'"
+                    [attr.aria-pressed]="viewMode() === 'grid'"
+                    matTooltip="Grid view"
+                    aria-label="Grid view"
+                    (click)="setViewMode('grid')"
+                >
+                    <mat-icon>grid_view</mat-icon>
+                </button>
+                <button
+                    mat-icon-button
+                    type="button"
+                    class="view-toggle-button"
+                    [class.is-active]="viewMode() === 'list'"
+                    [attr.aria-pressed]="viewMode() === 'list'"
+                    matTooltip="List view"
+                    aria-label="List view"
+                    (click)="setViewMode('list')"
+                >
+                    <mat-icon>view_list</mat-icon>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @if (playbackError(); as error) {
+        <div class="playback-error" role="alert">{{ error }}</div>
+    }
+
+    @if (loadError(); as error) {
+        <app-playlist-error-view
+            [title]="'PORTALS.ERROR_VIEW.PORTAL_UNAVAILABLE.TITLE' | translate"
+            [description]="error"
+            [showActionButtons]="false"
+            [viewType]="'ERROR'"
+        />
+    } @else if (isLoading()) {
+        <div class="live-loading" aria-live="polite">
+            <div class="live-loading-title">
+                {{ 'CHANNELS.LOADING' | translate }}
+            </div>
+            <app-channel-list-skeleton [count]="9" [actionCount]="1" />
+        </div>
+    } @else if (visibleChannels().length === 0) {
+        <div class="live-empty">
+            <mat-icon class="live-empty-icon">search_off</mat-icon>
+            <h3 class="live-empty-title">
+                {{ 'CHANNELS.NO_CHANNELS_FOUND' | translate }}
+            </h3>
+            @if (searchTerm()) {
+                <p class="live-empty-hint">
+                    {{ 'CHANNELS.TRY_DIFFERENT_SEARCH' | translate }}
+                </p>
+            }
+        </div>
+    } @else if (viewMode() === 'grid') {
+        <app-grid-list
+            class="live-grid app-scrollbar"
+            [items]="gridItems()"
+            [limit]="gridLimit()"
+            [showPaginator]="false"
+            [searchTerm]="searchTerm()"
+            [variant]="'logo'"
+            [type]="'live'"
+            (itemClicked)="playGridItem($event)"
+            (scroll)="onGridScroll($event)"
+        />
+    } @else {
+        <cdk-virtual-scroll-viewport [itemSize]="68" class="live-list">
+            <app-channel-list-item
+                *cdkVirtualFor="
+                    let channel of visibleChannels();
+                    trackBy: trackByKey;
+                    templateCacheSize: 0
+                "
+                [name]="channel.name"
+                [logo]="channel.logo"
+                [selected]="live.selectedChannelKey() === channel.key"
+                [showFavoriteButton]="true"
+                [showProgramInfoButton]="false"
+                [isFavorite]="live.isFavorite(channel)"
+                (clicked)="play(channel)"
+                (activated)="play(channel, true)"
+                (favoriteToggled)="toggleFavorite($event, channel)"
+            />
+        </cdk-virtual-scroll-viewport>
+    }
+</div>
