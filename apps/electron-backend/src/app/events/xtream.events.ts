@@ -10,6 +10,8 @@ import {
     sourceRetryAfterMs,
     XTREAM_CANCEL_SESSION,
     normalizeXtreamServerUrl,
+    PROVIDER_REQUEST_TIMEOUTS,
+    xtreamRequestTimeoutMs
 } from '@arm-nator/shared/interfaces';
 import { redactSensitiveData } from '@arm-nator/shared/logging';
 import { emitPortalDebugEvent } from './portal-debug.events';
@@ -196,7 +198,7 @@ ipcMain.handle(
                     'User-Agent': XTREAM_CLIENT_USER_AGENT,
                     Accept: 'application/json',
                 },
-                timeout: 30000, // 30 seconds timeout for Xtream API
+                timeout: xtreamRequestTimeoutMs(params.action),
                 validateStatus: (status) => status < 500, // Don't throw on 4xx errors
                 signal: controller.signal,
             };
@@ -303,7 +305,7 @@ ipcMain.handle(
                             'User-Agent': XTREAM_CLIENT_USER_AGENT,
                             Accept: 'application/json',
                         },
-                        timeout: 30000,
+                        timeout: xtreamRequestTimeoutMs(payload.params?.action),
                         params: payload.params,
                     },
                     error,
@@ -385,7 +387,7 @@ ipcMain.handle(
                 'User-Agent': XTREAM_CLIENT_USER_AGENT,
                 ...(method === 'GET' ? { Range: 'bytes=0-4095' } : {}),
             },
-            timeout: 10000,
+            timeout: PROVIDER_REQUEST_TIMEOUTS.streamProbeMs,
             responseType: method === 'GET' ? 'stream' : undefined,
             validateStatus: () => true,
         };

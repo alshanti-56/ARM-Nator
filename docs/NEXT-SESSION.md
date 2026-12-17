@@ -214,3 +214,12 @@ their original locations.
 - Backups now include `preferences`; importing one restores them and reloads the app.
 - Never use `localStorage` directly in new code; use `appPreferences`.
 - Checked on the real install: settings, window size, last source, sort modes and player memory all came across.
+
+## One timeout rule for server requests (18 December 2026)
+
+- `PROVIDER_REQUEST_TIMEOUTS` in `libs/shared/interfaces/src/lib/provider-request-timeouts.ts`: quick 15 s (sign-in,
+  account info, categories, Stalker calls), large 30 s (whole Xtream lists, Stalker `create_link`), stream probe 12 s,
+  TMDB 15 s. `xtreamRequestTimeoutMs(action)` / `stalkerRequestTimeoutMs(action)` pick one.
+- Used by the Xtream and Stalker handlers (desktop and web mode), the stream inspector, the Xtream stream check, and
+  TMDB (which before had no timeout at all). Xtream sign-in now gives up after 15 s instead of 30 s.
+- Grill item 12 (two state styles, three request tools): owner chose to keep them; only this timeout fix was done.

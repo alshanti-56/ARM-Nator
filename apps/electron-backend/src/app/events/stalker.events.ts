@@ -2,6 +2,7 @@ import {
   STALKER_SEARCH_PAGE,
   stalkerDiscoveryPage,
   isStalkerAuthFailureResponse,
+    stalkerRequestTimeoutMs
 } from "@arm-nator/shared/interfaces";
 import type {
   StalkerSearchRequestPayload,
@@ -85,8 +86,9 @@ const handleStalkerRequest = async (
 
     // Determine timeout based on action type
     // create_link requests can take longer as server generates stream URL
-    const isCreateLink = requestParams.action === "create_link";
-    const defaultTimeout = isCreateLink ? 30000 : 15000;
+    const defaultTimeout = stalkerRequestTimeoutMs(
+      String(requestParams.action ?? ""),
+    );
     const requestTimeout =
       typeof payload.timeoutMs === "number" &&
       Number.isFinite(payload.timeoutMs)

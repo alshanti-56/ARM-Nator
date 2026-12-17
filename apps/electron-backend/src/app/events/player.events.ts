@@ -6,6 +6,7 @@ import {
   PlayerContentInfo,
   PlaybackRequestPolicy,
   PlaybackResourceKind,
+    PROVIDER_REQUEST_TIMEOUTS
 } from "@arm-nator/shared/interfaces";
 import {
   MPV_PLAYER_PATH,
@@ -85,7 +86,7 @@ ipcMain.handle(
             ...requestHeaders,
           },
           redirect: "manual",
-          signal: AbortSignal.timeout(12_000),
+          signal: AbortSignal.timeout(PROVIDER_REQUEST_TIMEOUTS.streamProbeMs),
         });
         const headers: Record<string, string> = {};
         response.headers.forEach((value, key) => {

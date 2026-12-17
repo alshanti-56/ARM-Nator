@@ -1,3 +1,4 @@
+import { PROVIDER_REQUEST_TIMEOUTS } from "@arm-nator/shared/interfaces";
 import { Injectable } from "@angular/core";
 import { TMDB_API_BASE_URL } from "./tmdb-config";
 import {
@@ -186,6 +187,7 @@ export class TmdbApiService {
     }
 
     const response = await fetch(url.toString(), {
+      signal: AbortSignal.timeout(PROVIDER_REQUEST_TIMEOUTS.metadataMs),
       headers: {
         accept: "application/json",
         ...(isBearerToken ? { authorization: `Bearer ${apiKey}` } : {}),

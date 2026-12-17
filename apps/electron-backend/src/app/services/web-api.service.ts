@@ -4,6 +4,8 @@ import {
     buildStalkerIdentityRequestContext,
     buildStalkerRequestUrl,
     normalizeXtreamServerUrl,
+    stalkerRequestTimeoutMs,
+    xtreamRequestTimeoutMs
 } from '@arm-nator/shared/interfaces';
 import { databaseWorkerClient } from './database-worker-client';
 import {
@@ -128,7 +130,7 @@ async function requestXtream(payload: {
             'User-Agent': xtreamUserAgent,
             Accept: 'application/json',
         },
-        timeout: 30000,
+        timeout: xtreamRequestTimeoutMs(payload.params['action']),
         validateStatus: (status) => status < 500,
     };
     const response = await requestWithValidatedRedirects<unknown>(
@@ -202,7 +204,7 @@ async function requestStalker(payload: {
             method: 'GET',
             url: fullUrl,
             headers,
-            timeout: 15000,
+            timeout: stalkerRequestTimeoutMs(String(payload.params['action'] ?? '')),
             validateStatus: (status) => status < 500,
         },
         { allowPrivateNetworks: true }
