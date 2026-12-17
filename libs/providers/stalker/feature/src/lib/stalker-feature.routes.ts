@@ -1,11 +1,17 @@
 import { Route } from '@angular/router';
 import { provideStalkerWorkspaceRouteSession } from './stalker-workspace-route-session.service';
+import { provideStalkerCatalogFacade } from './stalker-catalog-facade.service';
 
 type ComponentLoader = NonNullable<Route['loadComponent']>;
 
 const loadStalkerLiveStreamLayoutComponent: ComponentLoader = () =>
     import('./stalker-live-stream-layout/stalker-live-stream-layout.component').then(
         (c) => c.StalkerLiveStreamLayoutComponent
+    );
+
+const loadCategoryContentViewComponent: ComponentLoader = () =>
+    import('@arm-nator/providers/catalog/feature').then(
+        (c) => c.CategoryContentViewComponent
     );
 
 const loadStalkerContentDetailComponent: ComponentLoader = () =>
@@ -37,32 +43,22 @@ export function createStalkerRoutes(): Route[] {
                 {
                     path: 'vod',
                     data: { contentType: 'vod' },
-                    loadComponent: loadStalkerLiveStreamLayoutComponent,
-                },
-                {
-                    path: 'vod/:categoryId/:vodId',
-                    data: { contentType: 'vod' },
-                    loadComponent: loadStalkerContentDetailComponent,
-                },
-                {
-                    path: 'vod/:categoryId',
-                    data: { contentType: 'vod' },
-                    loadComponent: loadStalkerLiveStreamLayoutComponent,
+                    providers: provideStalkerCatalogFacade('vod'),
+                    children: [
+                        { path: '', loadComponent: loadCategoryContentViewComponent },
+                        { path: ':categoryId', loadComponent: loadCategoryContentViewComponent },
+                        { path: ':categoryId/:vodId', loadComponent: loadStalkerContentDetailComponent },
+                    ],
                 },
                 {
                     path: 'series',
                     data: { contentType: 'series' },
-                    loadComponent: loadStalkerLiveStreamLayoutComponent,
-                },
-                {
-                    path: 'series/:categoryId/:serialId',
-                    data: { contentType: 'series' },
-                    loadComponent: loadStalkerContentDetailComponent,
-                },
-                {
-                    path: 'series/:categoryId',
-                    data: { contentType: 'series' },
-                    loadComponent: loadStalkerLiveStreamLayoutComponent,
+                    providers: provideStalkerCatalogFacade('series'),
+                    children: [
+                        { path: '', loadComponent: loadCategoryContentViewComponent },
+                        { path: ':categoryId', loadComponent: loadCategoryContentViewComponent },
+                        { path: ':categoryId/:serialId', loadComponent: loadStalkerContentDetailComponent },
+                    ],
                 },
                 {
                     path: 'recently-added',

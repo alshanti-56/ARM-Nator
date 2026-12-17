@@ -1,5 +1,5 @@
 import { InjectionToken, Signal } from '@angular/core';
-export type PortalCatalogProvider = 'xtream';
+export type PortalCatalogProvider = 'xtream' | 'stalker';
 
 export type PortalCatalogSortMode =
     | 'date-desc'
@@ -46,6 +46,13 @@ export interface PortalCatalogFacade<
     readonly categoryItemCount: Signal<number>;
     readonly contentSortMode: Signal<PortalCatalogSortMode | null>;
     readonly playlist: Signal<PortalCatalogPlaylistMeta | null>;
+    /**
+     * Sort orders this source can honour. When left out, every order is
+     * offered (subject to the rating capability below).
+     */
+    readonly availableSortModes?: readonly PortalCatalogSortMode[];
+    /** A message when the list could not be loaded from the source. */
+    readonly loadError?: Signal<string | null>;
     /** Optional IMDb-rating capability (Xtream VOD/series). */
     readonly supportsRatingSort?: boolean;
     readonly minRating?: Signal<number | null>;

@@ -108,6 +108,11 @@ export class CategoryContentViewComponent implements OnInit {
         return `${itemCount} ${itemCount === 1 ? 'item' : 'items'}`;
     });
     readonly canSortContent = computed(() => this.contentSortMode() !== null);
+    readonly loadError = computed(() => this.catalog.loadError?.() ?? null);
+    /** Whether the source offers this sort order. */
+    canUseSortMode(mode: PortalCatalogSortMode): boolean {
+        return this.catalog.availableSortModes?.includes(mode) ?? true;
+    }
     readonly supportsRatingSort = computed(
         () => this.catalog.supportsRatingSort === true
     );

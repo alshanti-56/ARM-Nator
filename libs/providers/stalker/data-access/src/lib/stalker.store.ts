@@ -767,6 +767,8 @@ export class StalkerStore {
             response = await this.request(playlist, 'get_ordered_list', {
                 type,
                 p: this.page,
+                // Newest additions first, matching "Date added (latest first)".
+                sortby: 'added',
                 category: this.selectedCategoryId() ?? '*',
                 ...(this.searchPhrase() ? { search: this.searchPhrase() } : {}),
             });

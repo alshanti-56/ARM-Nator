@@ -150,6 +150,7 @@
                                     <mat-icon>check</mat-icon>
                                 }
                             </button>
+                            @if (canUseSortMode('date-asc')) {
                             <button
                                 mat-menu-item
                                 (click)="setContentSortMode('date-asc')"
@@ -161,6 +162,8 @@
                                     <mat-icon>check</mat-icon>
                                 }
                             </button>
+                            }
+                            @if (canUseSortMode('name-asc')) {
                             <button
                                 mat-menu-item
                                 (click)="setContentSortMode('name-asc')"
@@ -172,6 +175,8 @@
                                     <mat-icon>check</mat-icon>
                                 }
                             </button>
+                            }
+                            @if (canUseSortMode('name-desc')) {
                             <button
                                 mat-menu-item
                                 (click)="setContentSortMode('name-desc')"
@@ -183,6 +188,7 @@
                                     <mat-icon>check</mat-icon>
                                 }
                             </button>
+                            }
                             @if (supportsRatingSort()) {
                                 <button
                                     mat-menu-item
@@ -408,6 +414,14 @@
                     </mat-menu>
                 }
             </div>
+            @if (loadError(); as error) {
+                <app-playlist-error-view
+                    [title]="'PORTALS.ERROR_VIEW.PORTAL_UNAVAILABLE.TITLE' | translate"
+                    [description]="error"
+                    [showActionButtons]="false"
+                    [viewType]="'ERROR'"
+                />
+            } @else {
             <app-grid-list
                 [isLoading]="isPaginatedContentLoading()"
                 [items]="contentWithProgress()"
@@ -422,6 +436,7 @@
                 (pageChange)="onPageChange($event)"
                 (scroll)="onGridScroll($event)"
             />
+            }
         </div>
     }
 } @else {
