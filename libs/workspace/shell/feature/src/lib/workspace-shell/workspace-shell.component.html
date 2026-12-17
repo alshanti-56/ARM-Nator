@@ -59,6 +59,9 @@
         }
 
         <main class="workspace-content">
+            @if (isNavigating()) {
+                <div class="nav-progress" role="progressbar" aria-label="Loading"></div>
+            }
             <router-outlet />
         </main>
     </div>

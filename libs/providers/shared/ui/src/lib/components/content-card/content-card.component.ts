@@ -89,6 +89,10 @@ export class ContentCardComponent {
     this.remove.emit();
   }
 
+  onImageLoad(event: Event): void {
+    (event.target as HTMLImageElement | null)?.classList.add("is-loaded");
+  }
+
   onImageError(event: Event): void {
     (event.target as HTMLImageElement).src =
       "./assets/images/default-poster.png";

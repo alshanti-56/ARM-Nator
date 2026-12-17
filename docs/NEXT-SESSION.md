@@ -120,3 +120,12 @@ Historical originals and reports are recoverable from the sibling archive
 described in the guide; screenshot/log evidence and build backups remain in
 their original locations.
 
+
+## Click feedback and poster cards (17 December 2026)
+
+- Side-menu buttons shrink slightly while pressed, and a thin bar slides along the top of the content area while a
+  screen opens (it appears only if the switch takes longer than about 0.1 s).
+- Poster grids: images fade in instead of popping in; rating and year sit together in one pill on the poster
+  ("★ 8.0 · 2004"); a rating of 0 is hidden; the line under the title shows only the genre.
+- Installed in /Applications and checked on Movies and Series. The loading bar itself was not caught on screen:
+  the switches tried were faster than its 0.1 s delay.

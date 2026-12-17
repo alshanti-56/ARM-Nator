@@ -118,8 +118,9 @@ function normalizeArtworkUrl(value: string | undefined): string | undefined {
               <div class="card-thumbnail-container">
                 @if (poster && !hasArtworkFailed(poster)) {
                   <img
-                    class="stream-icon"
+                    class="stream-icon fade-in-image"
                     [src]="poster"
+                    (load)="onImageLoad($event)"
                     (error)="onImageError($event, poster)"
                     loading="lazy"
                     alt="logo"
@@ -130,8 +131,9 @@ function normalizeArtworkUrl(value: string | undefined): string | undefined {
                   </div>
                 } @else {
                   <img
-                    class="stream-icon"
+                    class="stream-icon fade-in-image"
                     src="./assets/images/default-poster.png"
+                    (load)="onImageLoad($event)"
                     loading="lazy"
                     alt="logo"
                   />
@@ -148,13 +150,22 @@ function normalizeArtworkUrl(value: string | undefined): string | undefined {
                   />
                 }
               </div>
-              @let rating = resolveRating(i);
-              @if (rating) {
-                <div
-                  class="rating"
-                  [matTooltip]="'XTREAM.IMDB_RATING' | translate"
-                >
-                  <mat-icon>star</mat-icon>{{ rating }}
+              @let rating = resolvePosterRating(i);
+              @let posterYear =
+                type() === "vod" || type() === "series" ? resolveYear(i) : null;
+              @if (rating || posterYear) {
+                <div class="poster-facts">
+                  @if (rating) {
+                    <span
+                      class="rating"
+                      [matTooltip]="'XTREAM.IMDB_RATING' | translate"
+                    >
+                      <mat-icon>star</mat-icon>{{ rating }}
+                    </span>
+                  }
+                  @if (posterYear) {
+                    <span class="year">{{ posterYear }}</span>
+                  }
                 </div>
               }
               <mat-card-actions>
@@ -162,19 +173,10 @@ function normalizeArtworkUrl(value: string | undefined): string | undefined {
                   {{ channelTitle(i) }}
                 </div>
                 @if (type() === "vod" || type() === "series") {
-                  @let year = resolveYear(i);
                   @let genre = resolveGenre(i);
-                  @if (year || genre) {
-                    <div class="metadata" [title]="genre ?? ''">
-                      @if (year) {
-                        <span>{{ year }}</span>
-                      }
-                      @if (year && genre) {
-                        <span aria-hidden="true">·</span>
-                      }
-                      @if (genre) {
-                        <span>{{ genre }}</span>
-                      }
+                  @if (genre) {
+                    <div class="metadata" [title]="genre">
+                      <span>{{ genre }}</span>
                     </div>
                   }
                 }
@@ -253,6 +255,13 @@ export class GridListComponent {
   readonly type = input<"vod" | "series" | "live" | string>("");
 
   protected readonly resolveRating = resolveGridRating;
+  /** A rating of 0 means the source has no rating; don't show "0.0". */
+  protected readonly resolvePosterRating = (
+    item: GridListItem,
+  ): string | undefined => {
+    const rating = resolveGridRating(item);
+    return rating && Number.parseFloat(rating) === 0 ? undefined : rating;
+  };
   protected readonly resolveYear = (item: GridListItem): number | null =>
     catalogYear(item);
   protected readonly resolveGenre = (item: GridListItem): string | undefined =>
@@ -314,6 +323,10 @@ export class GridListComponent {
       default:
         return "movie";
     }
+  }
+
+  protected onImageLoad(event: Event): void {
+    (event.target as HTMLImageElement | null)?.classList.add("is-loaded");
   }
 
   protected onImageError(event: Event, poster: string): void {

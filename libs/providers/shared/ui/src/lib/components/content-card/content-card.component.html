@@ -16,8 +16,9 @@
             <img
                 [src]="posterUrl()"
                 [alt]="title()"
+                (load)="onImageLoad($event)"
                 (error)="onImageError($event)"
-                class="poster"
+                class="poster fade-in-image"
                 loading="lazy"
                 decoding="async"
             />

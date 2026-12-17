@@ -19,3 +19,19 @@
         @include grid.card-info;
     }
 }
+
+// Posters fade in once downloaded instead of popping in.
+.fade-in-image {
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+
+    &.is-loaded {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fade-in-image {
+        transition: none;
+    }
+}

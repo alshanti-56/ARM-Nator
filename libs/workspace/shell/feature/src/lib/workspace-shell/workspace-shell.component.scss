@@ -61,6 +61,7 @@ app-workspace-shell-context-sidebar {
 }
 
 .workspace-content {
+    position: relative;
     min-width: 0;
     min-height: 0;
     overflow: auto;
@@ -123,3 +124,44 @@ app-workspace-shell-context-sidebar {
 
 .workspace-shell {display:block;position:relative;width:100%;height:100%;min-height:0;background:var(--app-shell-bg,var(--mat-sys-surface));}
 .workspace-shell--native-composition {background:transparent;}
+
+/* Thin bar at the top of the content while a screen opens. Shown after a short
+   delay so instant switches don't flicker; animated with transform only so it
+   keeps moving even while the new screen is being built. */
+.nav-progress {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: 3px;
+    margin-bottom: -3px;
+    overflow: hidden;
+    opacity: 0;
+    animation: nav-progress-in 0.15s ease-out 0.12s forwards;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        width: 40%;
+        border-radius: 3px;
+        background: var(--app-selection-color, var(--mat-sys-primary));
+        animation: nav-progress-slide 1s ease-in-out infinite;
+    }
+}
+
+@keyframes nav-progress-in {
+    to { opacity: 1; }
+}
+
+@keyframes nav-progress-slide {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(250%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-progress::before {
+        animation: none;
+        width: 100%;
+        opacity: 0.6;
+    }
+}

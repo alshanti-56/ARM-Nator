@@ -43,6 +43,12 @@
         box-shadow: 0 12px 24px -18px var(--app-selection-glow);
     }
 
+    &:active {
+        transform: scale(0.94);
+        background: var(--rail-link-hover-bg, var(--mat-sys-surface-container-high));
+        transition-duration: 0.05s;
+    }
+
     &:focus-visible {
         outline: 2px solid var(--app-selection-color);
         outline-offset: 2px;

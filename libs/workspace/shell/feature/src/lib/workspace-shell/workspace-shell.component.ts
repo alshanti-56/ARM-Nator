@@ -1,6 +1,7 @@
 import {SourcePlaybackProbeHostComponent} from '@arm-nator/player/ui';
-import { Component, HostListener, inject, viewChild, ChangeDetectionStrategy } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, HostListener, inject, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { Location } from '@angular/common';
 import { historyShortcutDirection, isTypingInInput } from '@arm-nator/providers/shared/util';
 import { ExternalPlaybackDockComponent } from '@arm-nator/ui/components';
@@ -57,6 +58,34 @@ export class WorkspaceShellComponent {
     private readonly header = viewChild<WorkspaceShellHeaderShortcutTarget>(
         'workspaceHeader'
     );
+    /** True from the click until the next screen has painted. */
+    readonly isNavigating = signal(false);
+    private navigationGeneration = 0;
+
+    constructor() {
+        inject(Router)
+            .events.pipe(takeUntilDestroyed())
+            .subscribe(event => {
+                if (event instanceof NavigationStart) {
+                    this.navigationGeneration++;
+                    this.isNavigating.set(true);
+                } else if (
+                    event instanceof NavigationEnd ||
+                    event instanceof NavigationCancel ||
+                    event instanceof NavigationError
+                ) {
+                    const generation = this.navigationGeneration;
+                    // Hide only after the new screen has had a frame to paint.
+                    requestAnimationFrame(() =>
+                        requestAnimationFrame(() => {
+                            if (generation === this.navigationGeneration) {
+                                this.isNavigating.set(false);
+                            }
+                        })
+                    );
+                }
+            });
+    }
 
     @HostListener('document:keydown', ['$event'])
     onDocumentKeydown(event: KeyboardEvent): void {
