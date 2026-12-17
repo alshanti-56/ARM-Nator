@@ -1,6 +1,14 @@
 <aside class="app-rail" [class.is-macos]="isMacOS()">
-    <app-workspace-shell-rail-links [links]="homeLinks()" />
+    @if (isMacOS()) {
+        <!-- Strip beside the window buttons for moving the window. Only this
+             strip is a drag area, so the mouse wheel scrolls the menu anywhere. -->
+        <div class="rail-drag-handle" aria-hidden="true"></div>
+    }
+    <app-workspace-shell-rail-links class="rail-home" [links]="homeLinks()" />
 
+    <!-- Everything between Home and the Account/Settings footer scrolls; Home
+         and the footer stay in place. -->
+    <div class="rail-scroll">
     @if (primaryContextLinks().length > 0) {
         <div
             class="rail-context-region"
@@ -29,6 +37,7 @@
         <div class="rail-divider"></div>
         <app-workspace-shell-rail-links [links]="toolLinks()" />
     }
+    </div>
 
     <div class="rail-footer">
         @if (canOpenAccountInfo()) {

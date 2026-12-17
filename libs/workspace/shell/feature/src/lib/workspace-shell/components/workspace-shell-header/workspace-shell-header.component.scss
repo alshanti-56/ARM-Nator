@@ -193,6 +193,18 @@
     a:not(.header-brand) {
         color: var(--mat-sys-on-surface-variant);
         border-radius: 8px;
+    }
+
+    // Every control in the top bar is 36px tall, matching the search box.
+    button[mat-icon-button] {
+        --mat-icon-button-state-layer-size: 36px;
+        width: 36px;
+        height: 36px;
+        padding: 6px;
+    }
+
+    button,
+    a:not(.header-brand) {
         transition:
             color 0.15s ease,
             background 0.15s ease;
@@ -220,17 +232,18 @@
     align-items: center;
     border-radius: 8px;
     display: inline-flex;
-    height: 40px;
+    height: 36px;
     justify-content: center;
     margin-left: 4px;
     padding: 4px;
-    width: 40px;
+    width: 36px;
+    box-sizing: border-box;
 
     img {
         display: block;
-        height: 30px;
+        height: 28px;
         object-fit: contain;
-        width: 30px;
+        width: 28px;
     }
 
     &:hover,

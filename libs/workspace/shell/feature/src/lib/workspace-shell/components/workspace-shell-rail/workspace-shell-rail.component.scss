@@ -16,9 +16,10 @@
     border-right: 1px solid
         var(--app-rail-border, var(--mat-sys-outline-variant));
     background: var(--app-rail-bg, var(--mat-sys-surface-container-low));
-    app-region: drag;
-    overflow-y: auto;
-    overflow-x: hidden;
+    // Not a window-drag area: Electron swallows mouse-wheel scrolling over drag
+    // areas, which left the gaps between menu items unscrollable.
+    app-region: no-drag;
+    overflow: hidden;
     overscroll-behavior: contain;
     scrollbar-width: none;
     --rail-link-color: color-mix(in srgb, var(--app-on-surface) 65%, transparent);
@@ -32,7 +33,7 @@
     --rail-link-active-glow: var(--app-selection-glow);
 
     &.is-macos {
-        padding-top: 42px;
+        padding-top: 0;
     }
 
     &::-webkit-scrollbar {
@@ -312,5 +313,72 @@
         width: 44px;
         height: 44px;
         flex-basis: 44px;
+    }
+}
+
+// Window-drag strip at the top of the menu (macOS), kept in view while the
+// menu scrolls underneath it.
+.rail-drag-handle {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    flex: 0 0 42px;
+    align-self: stretch;
+    margin: 0 calc(-1 * clamp(6px, 0.7vw, 8px));
+    background: var(--app-rail-bg, var(--mat-sys-surface-container-low));
+    app-region: drag;
+}
+
+@media (max-width: 640px) {
+    .rail-drag-handle {
+        display: none;
+    }
+
+    .app-rail.is-macos {
+        padding-top: 6px;
+    }
+}
+
+// Home stays at the top and Account/Settings at the bottom; the list in
+// between scrolls by itself.
+.rail-home {
+    flex: 0 0 auto;
+}
+
+.rail-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    // Reach into the rail's side padding so the active-item marker on the
+    // right edge isn't clipped by the scroll area.
+    --rail-side-pad: clamp(6px, 0.7vw, 8px);
+    align-self: stretch;
+    margin: 0 calc(-1 * var(--rail-side-pad));
+    padding: 2px var(--rail-side-pad);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+.rail-footer {
+    flex: 0 0 auto;
+    padding-top: 4px;
+}
+
+@media (max-width: 640px) {
+    .app-rail {
+        overflow-x: auto;
+    }
+
+    .rail-scroll {
+        display: contents;
     }
 }

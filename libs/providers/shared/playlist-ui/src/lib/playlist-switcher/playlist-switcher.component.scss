@@ -646,3 +646,32 @@
         display: none;
     }
 }
+
+// Same 36px height as the search box and buttons beside it in the top bar.
+.playlist-switcher-trigger {
+    height: 36px;
+    padding: 0 6px 0 3px;
+}
+
+.trigger-icon-container {
+    width: 28px;
+    height: 28px;
+}
+
+.playlist-info {
+    .name {
+        line-height: 1.15;
+    }
+
+    .channels-count {
+        line-height: 1.15;
+    }
+}
+
+.trigger-refresh-button {
+    width: 28px;
+    height: 28px;
+    min-height: 28px;
+    line-height: 28px;
+    --mat-icon-button-state-layer-size: 28px;
+}

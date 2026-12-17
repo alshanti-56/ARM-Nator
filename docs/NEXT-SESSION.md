@@ -129,3 +129,13 @@ their original locations.
   ("★ 8.0 · 2004"); a rating of 0 is hidden; the line under the title shows only the genre.
 - Installed in /Applications and checked on Movies and Series. The loading bar itself was not caught on screen:
   the switches tried were faster than its 0.1 s delay.
+
+## Side menu scrolling and top bar heights (17 December 2026)
+
+- The side menu used to be a window-drag area (`app-region: drag`), and Electron ignores the mouse wheel over drag
+  areas, so scrolling only worked when the pointer was on a button. Now only a strip at the top (beside the window
+  buttons) drags the window; Home stays fixed at the top, Account/Settings at the bottom, and the list in between
+  scrolls from anywhere.
+- Top bar: playlist picker, search box, icon buttons and logo are all 36 px tall.
+- Checked in the installed app at a window tall enough to show the whole menu; the scrolling itself was not tried in
+  a short window.
