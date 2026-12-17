@@ -166,5 +166,7 @@ their original locations.
 - Font weights are limited to 400, 500, 600 and 700.
 - Text colors use the app's own colors: `--app-heading-color`, `--app-body-color`, `--app-muted-color`
   (the player keeps its own white-on-video colors).
+- Dark mode is the main theme; light is optional. Dark text colors were brightened so each step reads at
+  4.5:1 or better even on the lightest dark card: body `#aab1c3`, faded `#8a93a8`. Check dark first.
 - Category list names now match other lists (14px). The sort chip and Refine button share one 34px height.
 - Settings rows put the control under the text when the window is narrow, instead of crushing the text.

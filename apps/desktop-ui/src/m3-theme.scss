@@ -214,9 +214,11 @@ html {
 
         // Typography — NOT pure white. Warm graphite-tinted whites
         --app-heading-color: #d8dce8; // soft off-white, not #fff
-        --app-body-color: #8b93a8; // muted blue-grey
-        --app-muted-color: #5c6478; // dimmed
-        --app-eyebrow-color: #6b7494; // eyebrow labels
+        // Dark is the main theme. Each step stays readable (4.5:1 or better)
+        // even on the lightest dark card (#252b3a).
+        --app-body-color: #aab1c3; // normal text, 8:1 on content
+        --app-muted-color: #8a93a8; // faded text, 5.7:1 on content
+        --app-eyebrow-color: #8e97ad; // small section labels
         --app-rating-color: #ffd166;
         --app-success-color: #7ddb8a;
 
