@@ -41,6 +41,7 @@ export function createSettingsForm(formBuilder: FormBuilder) {
     startupBehavior: StartupBehavior.FirstView,
     showExternalPlaybackBar: true,
     stripCountryPrefix: false,
+    backgroundSourceChecks: true,
     theme: Theme.SystemTheme,
     mpvPlayerPath: "",
     mpvPlayerArguments: "",
@@ -84,6 +85,7 @@ export function createSettingsFromFormValue(
     startupBehavior: value.startupBehavior ?? StartupBehavior.FirstView,
     showExternalPlaybackBar: value.showExternalPlaybackBar ?? true,
     stripCountryPrefix: value.stripCountryPrefix ?? false,
+    backgroundSourceChecks: value.backgroundSourceChecks ?? true,
     theme: value.theme ?? Theme.SystemTheme,
     mpvPlayerPath: normalizeExternalPlayerPath(value.mpvPlayerPath),
     mpvPlayerArguments: normalizeExternalPlayerArguments(

@@ -10,7 +10,7 @@ import { Store } from "@ngrx/store";
 import { selectAllPlaylistsMeta } from "@arm-nator/providers/shared/playlist-state";
 import { PlaybackResourceService } from "@arm-nator/player/ui";
 import { nextSourceCheck } from "@arm-nator/player/core";
-import { SourcePlaybackStoreService } from "@arm-nator/services";
+import { SettingsStore, SourcePlaybackStoreService } from "@arm-nator/services";
 import {
   SOURCE_PLAYBACK_POLICY as P,
   getPlaylistSourceType,
@@ -23,6 +23,7 @@ export class SourcePlaybackSchedulerService {
   private readonly checks = inject(SourcePlaybackCheckService);
   private readonly evidence = inject(SourcePlaybackStoreService);
   private readonly resources = inject(PlaybackResourceService);
+  private readonly settings = inject(SettingsStore);
   private readonly sources = inject(Store).selectSignal(selectAllPlaylistsMeta);
   private readonly wake = signal(0);
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -57,6 +58,11 @@ export class SourcePlaybackSchedulerService {
           : [];
       });
       untracked(() => this.checks.retainKeys(keys));
+      // Off in Settings: run nothing in the background.
+      if (this.settings.backgroundSourceChecks?.() === false) {
+        this.idleSince = null;
+        return;
+      }
       if (
         activity.state === "checking" ||
         activity.state === "teardown-pending"
@@ -72,7 +78,12 @@ export class SourcePlaybackSchedulerService {
       const due = new Map(
         keys.map((key) => [
           sourceEvidenceKey(key),
-          Math.max(
+          // After repeated failures a category waits until the user watches
+          // from that source (a real viewing resets the count).
+          (snapshots.get(key.sourceId)?.inconclusiveCounts[key.category] ?? 0) >=
+          P.maxBackgroundFailures
+            ? Number.POSITIVE_INFINITY
+            : Math.max(
             snapshots.get(key.sourceId)?.nextEligibleAt[key.category] ?? 0,
             providerDue.get(key.sourceId) ?? 0,
           ),

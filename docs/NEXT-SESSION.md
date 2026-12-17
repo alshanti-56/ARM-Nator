@@ -180,3 +180,11 @@ their original locations.
 - The side menu has a single Search (all sources). The extra Stalker "Search" item, which only redirected to
   Movies, was removed. The command palette's "search this playlist" still opens Xtream advanced search, and
   for Stalker it opens the Movies list, where the portal search lives.
+
+## Background source checks can be turned off and give up on dead sources (18 December 2026)
+
+- Settings > Playback > "Check sources in the background" (`backgroundSourceChecks`, missing = on). When off,
+  the scheduler starts no background checks; manual "check now" and learning from real viewing still work.
+- A category that fails 3 background checks in a row (`SOURCE_PLAYBACK_POLICY.maxBackgroundFailures`) is not
+  retried in the background. Watching from that source resets the count, so it comes back on its own.
+- Settings tick boxes stay on the same line as their text (`.setting-item__toggle` is `flex: 0 0 auto`).

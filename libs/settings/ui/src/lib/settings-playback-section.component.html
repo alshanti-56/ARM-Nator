@@ -105,6 +105,18 @@
         </div>
     </div>
 
+    <div class="setting-item" data-test-id="background-source-checks-setting">
+        <div class="setting-item__meta">
+            <h4>{{ 'SETTINGS.BACKGROUND_SOURCE_CHECKS' | translate }}</h4>
+            <p>
+                {{ 'SETTINGS.BACKGROUND_SOURCE_CHECKS_DESCRIPTION' | translate }}
+            </p>
+        </div>
+        <div class="setting-item__control setting-item__toggle">
+            <mat-checkbox formControlName="backgroundSourceChecks"></mat-checkbox>
+        </div>
+    </div>
+
     @if (isWebPlayerSelected()) {
         <div class="setting-item" data-test-id="player-ambient-mode-setting">
             <div class="setting-item__meta">

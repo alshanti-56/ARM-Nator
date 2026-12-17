@@ -115,6 +115,8 @@ export const SOURCE_PLAYBACK_POLICY = Object.freeze({
   idleMs: 10000,
   backoffMs: 900000,
   maxBackoffMs: 6 * 3600000,
+  /** Background checks stop retrying a category after this many failures in a row. */
+  maxBackgroundFailures: 3,
   accountMs: 5000,
 });
 export interface SourceCandidateQuery {

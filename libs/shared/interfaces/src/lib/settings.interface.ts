@@ -199,6 +199,11 @@ export interface Settings {
     showExternalPlaybackBar?: boolean;
     /** Strip country/group prefixes like "US | " or "UK - " from channel names */
     stripCountryPrefix?: boolean;
+    /**
+     * Quietly test-play sources while nothing is playing, to learn which ones
+     * work. Missing means on.
+     */
+    backgroundSourceChecks?: boolean;
     theme: Theme;
     mpvPlayerPath: string;
     /**

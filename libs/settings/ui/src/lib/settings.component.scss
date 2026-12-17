@@ -204,6 +204,9 @@
 }
 
 .setting-item__toggle {
+    // A tick box is small: keep it on the same line, at the right of its text.
+    flex: 0 0 auto;
+    min-width: 40px;
     justify-content: flex-end;
 }
 

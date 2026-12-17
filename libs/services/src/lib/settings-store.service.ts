@@ -27,6 +27,7 @@ const DEFAULT_SETTINGS: Settings = {
   startupBehavior: StartupBehavior.FirstView,
   showExternalPlaybackBar: true,
   stripCountryPrefix: false,
+  backgroundSourceChecks: true,
   theme: Theme.SystemTheme,
   mpvPlayerPath: "",
   mpvPlayerArguments: "",
@@ -185,6 +186,9 @@ export const SettingsStore = signalStore(
             DEFAULT_SETTINGS.showExternalPlaybackBar,
           stripCountryPrefix:
             store.stripCountryPrefix?.() ?? DEFAULT_SETTINGS.stripCountryPrefix,
+          backgroundSourceChecks:
+            store.backgroundSourceChecks?.() ??
+            DEFAULT_SETTINGS.backgroundSourceChecks,
           theme: store.theme(),
           mpvPlayerPath: store.mpvPlayerPath(),
           mpvPlayerArguments: store.mpvPlayerArguments(),
