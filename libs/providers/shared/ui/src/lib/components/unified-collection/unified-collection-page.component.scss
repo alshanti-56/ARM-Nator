@@ -35,10 +35,10 @@
 }
 
 .collection-title {
-    font-size: 0.94rem;
+    font-size: var(--app-font-size-lg);
     font-weight: 600;
     letter-spacing: -0.01em;
-    color: var(--mat-sys-on-surface);
+    color: var(--app-heading-color);
 }
 
 .favorites-sort-button {
@@ -67,7 +67,7 @@
 .scope-toggle {
     .toggle-label {
         margin-left: 4px;
-        font-size: 0.75rem;
+        font-size: var(--app-font-size-sm);
     }
 
     mat-icon {
@@ -121,7 +121,7 @@ app-unified-live-tab {
     padding: 64px 24px;
     flex: 1;
     text-align: center;
-    color: var(--mat-sys-on-surface-variant);
+    color: var(--app-body-color);
 
     .empty-icon {
         font-size: 56px;
@@ -132,8 +132,8 @@ app-unified-live-tab {
     }
 
     .empty-title {
-        font-size: 1.05rem;
-        font-weight: 520;
+        font-size: var(--app-font-size-lg);
+        font-weight: 500;
         letter-spacing: -0.01em;
         margin: 0;
     }

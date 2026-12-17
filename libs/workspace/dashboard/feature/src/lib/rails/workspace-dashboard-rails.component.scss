@@ -277,7 +277,7 @@
     // Display-weight tracking: looser than -0.02em which crushes glyphs at
     // this size (~28px). Matches Apple TV+ "Up Next" card scale.
     letter-spacing: -0.015em;
-    color: var(--app-heading-color, #d8dce8);
+    color: var(--app-heading-color);
     overflow: hidden;
     text-overflow: ellipsis;
     display: -webkit-box;
@@ -292,11 +292,11 @@
 
 .hero__subtitle {
     margin: 0;
-    font-size: 0.88rem;
+    font-size: var(--app-font-size-base);
     font-weight: 500;
     line-height: 1.45;
     letter-spacing: 0.002em;
-    color: var(--app-body-color, #8b93a8);
+    color: var(--app-body-color);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -320,10 +320,10 @@
     align-items: center;
     padding: 3px 10px;
     border-radius: 999px;
-    font-size: 0.72rem;
+    font-size: var(--app-font-size-xs);
     font-weight: 600;
     letter-spacing: 0.02em;
-    color: var(--app-body-color, #8b93a8);
+    color: var(--app-body-color);
     background: rgba(128, 138, 160, 0.14);
     border: 1px solid rgba(128, 138, 160, 0.22);
 
@@ -386,9 +386,9 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.74rem;
+    font-size: var(--app-font-size-xs);
     font-weight: 500;
-    color: var(--app-body-color, #8b93a8);
+    color: var(--app-body-color);
     letter-spacing: 0.005em;
 
     .hero--with-image & {
@@ -411,7 +411,7 @@
     border-radius: 999px;
     background: var(--app-selection-color, #78adff);
     color: var(--app-selection-on-color, #071225);
-    font-size: 0.875rem;
+    font-size: var(--app-font-size-base);
     font-weight: 600;
     line-height: 1;
     letter-spacing: 0.005em;
@@ -590,7 +590,7 @@
     }
 
     .hero__title {
-        font-size: 1.3rem;
+        font-size: var(--app-font-size-xl);
     }
 }
 

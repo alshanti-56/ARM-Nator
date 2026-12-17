@@ -218,7 +218,7 @@
         }
 
         .error-title {
-            font-size: 1.25rem;
+            font-size: var(--app-font-size-xl);
             font-weight: 500;
             color: var(--text-secondary);
             margin: 0;
@@ -271,7 +271,7 @@
         }
 
         &-text {
-            font-size: 1rem;
+            font-size: var(--app-font-size-lg);
             font-weight: 500;
             text-align: center;
             display: -webkit-box;
@@ -327,7 +327,7 @@
         align-items: center;
         gap: 4px;
         padding: 4px 12px;
-        font-size: 0.8125rem;
+        font-size: var(--app-font-size-md);
         font-weight: 500;
         background: var(--tag-bg);
         border: 1px solid var(--tag-border);
@@ -345,7 +345,7 @@
     }
 
     &__description {
-        font-size: 0.9375rem;
+        font-size: var(--app-font-size-lg);
         line-height: 1.6;
         color: var(--text-secondary);
         margin-bottom: 6px;
@@ -375,7 +375,7 @@
         cursor: pointer;
         color: var(--text-secondary);
         font: inherit;
-        font-size: 0.8125rem;
+        font-size: var(--app-font-size-md);
         font-weight: 600;
         letter-spacing: 0.04em;
         text-transform: uppercase;
@@ -419,7 +419,7 @@
 
     // Similar issue for meta items
     ::ng-deep .details__meta-item {
-        font-size: 0.875rem;
+        font-size: var(--app-font-size-base);
 
         .label {
             color: var(--text-muted);
@@ -453,7 +453,7 @@
         gap: 12px;
         min-height: 64px;
         padding: 10px 24px 10px 18px;
-        font-size: 1rem;
+        font-size: var(--app-font-size-lg);
         font-weight: 600;
         background: var(--hero-play-bg);
         color: var(--hero-play-color);
@@ -534,7 +534,7 @@
 
     .details {
         &__title {
-            font-size: 1.5rem;
+            font-size: var(--app-font-size-2xl);
         }
 
         &__description {

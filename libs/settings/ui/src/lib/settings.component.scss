@@ -55,7 +55,7 @@
     p {
         margin: 4px 0 0;
         color: var(--settings-muted);
-        font-size: 0.86rem;
+        font-size: var(--app-font-size-md);
         line-height: 1.45;
     }
 }
@@ -119,7 +119,7 @@
     .settings-group__header-text {
         h3 {
             margin: 0;
-            font-size: 1.5rem;
+            font-size: var(--app-font-size-2xl);
             font-weight: 600;
             letter-spacing: -0.015em;
             line-height: 1.2;
@@ -129,7 +129,7 @@
         p {
             margin: 6px 0 0;
             color: var(--app-body-color);
-            font-size: 0.92rem;
+            font-size: var(--app-font-size-base);
             line-height: 1.45;
         }
     }
@@ -144,8 +144,11 @@
 // previous `margin: 0 18px` came from the card chrome; now that each
 // section is a flat block, rows sit at the same gutter as the title.
 .setting-item {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(220px, 340px);
+    // Text and control share the row; when the panel is too narrow for the
+    // text to keep ~240px, the control drops below it instead of squeezing it.
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 14px;
     margin: 0;
     padding: 18px 0;
@@ -167,22 +170,26 @@
 }
 
 .setting-item__meta {
+    flex: 1 1 240px;
+    min-width: 0;
+
     h4 {
         margin: 0;
-        font-size: 0.95rem;
-        font-weight: 650;
+        font-size: var(--app-font-size-lg);
+        font-weight: 600;
         letter-spacing: -0.01em;
     }
 
     p {
         margin: 3px 0 0;
         color: var(--settings-muted);
-        font-size: 0.84rem;
+        font-size: var(--app-font-size-md);
         line-height: 1.45;
     }
 }
 
 .setting-item__control {
+    flex: 0 1 340px;
     display: flex;
     justify-content: flex-end;
     align-items: center;
@@ -201,8 +208,12 @@
 }
 
 .setting-item--full-control {
-    grid-template-columns: 1fr;
     gap: 12px;
+
+    > .setting-item__meta,
+    > .setting-item__control {
+        flex: 1 1 100%;
+    }
 }
 
 .setting-item--full-control .setting-item__control {
@@ -222,13 +233,13 @@
     flex-direction: column;
     gap: 6px;
     color: var(--settings-muted);
-    font-size: 0.84rem;
+    font-size: var(--app-font-size-md);
     line-height: 1.45;
 
     strong {
         color: var(--app-body-color);
-        font-size: 0.9rem;
-        font-weight: 650;
+        font-size: var(--app-font-size-base);
+        font-weight: 600;
     }
 
     progress {
@@ -251,7 +262,14 @@
 }
 
 .setting-item--external-player-arguments {
-    grid-template-columns: 1fr;
+    flex-direction: column;
+    align-items: stretch;
+
+    > .setting-item__meta,
+    > .setting-item__control {
+        flex: 0 0 auto;
+    }
+
     gap: 10px;
 
     .setting-item__control {
@@ -269,7 +287,7 @@
         font-family:
             'JetBrains Mono', 'SFMono-Regular', Menlo, Monaco, Consolas,
             monospace;
-        font-size: 0.84rem;
+        font-size: var(--app-font-size-md);
         line-height: 1.45;
     }
 }
@@ -305,9 +323,9 @@
     border: 0;
     border-radius: 7px;
     background: transparent;
-    color: var(--mat-sys-on-surface-variant);
+    color: var(--app-body-color);
     font: inherit;
-    font-size: 0.82rem;
+    font-size: var(--app-font-size-md);
     font-weight: 500;
     letter-spacing: 0;
     cursor: pointer;
@@ -329,7 +347,7 @@
             var(--mat-sys-surface-container-highest) 70%,
             transparent
         );
-        color: var(--mat-sys-on-surface);
+        color: var(--app-heading-color);
     }
 
     &:focus-visible {
@@ -401,7 +419,7 @@
 
     small {
         margin-top: 4px;
-        color: var(--mat-sys-on-surface-variant);
+        color: var(--app-body-color);
         text-align: right;
     }
 }
@@ -410,7 +428,7 @@
     margin: 12px 18px 18px;
     padding: 10px 12px;
     border-radius: 14px;
-    font-size: 0.84rem;
+    font-size: var(--app-font-size-md);
     background: color-mix(in srgb, var(--mat-sys-primary) 8%, transparent);
     border: 1px solid
         color-mix(in srgb, var(--mat-sys-primary) 30%, transparent);
@@ -429,7 +447,8 @@
     background: var(--settings-item-danger-bg);
     border: 1px solid var(--settings-item-danger-border);
     border-radius: 16px;
-    grid-template-columns: 1fr;
+    flex-direction: column;
+    align-items: stretch;
     gap: 14px;
 }
 
@@ -466,15 +485,15 @@
     );
     border: 1px solid
         color-mix(in srgb, var(--settings-item-danger-border) 60%, transparent);
-    font-size: 0.82rem;
+    font-size: var(--app-font-size-md);
     line-height: 1.2;
-    color: var(--mat-sys-on-surface);
+    color: var(--app-heading-color);
 
     .danger-zone__summary-icon {
         font-size: 18px;
         width: 18px;
         height: 18px;
-        color: var(--mat-sys-on-surface-variant);
+        color: var(--app-body-color);
         flex-shrink: 0;
     }
 
@@ -496,8 +515,8 @@
             var(--mat-sys-on-surface) 10%,
             transparent
         );
-        color: var(--mat-sys-on-surface);
-        font-size: 0.78rem;
+        color: var(--app-heading-color);
+        font-size: var(--app-font-size-sm);
         font-weight: 700;
         font-variant-numeric: tabular-nums;
         margin-left: 2px;
@@ -506,8 +525,8 @@
 
 .danger-zone__progress {
     margin: 0;
-    color: var(--mat-sys-on-surface-variant);
-    font-size: 0.84rem;
+    color: var(--app-body-color);
+    font-size: var(--app-font-size-md);
 }
 
 .danger-zone__button {
@@ -604,7 +623,7 @@
             var(--mat-sys-on-surface) 12%,
             transparent
         );
-        color: color-mix(in srgb, var(--mat-sys-on-surface) 38%, transparent);
+        color: color-mix(in srgb, var(--app-heading-color) 38%, transparent);
         box-shadow: none;
     }
 }

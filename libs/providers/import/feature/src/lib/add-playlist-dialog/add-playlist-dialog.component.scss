@@ -37,7 +37,7 @@
 
 .apd-title {
     margin: 0;
-    font-size: 20px;
+    font-size: var(--app-font-size-xl);
     font-weight: 600;
     letter-spacing: -0.01em;
     color: var(--apd-heading);
@@ -45,7 +45,7 @@
 
 .apd-sub {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--app-font-size-md);
     color: var(--apd-body);
     line-height: 1.45;
 }
@@ -152,7 +152,7 @@
 
 .apd-method__title {
     min-width: 0;
-    font-size: 16px;
+    font-size: var(--app-font-size-lg);
     font-weight: 600;
     line-height: 1.25;
     color: var(--apd-heading);
@@ -160,7 +160,7 @@
 }
 
 .apd-method__sub {
-    font-size: 12px;
+    font-size: var(--app-font-size-sm);
     color: var(--apd-muted);
     line-height: 1.45;
     min-height: 2.5em;
@@ -181,7 +181,7 @@
     border-radius: 999px;
     background: color-mix(in srgb, var(--apd-accent) 14%, transparent);
     color: color-mix(in srgb, var(--apd-accent) 78%, white);
-    font-size: 10px;
+    font-size: var(--app-font-size-2xs);
     font-weight: 500;
     letter-spacing: 0.04em;
     line-height: 1.2;

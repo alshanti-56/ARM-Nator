@@ -50,11 +50,11 @@
     display: inline-flex;
     align-items: baseline;
     gap: 8px;
-    font-size: 1.125rem;
+    font-size: var(--app-font-size-xl);
     font-weight: 600;
     line-height: 1.2;
     letter-spacing: -0.012em;
-    color: var(--app-heading-color, #1a1d23);
+    color: var(--app-heading-color);
 }
 
 .rail__see-all {
@@ -63,11 +63,11 @@
     gap: 2px;
     padding: 4px 8px 4px 10px;
     border-radius: 999px;
-    font-size: 0.78rem;
+    font-size: var(--app-font-size-sm);
     font-weight: 500;
     line-height: 1;
     letter-spacing: 0.005em;
-    color: var(--app-muted-color, #8891a4);
+    color: var(--app-muted-color);
     text-decoration: none;
     transition:
         color 0.15s ease,

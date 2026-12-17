@@ -24,11 +24,11 @@
 
 .settings-delete-dialog__section-title {
     margin: 0;
-    font-size: 0.8rem;
+    font-size: var(--app-font-size-md);
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--mat-sys-on-surface-variant);
+    color: var(--app-body-color);
 }
 
 .settings-delete-dialog__summary {
@@ -52,7 +52,7 @@
     );
 
     strong {
-        font-size: 1rem;
+        font-size: var(--app-font-size-lg);
         font-variant-numeric: tabular-nums;
     }
 }
@@ -86,7 +86,7 @@
         var(--app-selection-surface) 32%,
         transparent
     );
-    color: var(--mat-sys-on-surface-variant);
+    color: var(--app-body-color);
 }
 
 .settings-delete-dialog__actions {

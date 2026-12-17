@@ -8,7 +8,7 @@
 // ─── Shell ───────────────────────────────────────────────────────────────────
 .palette-shell {
     background: var(--app-widget-bg);
-    color: var(--mat-sys-on-surface);
+    color: var(--app-heading-color);
     border: 1px solid var(--app-separator);
     border-radius: 14px;
     box-shadow:
@@ -31,7 +31,7 @@
     font-size: 20px;
     width: 20px;
     height: 20px;
-    color: var(--mat-sys-on-surface-variant);
+    color: var(--app-body-color);
     flex-shrink: 0;
     opacity: 0.7;
 }
@@ -41,15 +41,15 @@
     border: none;
     outline: none;
     background: transparent;
-    color: var(--mat-sys-on-surface);
+    color: var(--app-heading-color);
     font: inherit;
-    font-size: 0.94rem;
-    font-weight: 450;
+    font-size: var(--app-font-size-lg);
+    font-weight: 400;
     width: 100%;
     min-width: 0;
 
     &::placeholder {
-        color: var(--mat-sys-on-surface-variant);
+        color: var(--app-body-color);
         opacity: 0.55;
     }
 
@@ -60,9 +60,9 @@
 
 .palette-search__kbd {
     font-family: inherit;
-    font-size: 0.68rem;
+    font-size: var(--app-font-size-xs);
     font-weight: 500;
-    color: var(--mat-sys-on-surface-variant);
+    color: var(--app-body-color);
     border: 1px solid
         color-mix(
             in srgb,
@@ -103,9 +103,9 @@
 .palette-group__title {
     margin: 0;
     padding: 6px 8px 4px;
-    font-size: 0.68rem;
+    font-size: var(--app-font-size-xs);
     font-weight: 600;
-    color: var(--mat-sys-on-surface-variant);
+    color: var(--app-body-color);
     text-transform: uppercase;
     letter-spacing: 0.06em;
     opacity: 0.7;
@@ -173,7 +173,7 @@
         var(--mat-sys-on-surface-variant) 10%,
         transparent
     );
-    color: var(--mat-sys-on-surface-variant);
+    color: var(--app-body-color);
     flex-shrink: 0;
     transition:
         background 0.12s ease,
@@ -187,8 +187,8 @@
 }
 
 .palette-command__label {
-    font-size: 0.84rem;
-    font-weight: 530;
+    font-size: var(--app-font-size-md);
+    font-weight: 500;
     letter-spacing: -0.006em;
     white-space: nowrap;
     overflow: hidden;
@@ -199,8 +199,8 @@
 
 .palette-command__desc {
     margin-left: auto;
-    font-size: 0.74rem;
-    color: var(--mat-sys-on-surface-variant);
+    font-size: var(--app-font-size-xs);
+    color: var(--app-body-color);
     opacity: 0.65;
     white-space: nowrap;
     overflow: hidden;
@@ -214,7 +214,7 @@
 .palette-empty {
     padding: 20px 14px;
     text-align: center;
-    color: var(--mat-sys-on-surface-variant);
-    font-size: 0.82rem;
+    color: var(--app-body-color);
+    font-size: var(--app-font-size-md);
     opacity: 0.7;
 }

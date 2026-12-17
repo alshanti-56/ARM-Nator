@@ -25,14 +25,16 @@
             var(--app-selection-border, var(--mat-sys-outline-variant)) 70%,
             transparent
         );
-    color: var(--mat-sys-on-surface-variant);
-    font-size: 0.78rem;
+    color: var(--app-body-color);
+    font-size: var(--app-font-size-sm);
     line-height: 1.35;
 }
 
 .category-item {
     appearance: none;
     font: inherit;
+    font-size: var(--app-font-size-base);
+    font-weight: 500;
     cursor: pointer;
     width: auto;
 }

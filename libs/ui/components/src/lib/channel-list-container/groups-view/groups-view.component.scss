@@ -58,10 +58,10 @@
 
 .groups-nav-title {
     margin: 0;
-    font-size: 0.94rem;
+    font-size: var(--app-font-size-lg);
     font-weight: 600;
     letter-spacing: -0.01em;
-    color: var(--mat-sys-on-surface);
+    color: var(--app-heading-color);
 }
 
 .groups-nav-actions {
@@ -120,7 +120,7 @@
     width: 18px;
     height: 18px;
     font-size: 18px;
-    color: var(--mat-sys-on-surface-variant);
+    color: var(--app-body-color);
     flex-shrink: 0;
 }
 
@@ -131,12 +131,12 @@
     border: none;
     outline: none;
     background: transparent;
-    color: var(--mat-sys-on-surface);
+    color: var(--app-heading-color);
     font: inherit;
-    font-size: 0.84rem;
+    font-size: var(--app-font-size-md);
 
     &::placeholder {
-        color: var(--mat-sys-on-surface-variant);
+        color: var(--app-body-color);
         opacity: 0.6;
     }
 
@@ -206,7 +206,7 @@
     align-items: center;
     text-align: center;
     padding: 24px 12px;
-    color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
+    color: var(--app-muted-color);
 
     &__icon {
         width: 28px;
@@ -217,15 +217,15 @@
     }
 
     &__title {
-        font-size: 0.85rem;
-        font-weight: 520;
+        font-size: var(--app-font-size-md);
+        font-weight: 500;
         letter-spacing: -0.01em;
         margin-bottom: 4px;
         text-wrap: balance;
     }
 
     &__hint {
-        font-size: 0.78rem;
+        font-size: var(--app-font-size-sm);
         line-height: 1.4;
         opacity: 0.65;
         text-wrap: pretty;
@@ -307,15 +307,15 @@
 }
 
 .empty-state-title {
-    font-size: 1.05rem;
-    font-weight: 520;
+    font-size: var(--app-font-size-lg);
+    font-weight: 500;
     letter-spacing: -0.01em;
     margin-bottom: 8px;
 }
 
 .empty-state-hint {
     opacity: 0.65;
-    font-size: 0.85rem;
+    font-size: var(--app-font-size-md);
     max-width: 240px;
     line-height: 1.4;
 }

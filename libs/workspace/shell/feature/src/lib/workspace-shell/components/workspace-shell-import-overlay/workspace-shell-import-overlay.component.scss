@@ -42,10 +42,10 @@
 
     h3 {
         margin: 0;
-        font-size: 1.55rem;
-        font-weight: 650;
+        font-size: var(--app-font-size-2xl);
+        font-weight: 600;
         letter-spacing: -0.03em;
-        color: var(--app-heading-color, var(--mat-sys-on-surface));
+        color: var(--app-heading-color);
     }
 }
 
@@ -81,7 +81,7 @@
     border: 1px solid rgba(120, 220, 255, 0.24);
     background: rgba(120, 220, 255, 0.08);
     color: rgba(164, 233, 255, 1);
-    font-size: 0.72rem;
+    font-size: var(--app-font-size-xs);
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -100,15 +100,15 @@
 }
 
 .workspace-loading-overlay__phase {
-    font-size: 1rem;
-    font-weight: 560;
-    color: var(--app-body-color, var(--mat-sys-on-surface));
+    font-size: var(--app-font-size-lg);
+    font-weight: 600;
+    color: var(--app-body-color);
 }
 
 .workspace-loading-overlay__detail {
     max-width: 32ch;
     justify-self: center;
-    color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
+    color: var(--app-muted-color);
     line-height: 1.45;
 }
 
@@ -117,7 +117,7 @@
     justify-self: center;
     line-height: 1.45;
     font-variant-numeric: tabular-nums;
-    color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
+    color: var(--app-muted-color);
     text-wrap: balance;
 }
 

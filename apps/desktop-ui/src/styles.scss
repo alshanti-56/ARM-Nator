@@ -9,7 +9,7 @@
     color: #3d2600;
     background: #fff1c2;
     border-bottom: 1px solid #d9a928;
-    font-size: 0.9rem;
+    font-size: var(--app-font-size-base);
 }
 
 .app-runtime-warning strong {
@@ -95,10 +95,10 @@
     display: inline-flex;
     align-items: center;
     flex-shrink: 0;
-    font-size: 0.78rem;
+    font-size: var(--app-font-size-sm);
     font-weight: 500;
     line-height: 1;
-    color: var(--app-muted-color, #8891a4);
+    color: var(--app-muted-color);
     font-variant-numeric: tabular-nums;
     padding: 2px 8px;
     border-radius: 999px;

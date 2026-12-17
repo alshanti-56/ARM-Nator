@@ -1,6 +1,6 @@
 :host {
   display: block;
-  color: var(--app-body-color, var(--mat-sys-on-surface));
+  color: var(--app-body-color);
 }
 
 .account-dialog__header {
@@ -56,16 +56,16 @@
   align-items: center;
   gap: 6px;
   margin: 0 0 1px;
-  color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
-  font-size: 0.74rem;
+  color: var(--app-muted-color);
+  font-size: var(--app-font-size-xs);
   letter-spacing: 0.01em;
 }
 
 .account-dialog__title {
   margin: 0;
-  color: var(--app-heading-color, var(--mat-sys-on-surface));
-  font-size: 1.12rem;
-  font-weight: 650;
+  color: var(--app-heading-color);
+  font-size: var(--app-font-size-xl);
+  font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.2;
   overflow-wrap: anywhere;
@@ -73,8 +73,8 @@
 
 .account-dialog__subtitle {
   margin: 2px 0 0;
-  color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
-  font-size: 0.8rem;
+  color: var(--app-muted-color);
+  font-size: var(--app-font-size-md);
 }
 
 .account-dialog__header-actions {
@@ -95,8 +95,8 @@
   border: 1px solid var(--app-separator);
   border-radius: 999px;
   background: var(--mat-sys-surface-container);
-  color: var(--app-body-color, var(--mat-sys-on-surface));
-  font-size: 0.74rem;
+  color: var(--app-body-color);
+  font-size: var(--app-font-size-xs);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -124,7 +124,7 @@
   width: 36px;
   height: 36px;
   padding: 0;
-  color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
+  color: var(--app-muted-color);
 }
 
 .account-dialog__summary {
@@ -155,8 +155,8 @@
   align-items: center;
   gap: 5px;
   min-width: 0;
-  color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
-  font-size: 0.76rem;
+  color: var(--app-muted-color);
+  font-size: var(--app-font-size-sm);
   white-space: nowrap;
 }
 
@@ -169,9 +169,9 @@
 }
 
 .account-stat__value {
-  color: var(--app-heading-color, var(--mat-sys-on-surface));
-  font-size: 1.2rem;
-  font-weight: 650;
+  color: var(--app-heading-color);
+  font-size: var(--app-font-size-xl);
+  font-weight: 600;
   letter-spacing: -0.03em;
 }
 
@@ -209,15 +209,15 @@
 .account-dialog__message-label {
   display: block;
   margin-bottom: 4px;
-  color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
-  font-size: 0.74rem;
+  color: var(--app-muted-color);
+  font-size: var(--app-font-size-xs);
   font-weight: 600;
 }
 
 .account-dialog__message p {
   margin: 0;
-  color: var(--app-body-color, var(--mat-sys-on-surface));
-  font-size: 0.88rem;
+  color: var(--app-body-color);
+  font-size: var(--app-font-size-base);
   line-height: 1.45;
 }
 
@@ -265,16 +265,16 @@
 
 .account-section__header h3 {
   margin: 0;
-  color: var(--app-heading-color, var(--mat-sys-on-surface));
-  font-size: 1rem;
+  color: var(--app-heading-color);
+  font-size: var(--app-font-size-lg);
   font-weight: 600;
 }
 
 .account-section__header p {
   margin: 2px 0 0;
-  color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
+  color: var(--app-muted-color);
   font-family: "JetBrains Mono", "Roboto Mono", monospace;
-  font-size: 0.76rem;
+  font-size: var(--app-font-size-sm);
   overflow-wrap: anywhere;
 }
 
@@ -308,8 +308,8 @@
 
 .account-detail-row dt {
   margin: 0;
-  color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
-  font-size: 0.76rem;
+  color: var(--app-muted-color);
+  font-size: var(--app-font-size-sm);
 }
 
 .account-detail-row dd {
@@ -319,8 +319,8 @@
   gap: 4px;
   min-width: 0;
   margin: 0;
-  color: var(--app-body-color, var(--mat-sys-on-surface));
-  font-size: 0.84rem;
+  color: var(--app-body-color);
+  font-size: var(--app-font-size-md);
   font-weight: 500;
   text-align: right;
   overflow-wrap: anywhere;
@@ -338,7 +338,7 @@
 
 .account-detail-row__value--mono {
   font-family: "JetBrains Mono", "Roboto Mono", monospace;
-  font-size: 0.78rem;
+  font-size: var(--app-font-size-sm);
 }
 
 .account-detail-row--server dd {
@@ -376,7 +376,7 @@
   min-height: 24px;
   padding: 0 5px;
   color: var(--app-provider-xtream, var(--mat-sys-primary));
-  font-size: 0.72rem;
+  font-size: var(--app-font-size-xs);
   line-height: 24px;
   white-space: nowrap;
 
@@ -407,8 +407,8 @@
 
 .account-chip-section__label {
   margin: 0;
-  color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
-  font-size: 0.76rem;
+  color: var(--app-muted-color);
+  font-size: var(--app-font-size-sm);
 }
 
 .account-chip-group {
@@ -434,8 +434,8 @@
     var(--app-provider-xtream, var(--mat-sys-primary)) 8%,
     transparent
   );
-  color: var(--app-body-color, var(--mat-sys-on-surface));
-  font-size: 0.72rem;
+  color: var(--app-body-color);
+  font-size: var(--app-font-size-xs);
 }
 
 .account-chip--mono {
@@ -445,7 +445,7 @@
 .account-chip--muted {
   border-color: var(--app-separator);
   background: var(--mat-sys-surface-container);
-  color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
+  color: var(--app-muted-color);
 }
 
 .account-dialog__error-state {
@@ -466,9 +466,9 @@
 
 .account-dialog__error-state p {
   max-width: 52ch;
-  color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
+  color: var(--app-muted-color);
   line-height: 1.5;
-  font-size: 0.88rem;
+  font-size: var(--app-font-size-base);
 }
 
 .account-dialog__error-icon {
@@ -542,8 +542,8 @@
 
 .account-dialog__feedback {
   min-width: 1px;
-  color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
-  font-size: 0.78rem;
+  color: var(--app-muted-color);
+  font-size: var(--app-font-size-sm);
 }
 
 .account-dialog__action-buttons {

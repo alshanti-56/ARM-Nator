@@ -26,10 +26,10 @@
 
         h2 {
             margin: 0;
-            font-size: 0.94rem;
+            font-size: var(--app-font-size-lg);
             font-weight: 600;
             letter-spacing: -0.01em;
-            color: var(--mat-sys-on-surface);
+            color: var(--app-heading-color);
             flex: 1;
         }
 
@@ -52,10 +52,10 @@
 
         .category-title {
             margin: 0;
-            font-size: 0.94rem;
+            font-size: var(--app-font-size-lg);
             font-weight: 600;
             letter-spacing: -0.01em;
-            color: var(--mat-sys-on-surface);
+            color: var(--app-heading-color);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -63,9 +63,9 @@
 
         .category-count {
             flex-shrink: 0;
-            font-size: 0.72rem;
+            font-size: var(--app-font-size-xs);
             font-weight: 500;
-            color: var(--mat-sys-on-surface-variant);
+            color: var(--app-body-color);
             background: var(--mat-sys-surface-container);
             padding: 2px 8px;
             border-radius: 999px;

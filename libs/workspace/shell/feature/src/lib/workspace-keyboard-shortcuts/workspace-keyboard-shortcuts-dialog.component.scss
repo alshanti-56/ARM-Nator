@@ -83,7 +83,7 @@
 .shortcuts-dialog__header h2 {
     margin: 0;
     padding: 0;
-    font-size: 1.08rem;
+    font-size: var(--app-font-size-lg);
     font-weight: 700;
     line-height: 1.25;
 }
@@ -91,7 +91,7 @@
 .shortcuts-dialog__header p {
     margin: 5px 0 0;
     color: var(--shortcut-muted);
-    font-size: 0.86rem;
+    font-size: var(--app-font-size-md);
     line-height: 1.4;
 }
 
@@ -116,8 +116,8 @@
     );
     border: 1px solid var(--shortcut-border);
     border-radius: 8px;
-    font-size: 0.76rem;
-    font-weight: 650;
+    font-size: var(--app-font-size-sm);
+    font-weight: 600;
     line-height: 1;
     white-space: nowrap;
 
@@ -185,8 +185,8 @@
 .shortcuts-dialog__group h3 {
     margin: 0;
     color: var(--shortcut-text);
-    font-size: 0.74rem;
-    font-weight: 750;
+    font-size: var(--app-font-size-xs);
+    font-weight: 700;
     line-height: 1.2;
     text-transform: uppercase;
 }
@@ -203,7 +203,7 @@
     align-items: center;
     min-height: 42px;
     padding: 7px 10px;
-    font-size: 0.88rem;
+    font-size: var(--app-font-size-base);
     line-height: 1.35;
     transition:
         background-color 140ms ease,
@@ -234,7 +234,7 @@
 .shortcuts-dialog__label {
     min-width: 0;
     color: var(--shortcut-text);
-    font-size: 0.85rem;
+    font-size: var(--app-font-size-md);
 }
 
 .shortcuts-dialog__chords {
@@ -253,7 +253,7 @@
 
 .shortcuts-dialog__joiner {
     color: var(--shortcut-muted);
-    font-size: 0.68rem;
+    font-size: var(--app-font-size-xs);
     font-weight: 700;
 }
 
@@ -272,8 +272,8 @@
         inset 0 -2px 0 var(--shortcut-key-shadow),
         0 1px 0 color-mix(in srgb, white 28%, transparent);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.72rem;
-    font-weight: 750;
+    font-size: var(--app-font-size-xs);
+    font-weight: 700;
     line-height: 1;
     white-space: nowrap;
 }

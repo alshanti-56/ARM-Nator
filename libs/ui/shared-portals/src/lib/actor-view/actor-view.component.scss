@@ -92,14 +92,14 @@
 
     &__born {
         color: var(--text-muted);
-        font-size: 0.9375rem;
+        font-size: var(--app-font-size-lg);
         margin: 0 0 12px;
     }
 
     &__bio {
         color: var(--text-primary);
         display: -webkit-box;
-        font-size: 0.9375rem;
+        font-size: var(--app-font-size-lg);
         line-height: 1.5;
         margin: 0;
         max-width: 720px;
@@ -110,7 +110,7 @@
 
     &__filmography h2 {
         color: var(--text-primary);
-        font-size: 1.25rem;
+        font-size: var(--app-font-size-xl);
         font-weight: 600;
         margin: 0 0 16px;
     }
@@ -179,7 +179,7 @@
         }
 
         p {
-            font-size: 0.9375rem;
+            font-size: var(--app-font-size-lg);
             margin: 0;
         }
     }
@@ -190,7 +190,7 @@
         border-radius: 999px;
         color: #7ddb8a;
         display: inline-flex;
-        font-size: 0.6875rem;
+        font-size: var(--app-font-size-xs);
         font-weight: 600;
         gap: 4px;
         left: 8px;
@@ -228,7 +228,7 @@
         border-radius: 999px;
         color: var(--text-muted);
         cursor: pointer;
-        font-size: 0.8125rem;
+        font-size: var(--app-font-size-md);
         font-weight: 500;
         padding: 4px 14px;
 
@@ -241,7 +241,7 @@
 
     &__card-title {
         color: var(--text-primary);
-        font-size: 0.875rem;
+        font-size: var(--app-font-size-base);
         font-weight: 500;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -250,7 +250,7 @@
 
     &__card-sub {
         color: var(--text-muted);
-        font-size: 0.8125rem;
+        font-size: var(--app-font-size-md);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -281,7 +281,7 @@
     }
 
     .actor-view__meta h1 {
-        font-size: 1.55rem;
+        font-size: var(--app-font-size-2xl);
     }
 
     .actor-view__grid {

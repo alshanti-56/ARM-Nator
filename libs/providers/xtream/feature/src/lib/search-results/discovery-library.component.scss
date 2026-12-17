@@ -2,7 +2,7 @@
   display: block;
   --library-border: var(--app-separator, #dce0e7);
   --library-muted: var(--app-body-color, #4a5060);
-  color: var(--app-on-surface, #1a1d23);
+  color: var(--app-heading-color);
 }
 button,
 select {
@@ -25,7 +25,7 @@ select:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  font-size: 13px;
+  font-size: var(--app-font-size-md);
   color: var(--library-muted);
   padding: 0 0 12px;
 }
@@ -36,10 +36,10 @@ select:focus-visible {
 }
 .library-heading select {
   background: transparent;
-  color: var(--app-on-surface, #1a1d23);
+  color: var(--app-heading-color);
   border: 0;
   padding: 4px 3px;
-  font-size: 13px;
+  font-size: var(--app-font-size-md);
 }
 .library-workspace {
   display: grid;
@@ -109,13 +109,13 @@ select:focus-visible {
   left: 8px;
   padding: 3px 6px;
   border-radius: 4px;
-  font-size: 10px;
+  font-size: var(--app-font-size-2xs);
   background: #151b24d9;
   color: white;
   z-index: 2;
 }
 .poster-select strong {
-  font-size: 14px;
+  font-size: var(--app-font-size-base);
   line-height: 1.4;
   font-weight: 600;
   display: -webkit-box;
@@ -131,7 +131,7 @@ select:focus-visible {
   align-items: center;
   gap: 5px;
   margin-top: 5px;
-  font-size: 11px;
+  font-size: var(--app-font-size-xs);
   color: var(--library-muted);
   flex-wrap: wrap;
 }
@@ -139,13 +139,13 @@ select:focus-visible {
   border: 0;
   background: transparent;
   color: var(--app-selection-color, #2f7bff);
-  font-size: 11px;
+  font-size: var(--app-font-size-xs);
   padding: 4px 0;
   font-weight: 600;
   white-space: nowrap;
 }
 .source-heading {
-  font-size: 15px;
+  font-size: var(--app-font-size-lg);
   font-weight: 600;
   margin: 0 0 20px;
   overflow-wrap: anywhere;
@@ -185,7 +185,7 @@ select:focus-visible {
 }
 .content-kind {
   margin: 0 0 8px;
-  font-size: 11px;
+  font-size: var(--app-font-size-xs);
   font-weight: 600;
   color: var(--library-muted);
   text-transform: uppercase;
@@ -196,17 +196,17 @@ select:focus-visible {
   line-height: 1.25;
   letter-spacing: -0.025em;
   margin: 0 0 10px;
-  font-weight: 650;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 .work-meta {
-  font-size: 12px;
+  font-size: var(--app-font-size-sm);
   color: var(--library-muted);
   line-height: 1.6;
   margin: 0 0 16px;
 }
 .synopsis {
-  font-size: 13px;
+  font-size: var(--app-font-size-md);
   line-height: 1.7;
   color: var(--library-muted);
   margin: 0 0 20px;
@@ -226,7 +226,7 @@ select:focus-visible {
   background: var(--app-selection-color, #2f7bff);
   color: var(--app-selection-on-color, #fff);
   padding: 11px 16px;
-  font-size: 13px;
+  font-size: var(--app-font-size-md);
   font-weight: 600;
 }
 .auto-open mat-icon {
@@ -241,16 +241,16 @@ select:focus-visible {
   margin: 25px 0 0;
 }
 .versions-heading h3 {
-  font-size: 15px;
+  font-size: var(--app-font-size-lg);
   margin: 0;
-  font-weight: 650;
+  font-weight: 600;
 }
 .versions-heading > span {
-  font-size: 12px;
+  font-size: var(--app-font-size-sm);
   color: var(--library-muted);
 }
 .versions-hint {
-  font-size: 11px;
+  font-size: var(--app-font-size-xs);
   line-height: 1.6;
   color: var(--library-muted);
   margin: 8px 0 15px;
@@ -270,7 +270,7 @@ select:focus-visible {
   min-width: 0;
 }
 .version-info > strong {
-  font-size: 13px;
+  font-size: var(--app-font-size-md);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -279,20 +279,20 @@ select:focus-visible {
   color: var(--app-selection-color, #2f7bff);
   background: var(--app-selection-surface, #e7efff);
   border-radius: 4px;
-  font-size: 9px;
+  font-size: var(--app-font-size-2xs);
   padding: 3px 5px;
   margin: 0 0 3px 6px;
   white-space: nowrap;
 }
 .original-title {
-  font-size: 11px;
+  font-size: var(--app-font-size-xs);
   line-height: 1.5;
   color: var(--library-muted);
   margin: 6px 0;
   overflow-wrap: anywhere;
 }
 .version-facts {
-  font-size: 10px;
+  font-size: var(--app-font-size-2xs);
   line-height: 1.5;
   color: var(--library-muted);
   margin: 0;
@@ -305,8 +305,8 @@ select:focus-visible {
   background: transparent;
   border: 1px solid var(--library-border);
   border-radius: 7px;
-  color: var(--app-on-surface, #1a1d23);
-  font-size: 11px;
+  color: var(--app-heading-color);
+  font-size: var(--app-font-size-xs);
   flex-shrink: 0;
 }
 .version-open mat-icon {
@@ -315,7 +315,7 @@ select:focus-visible {
   height: 14px;
 }
 .selection-error {
-  font-size: 12px;
+  font-size: var(--app-font-size-sm);
   line-height: 1.5;
   color: var(--app-live-color, #b3261e);
 }
@@ -356,7 +356,7 @@ select:focus-visible {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .inspector-body h2 {
-    font-size: 22px;
+    font-size: var(--app-font-size-2xl);
   }
 }
 @media (max-width: 540px) {
@@ -371,7 +371,7 @@ select:focus-visible {
     aspect-ratio: 2.4;
   }
   .library-heading {
-    font-size: 11px;
+    font-size: var(--app-font-size-xs);
   }
   .inspector-body {
     padding: 18px;
@@ -386,7 +386,7 @@ select:focus-visible {
 }
 
 .auto-source {
-  font-size: 11px;
+  font-size: var(--app-font-size-xs);
   line-height: 1.6;
   color: var(--library-muted);
   margin: 10px 0 20px;
@@ -398,7 +398,7 @@ select:focus-visible {
   justify-content: space-between;
   width: 100%;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--app-font-size-md);
   font-weight: 600;
   border: 0;
   border-top: 1px solid var(--library-border);
@@ -422,7 +422,7 @@ select:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-size: 12px;
+  font-size: var(--app-font-size-sm);
   overflow-wrap: anywhere;
 }
 .source-header strong {
@@ -437,7 +437,7 @@ select:focus-visible {
   border: 0;
   color: var(--app-selection-color);
   font: inherit;
-  font-size: 11px;
+  font-size: var(--app-font-size-xs);
   cursor: pointer;
   padding: 6px 0 6px 6px;
 }

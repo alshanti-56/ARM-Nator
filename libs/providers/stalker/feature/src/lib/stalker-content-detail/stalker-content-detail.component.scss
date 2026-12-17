@@ -31,17 +31,17 @@
 
 .series-details__heading h2 {
     margin: 2px 0 0;
-    color: var(--mat-sys-on-surface);
-    font-size: 1.2rem;
-    font-weight: 650;
+    color: var(--app-heading-color);
+    font-size: var(--app-font-size-xl);
+    font-weight: 600;
     letter-spacing: -0.02em;
 }
 
 .series-details__eyebrow,
 .series-details__status,
 .series-details__empty {
-    color: var(--mat-sys-on-surface-variant);
-    font-size: 0.78rem;
+    color: var(--app-body-color);
+    font-size: var(--app-font-size-sm);
 }
 
 .season-tabs,
@@ -61,7 +61,7 @@
     color: var(--text-secondary);
     background: transparent;
     font: inherit;
-    font-size: 13px;
+    font-size: var(--app-font-size-md);
     cursor: pointer;
     transition:
         background 150ms ease,
@@ -136,7 +136,7 @@
 .episode-list__state {
     flex: 0 0 auto;
     color: var(--text-secondary);
-    font-size: 0.78rem;
+    font-size: var(--app-font-size-sm);
 }
 
 .episode-list__item--watched .episode-list__label {

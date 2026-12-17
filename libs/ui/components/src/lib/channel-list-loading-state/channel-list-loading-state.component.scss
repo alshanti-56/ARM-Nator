@@ -43,10 +43,10 @@
 .channels-loading-state__title,
 .groups-loading-nav__title {
     margin: 0;
-    font-size: 0.86rem;
+    font-size: var(--app-font-size-md);
     font-weight: 600;
     letter-spacing: -0.01em;
-    color: var(--mat-sys-on-surface);
+    color: var(--app-heading-color);
 }
 
 .channels-loading-state__list,

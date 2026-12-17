@@ -34,7 +34,7 @@
         transform 0.2s ease;
 
     &:hover {
-        color: var(--rail-link-hover-color, var(--mat-sys-on-surface));
+        color: var(--rail-link-hover-color, var(--app-heading-color));
         background: var(
             --rail-link-hover-bg,
             var(--mat-sys-surface-container)
@@ -193,7 +193,7 @@
     display: block;
     max-width: 58px;
     overflow: hidden;
-    font-size: 10px;
+    font-size: var(--app-font-size-2xs);
     font-weight: 500;
     line-height: 12px;
     letter-spacing: 0.01em;

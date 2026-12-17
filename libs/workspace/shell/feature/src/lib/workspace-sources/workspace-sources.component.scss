@@ -51,7 +51,7 @@
     app-region: no-drag;
 
     .sort-trigger__label {
-        font-size: 0.85rem;
+        font-size: var(--app-font-size-md);
         font-weight: 500;
     }
 

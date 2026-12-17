@@ -119,7 +119,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 0.96rem;
+    font-size: var(--app-font-size-lg);
     font-weight: 600;
     letter-spacing: -0.01em;
     line-height: 1.2;

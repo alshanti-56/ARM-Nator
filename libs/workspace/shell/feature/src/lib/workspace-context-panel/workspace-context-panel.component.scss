@@ -28,10 +28,10 @@
 
     h2 {
         margin: 0;
-        font-size: 0.94rem;
+        font-size: var(--app-font-size-lg);
         font-weight: 600;
         letter-spacing: -0.01em;
-        color: var(--mat-sys-on-surface);
+        color: var(--app-heading-color);
     }
 }
 
@@ -61,7 +61,7 @@
         font-size: 18px;
         width: 18px;
         height: 18px;
-        color: var(--mat-sys-on-surface-variant);
+        color: var(--app-body-color);
     }
 }
 
@@ -73,8 +73,8 @@
     padding: 2px 0;
     border-radius: 999px;
     background: var(--mat-sys-surface-container);
-    color: var(--mat-sys-on-surface-variant);
-    font-size: 0.72rem;
+    color: var(--app-body-color);
+    font-size: var(--app-font-size-xs);
     font-weight: 500;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -86,8 +86,8 @@
 
 .context-header p {
     margin: 4px 0 0;
-    font-size: 0.78rem;
-    color: var(--mat-sys-on-surface-variant);
+    font-size: var(--app-font-size-sm);
+    color: var(--app-body-color);
 }
 
 // ─── Search Bar ──────────────────────────────────────────────────────────────
@@ -118,7 +118,7 @@
     font-size: 18px;
     width: 18px;
     height: 18px;
-    color: var(--mat-sys-on-surface-variant);
+    color: var(--app-body-color);
     flex-shrink: 0;
 }
 
@@ -127,14 +127,14 @@
     border: none;
     outline: none;
     background: transparent;
-    color: var(--mat-sys-on-surface);
+    color: var(--app-heading-color);
     font: inherit;
-    font-size: 0.84rem;
+    font-size: var(--app-font-size-md);
     width: 100%;
     min-width: 0;
 
     &::placeholder {
-        color: var(--mat-sys-on-surface-variant);
+        color: var(--app-body-color);
         opacity: 0.6;
     }
 

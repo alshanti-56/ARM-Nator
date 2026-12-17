@@ -63,7 +63,7 @@
 .view-toggle-button {
     width: 34px;
     height: 34px;
-    color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
+    color: var(--app-muted-color);
 
     &.is-active {
         color: var(--app-selection-color, var(--mat-sys-primary));
@@ -79,7 +79,7 @@
     margin: 10px clamp(12px, 2.4cqi, 20px) 0;
     padding: 10px 14px;
     border-radius: 10px;
-    font-size: 0.85rem;
+    font-size: var(--app-font-size-md);
     color: var(--mat-sys-on-error-container);
     background: var(--mat-sys-error-container);
 }
@@ -122,9 +122,9 @@ app-grid-list.live-grid {
 }
 
 .live-loading-title {
-    font-size: 0.86rem;
+    font-size: var(--app-font-size-md);
     font-weight: 600;
-    color: var(--mat-sys-on-surface);
+    color: var(--app-heading-color);
 }
 
 .live-empty {
@@ -148,13 +148,13 @@ app-grid-list.live-grid {
 }
 
 .live-empty-title {
-    font-size: 1.05rem;
-    font-weight: 520;
+    font-size: var(--app-font-size-lg);
+    font-weight: 500;
     margin: 0 0 8px;
 }
 
 .live-empty-hint {
-    font-size: 0.85rem;
+    font-size: var(--app-font-size-md);
     margin: 0;
     opacity: 0.65;
 }

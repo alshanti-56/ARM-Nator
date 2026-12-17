@@ -6,7 +6,7 @@
     align-items: stretch;
     margin: 0;
     padding: 20px;
-    color: var(--app-body-color, var(--mat-sys-on-surface));
+    color: var(--app-body-color);
     background: var(
         --app-widget-header-bg,
         var(--mat-sys-surface-container-high)
@@ -31,9 +31,9 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 7px;
-    color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
-    font-size: 0.74rem;
-    font-weight: 650;
+    color: var(--app-muted-color);
+    font-size: var(--app-font-size-xs);
+    font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
 }
@@ -66,8 +66,8 @@
 
 .account-dialog__title {
     margin: 0;
-    color: var(--app-heading-color, var(--mat-sys-on-surface));
-    font-size: 1.25rem;
+    color: var(--app-heading-color);
+    font-size: var(--app-font-size-xl);
     font-weight: 700;
     letter-spacing: -0.025em;
     line-height: 1.2;
@@ -77,8 +77,8 @@
     max-width: 52ch;
     margin: 4px 0 0;
     overflow-wrap: anywhere;
-    color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
-    font-size: 0.82rem;
+    color: var(--app-muted-color);
+    font-size: var(--app-font-size-md);
 }
 
 .account-dialog__status-cluster {
@@ -97,9 +97,9 @@
     border: 1px solid var(--app-separator);
     border-radius: 999px;
     background: var(--mat-sys-surface-container);
-    color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
-    font-size: 0.72rem;
-    font-weight: 650;
+    color: var(--app-muted-color);
+    font-size: var(--app-font-size-xs);
+    font-weight: 600;
     white-space: nowrap;
 }
 
@@ -121,15 +121,15 @@
     border-left: 3px solid var(--account-dialog-accent, var(--mat-sys-primary));
     border-radius: 7px;
     background: var(--mat-sys-surface-container);
-    color: var(--app-body-color, var(--mat-sys-on-surface));
-    font-size: 0.8rem;
+    color: var(--app-body-color);
+    font-size: var(--app-font-size-md);
     line-height: 1.4;
 }
 
 .account-dialog__loading-copy {
     margin: 0;
-    color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
-    font-size: 0.82rem;
+    color: var(--app-muted-color);
+    font-size: var(--app-font-size-md);
 }
 
 .account-dialog__hero-stats {
@@ -173,16 +173,16 @@
 
 .account-stat__label {
     overflow: hidden;
-    color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
-    font-size: 0.7rem;
+    color: var(--app-muted-color);
+    font-size: var(--app-font-size-xs);
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .account-stat__value {
     overflow-wrap: anywhere;
-    color: var(--app-heading-color, var(--mat-sys-on-surface));
-    font-size: 1.08rem;
+    color: var(--app-heading-color);
+    font-size: var(--app-font-size-lg);
     font-weight: 700;
     line-height: 1.15;
 }
@@ -231,9 +231,9 @@
 
 .account-panel__eyebrow {
     margin: 0;
-    color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
-    font-size: 0.7rem;
-    font-weight: 650;
+    color: var(--app-muted-color);
+    font-size: var(--app-font-size-xs);
+    font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
 }
@@ -241,9 +241,9 @@
 .account-panel__header h3 {
     margin: 0;
     overflow-wrap: anywhere;
-    color: var(--app-heading-color, var(--mat-sys-on-surface));
-    font-size: 1rem;
-    font-weight: 650;
+    color: var(--app-heading-color);
+    font-size: var(--app-font-size-lg);
+    font-weight: 600;
 }
 
 .account-detail-list {
@@ -270,16 +270,16 @@
     min-width: 0;
     overflow-wrap: anywhere;
     margin: 0;
-    color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
-    font-size: 0.74rem;
+    color: var(--app-muted-color);
+    font-size: var(--app-font-size-xs);
 }
 
 .account-detail-row dd {
     min-width: 0;
     margin: 0;
     overflow-wrap: anywhere;
-    color: var(--app-body-color, var(--mat-sys-on-surface));
-    font-size: 0.78rem;
+    color: var(--app-body-color);
+    font-size: var(--app-font-size-sm);
     text-align: right;
 }
 
@@ -296,7 +296,7 @@
 }
 
 .account-dialog__empty-copy {
-    color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
+    color: var(--app-muted-color);
 }
 
 .account-dialog__empty-copy h4,
@@ -305,13 +305,13 @@
 }
 
 .account-dialog__empty-copy h4 {
-    color: var(--app-body-color, var(--mat-sys-on-surface));
-    font-size: 0.85rem;
+    color: var(--app-body-color);
+    font-size: var(--app-font-size-md);
 }
 
 .account-dialog__empty-copy p {
     margin-top: 4px;
-    font-size: 0.78rem;
+    font-size: var(--app-font-size-sm);
     line-height: 1.45;
 }
 
@@ -332,8 +332,8 @@
 
 .account-dialog__error-state p {
     max-width: 52ch;
-    color: var(--app-muted-color, var(--mat-sys-on-surface-variant));
-    font-size: 0.82rem;
+    color: var(--app-muted-color);
+    font-size: var(--app-font-size-md);
     line-height: 1.45;
 }
 

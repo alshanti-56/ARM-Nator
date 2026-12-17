@@ -59,7 +59,7 @@
         font-size: 18px;
         width: 18px;
         height: 18px;
-        color: var(--mat-sys-on-surface-variant);
+        color: var(--app-body-color);
         flex-shrink: 0;
     }
 
@@ -72,7 +72,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        color: var(--mat-sys-on-surface-variant);
+        color: var(--app-body-color);
         background: color-mix(
             in srgb,
             var(--mat-sys-surface-container-high) 76%,
@@ -80,7 +80,7 @@
         );
         border: 1px solid
             color-mix(in srgb, var(--mat-sys-outline-variant) 82%, transparent);
-        font-size: 0.75rem;
+        font-size: var(--app-font-size-sm);
         font-weight: 600;
         line-height: 1;
         white-space: nowrap;
@@ -91,7 +91,7 @@
     }
 
     .search-chip--scope {
-        color: var(--mat-sys-on-surface);
+        color: var(--app-heading-color);
     }
 
     .search-chip--status {
@@ -114,9 +114,9 @@
         border: none;
         outline: none;
         background: transparent;
-        color: var(--mat-sys-on-surface);
+        color: var(--app-heading-color);
         font: inherit;
-        font-size: 0.875rem;
+        font-size: var(--app-font-size-base);
 
         &:disabled {
             cursor: not-allowed;
@@ -124,7 +124,7 @@
         }
 
         &::placeholder {
-            color: var(--mat-sys-on-surface-variant);
+            color: var(--app-body-color);
             opacity: 0.7;
         }
     }
@@ -137,7 +137,7 @@
         min-width: 36px;
         padding: 0 6px;
         margin-right: -2px;
-        color: var(--mat-sys-on-surface-variant);
+        color: var(--app-body-color);
         background: color-mix(
             in srgb,
             var(--mat-sys-surface-container-high) 76%,
@@ -147,7 +147,7 @@
             color-mix(in srgb, var(--mat-sys-outline-variant) 70%, transparent);
         border-radius: 5px;
         font-family: inherit;
-        font-size: 0.7rem;
+        font-size: var(--app-font-size-xs);
         font-weight: 600;
         letter-spacing: 0.02em;
         line-height: 1;
@@ -160,7 +160,7 @@
 
         &:hover {
             background: var(--mat-sys-surface-container-highest);
-            color: var(--mat-sys-on-surface);
+            color: var(--app-heading-color);
             border-color: color-mix(
                 in srgb,
                 var(--mat-sys-outline-variant) 100%,
@@ -191,7 +191,7 @@
 
     button,
     a:not(.header-brand) {
-        color: var(--mat-sys-on-surface-variant);
+        color: var(--app-body-color);
         border-radius: 8px;
     }
 
@@ -210,7 +210,7 @@
             background 0.15s ease;
 
         &:hover {
-            color: var(--mat-sys-on-surface);
+            color: var(--app-heading-color);
             background: var(--mat-sys-surface-container);
         }
 

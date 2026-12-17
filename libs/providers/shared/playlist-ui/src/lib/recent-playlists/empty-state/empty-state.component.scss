@@ -27,13 +27,13 @@
         background-clip: text;
 
         &.small {
-            font-size: 1.5rem;
+            font-size: var(--app-font-size-2xl);
         }
     }
 
     .description {
         font-family: Roboto, 'Helvetica Neue', sans-serif;
-        font-size: 0.95rem;
+        font-size: var(--app-font-size-lg);
         line-height: 1.6;
         margin: 0 0 32px 0;
         opacity: 0.7;
@@ -70,7 +70,7 @@
 
     .description {
         margin-bottom: 0;
-        font-size: 0.875rem;
+        font-size: var(--app-font-size-base);
     }
 }
 
@@ -95,7 +95,7 @@
     }
 
     .title {
-        font-size: 1.5rem;
+        font-size: var(--app-font-size-2xl);
         margin-bottom: 8px;
     }
 

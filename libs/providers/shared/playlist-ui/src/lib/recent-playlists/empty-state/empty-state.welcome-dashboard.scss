@@ -261,7 +261,7 @@
 
     .feature-card__title {
         font-family: Roboto, 'Helvetica Neue', sans-serif;
-        font-size: 0.9rem;
+        font-size: var(--app-font-size-base);
         font-weight: 600;
         margin: 0;
         line-height: 1.25;
@@ -270,7 +270,7 @@
 
     .feature-card__desc {
         font-family: Roboto, 'Helvetica Neue', sans-serif;
-        font-size: 0.78125rem;
+        font-size: var(--app-font-size-sm);
         opacity: 0.7;
         margin: 0;
         line-height: 1.35;

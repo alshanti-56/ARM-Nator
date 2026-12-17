@@ -291,7 +291,7 @@
     display: block;
     max-width: 58px;
     overflow: hidden;
-    font-size: 10px;
+    font-size: var(--app-font-size-2xs);
     font-weight: 500;
     line-height: 12px;
     letter-spacing: 0.01em;

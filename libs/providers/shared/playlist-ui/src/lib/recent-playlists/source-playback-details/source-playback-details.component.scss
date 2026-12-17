@@ -10,7 +10,7 @@
   background: var(--app-widget-bg, var(--mat-sys-surface-container));
   border: 1px solid var(--app-widget-border, var(--mat-sys-outline-variant));
   border-radius: 12px;
-  font-size: 0.82rem;
+  font-size: var(--app-font-size-md);
   color: var(--app-body-color);
   line-height: 1.5;
 }
@@ -28,7 +28,7 @@ header {
 header time {
   margin-inline-start: auto;
   color: var(--app-muted-color);
-  font-size: 0.75rem;
+  font-size: var(--app-font-size-sm);
 }
 .sample-row {
   display: flex;
@@ -61,7 +61,7 @@ header time {
 p {
   margin: 8px 0 0;
   color: var(--app-muted-color);
-  font-size: 0.75rem;
+  font-size: var(--app-font-size-sm);
 }
 .check-account {
   border-inline-start: 1px solid var(--app-separator);

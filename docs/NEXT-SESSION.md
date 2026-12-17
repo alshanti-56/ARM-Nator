@@ -157,3 +157,14 @@ their original locations.
 - Checked in the installed app with Xtream (Movies, a movie page, Live TV list/grid and categories). No Stalker
   source is set up, so Stalker screens were checked by tests and the build only.
 
+
+## One text scale and one set of text colors (17 December 2026)
+
+- Every text size now comes from eight steps defined in `apps/desktop-ui/src/m3-theme.scss`:
+  `--app-font-size-2xs` (10px) up to `--app-font-size-2xl` (24px). Icons and big display text keep their own sizes.
+  Before this there were over 60 different sizes. New styles should use these steps, never raw px/rem.
+- Font weights are limited to 400, 500, 600 and 700.
+- Text colors use the app's own colors: `--app-heading-color`, `--app-body-color`, `--app-muted-color`
+  (the player keeps its own white-on-video colors).
+- Category list names now match other lists (14px). The sort chip and Refine button share one 34px height.
+- Settings rows put the control under the text when the window is narrow, instead of crushing the text.

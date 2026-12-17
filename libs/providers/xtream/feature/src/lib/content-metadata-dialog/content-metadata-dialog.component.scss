@@ -20,7 +20,7 @@
     align-items: center;
     gap: 7px;
     color: var(--app-muted-color);
-    font-size: 0.75rem;
+    font-size: var(--app-font-size-sm);
     margin-bottom: 6px;
     mat-icon {
         width: 17px;
@@ -32,7 +32,7 @@
     margin: 0;
     padding: 0;
     color: var(--app-heading-color);
-    font-size: 1.25rem;
+    font-size: var(--app-font-size-xl);
     line-height: 1.4;
     font-weight: 600;
     text-align: start;
@@ -44,7 +44,7 @@
 .metadata-dialog__original {
     color: var(--app-muted-color);
     margin: 5px 0 0;
-    font-size: 0.8rem;
+    font-size: var(--app-font-size-md);
 }
 .metadata-dialog__source {
     padding: 0 26px 12px;
@@ -70,18 +70,18 @@
     }
     dt {
         color: var(--app-muted-color);
-        font-size: 0.72rem;
+        font-size: var(--app-font-size-xs);
         margin-bottom: 5px;
     }
     dd {
         margin: 0;
-        font-size: 0.85rem;
+        font-size: var(--app-font-size-md);
         overflow-wrap: anywhere;
     }
 }
 h3 {
     margin: 0 0 8px;
-    font-size: 0.8rem;
+    font-size: var(--app-font-size-md);
     font-weight: 600;
     color: var(--app-heading-color);
     display: flex;
@@ -94,7 +94,7 @@ h3 {
     }
 }
 .metadata-dialog__synopsis p {
-    font-size: 0.85rem;
+    font-size: var(--app-font-size-md);
     line-height: 1.7;
     margin: 0;
 }
@@ -102,7 +102,7 @@ h3 {
     display: grid;
     gap: 12px;
     margin: 20px 0 0;
-    font-size: 0.8rem;
+    font-size: var(--app-font-size-md);
     > div {
         display: grid;
         grid-template-columns: 120px minmax(0, 1fr);
@@ -125,7 +125,7 @@ h3 {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        font-size: 0.75rem;
+        font-size: var(--app-font-size-sm);
         text-decoration: none;
         padding: 6px 9px;
         border: 1px solid var(--app-search-border);
@@ -149,7 +149,7 @@ a {
 .metadata-dialog__note,
 .metadata-dialog__empty {
     color: var(--app-muted-color);
-    font-size: 0.78rem;
+    font-size: var(--app-font-size-sm);
     margin: 0;
 }
 .metadata-dialog__search {
@@ -166,7 +166,7 @@ a {
         min-width: 0;
         width: 100%;
         font: inherit;
-        font-size: 0.8rem;
+        font-size: var(--app-font-size-md);
         border: 0;
         background: transparent;
         color: var(--app-body-color);
@@ -183,7 +183,7 @@ a {
     gap: 16px;
     padding: 12px 0;
     border-bottom: 1px solid var(--app-separator);
-    font-size: 0.78rem;
+    font-size: var(--app-font-size-sm);
 }
 .metadata-dialog__key {
     color: var(--app-muted-color);
@@ -210,7 +210,7 @@ a {
         padding: 12px;
         border-radius: 8px;
         background: var(--app-search-bg);
-        font-size: 0.72rem;
+        font-size: var(--app-font-size-xs);
     }
 }
 .metadata-dialog__actions {
@@ -222,7 +222,7 @@ a {
     border-top: 1px solid var(--app-separator);
     span {
         color: var(--app-muted-color);
-        font-size: 0.7rem;
+        font-size: var(--app-font-size-xs);
         line-height: 1.5;
     }
     button {

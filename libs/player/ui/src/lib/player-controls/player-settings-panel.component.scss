@@ -53,7 +53,7 @@
 
 .player-settings__nav-title {
     padding: clamp(5px, 1cqw, 6px) clamp(7px, 1.4cqw, 9px) clamp(8px, 2cqw, 12px);
-    font-weight: 650;
+    font-weight: 600;
 }
 
 .player-settings__nav-button {
@@ -108,7 +108,7 @@
 .player-settings__title {
     margin-bottom: 2px;
     font-size: clamp(14px, 1.6cqw, 16px);
-    font-weight: 650;
+    font-weight: 600;
 }
 
 .player-settings__subtitle,
@@ -124,8 +124,8 @@
 .player-settings__section-label {
     margin: 14px 0 8px;
     color: #aeb5c5;
-    font-size: 11px;
-    font-weight: 650;
+    font-size: var(--app-font-size-xs);
+    font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
 }
@@ -283,7 +283,7 @@
 .player-settings__result-file {
     overflow: hidden;
     color: #aeb5c5;
-    font-size: 11px;
+    font-size: var(--app-font-size-xs);
     text-overflow: ellipsis;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -292,7 +292,7 @@
 .player-settings__result-action {
     margin-top: 6px;
     color: #8bb8ff;
-    font-size: 11px;
+    font-size: var(--app-font-size-xs);
     font-weight: 600;
 }
 
@@ -353,7 +353,7 @@
     justify-content: space-between;
     gap: 8px;
     color: #aeb5c5;
-    font-size: 12px;
+    font-size: var(--app-font-size-sm);
 }
 
 .player-settings__color-row input[type='color'] {

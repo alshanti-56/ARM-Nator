@@ -13,6 +13,28 @@ $my-typography: mat.m2-define-typography-config(
 );
 @include mat.typography-hierarchy($my-typography);
 
+// ─── Text scale ──────────────────────────────────────────────────────────────
+// Every text size in the app comes from this scale. Pick the step by role:
+//   2xs  10px  all-caps badges, side-menu labels
+//   xs   11px  small captions, chips, timestamps
+//   sm   12px  secondary lines, meta, subtitles
+//   md   13px  body text, list rows, menu items
+//   base 14px  controls, primary list text
+//   lg   16px  section and card titles
+//   xl   20px  panel and dialog titles
+//   2xl  24px  page titles
+// Icons and large display text keep their own sizes.
+:root {
+    --app-font-size-2xs: 0.625rem;
+    --app-font-size-xs: 0.6875rem;
+    --app-font-size-sm: 0.75rem;
+    --app-font-size-md: 0.8125rem;
+    --app-font-size-base: 0.875rem;
+    --app-font-size-lg: 1rem;
+    --app-font-size-xl: 1.25rem;
+    --app-font-size-2xl: 1.5rem;
+}
+
 // ─── M3 Themes ───────────────────────────────────────────────────────────────
 // One primary color across the app. Azure is the closest M3 prebuilt to the
 // product's "active/selection" blue (#2f7bff / #78adff), so checkboxes, radio
@@ -291,11 +313,11 @@ html {
 
     .mat-mdc-form-field .mat-mdc-input-element,
     .mat-mdc-form-field .mat-mdc-select-value {
-        font-size: 13.5px;
+        font-size: var(--app-font-size-md);
     }
 
     .mat-mdc-form-field-subscript-wrapper {
-        font-size: 11px;
+        font-size: var(--app-font-size-xs);
         letter-spacing: 0.01em;
         margin-top: 2px;
 

@@ -32,7 +32,7 @@
 }
 
 .auto-activity__title {
-  font-size: 0.8rem;
+  font-size: var(--app-font-size-md);
   font-weight: 700;
 }
 
@@ -41,7 +41,7 @@
   display: inline-block;
   margin-inline-start: 8px;
   color: var(--player-toolbar-muted, #b4bdca);
-  font-size: 0.72rem;
+  font-size: var(--app-font-size-xs);
 }
 
 .auto-activity__status {
@@ -75,7 +75,7 @@
 
 .auto-activity__attempt h3 {
   margin: 0 0 5px;
-  font-size: 0.76rem;
+  font-size: var(--app-font-size-sm);
   font-weight: 700;
 }
 
@@ -83,7 +83,7 @@
   display: grid;
   gap: 3px;
   margin: 0;
-  font-size: 0.72rem;
+  font-size: var(--app-font-size-xs);
   line-height: 1.35;
 }
 
@@ -110,14 +110,14 @@
   display: grid;
   gap: 3px;
   margin: 7px 0 0;
-  font-size: 0.72rem;
+  font-size: var(--app-font-size-xs);
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
 .auto-activity__reason strong,
 .auto-activity__stop-reason strong {
-  font-size: 0.68rem;
+  font-size: var(--app-font-size-xs);
 }
 
 .auto-activity__stop-reason {
@@ -129,7 +129,7 @@
 .auto-activity__empty {
   margin: 2px 0;
   color: var(--player-toolbar-muted, #b4bdca);
-  font-size: 0.74rem;
+  font-size: var(--app-font-size-xs);
 }
 
 :host-context(.workspace-player--mini) .auto-activity__history {

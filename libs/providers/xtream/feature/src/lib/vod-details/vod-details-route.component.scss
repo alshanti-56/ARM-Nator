@@ -38,7 +38,7 @@
             font-family:
                 ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas,
                 monospace;
-            font-size: 0.8125rem;
+            font-size: var(--app-font-size-md);
             letter-spacing: 0.03em;
         }
     }

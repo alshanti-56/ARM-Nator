@@ -32,7 +32,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     color: color-mix(in srgb, var(--mat-sys-on-surface) 70%, transparent);
-    font-size: 0.7rem;
+    font-size: var(--app-font-size-xs);
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -58,7 +58,7 @@
     display: grid;
     gap: 4px;
     color: var(--mat-sys-on-surface);
-    font-size: 0.68rem;
+    font-size: var(--app-font-size-xs);
     text-align: center;
 }
 
@@ -81,7 +81,7 @@
     border-radius: 999px;
     cursor: pointer;
     font: inherit;
-    font-size: 0.72rem;
+    font-size: var(--app-font-size-xs);
 }
 
 .embedded-mpv-dock-panel__ribbon {
@@ -112,7 +112,7 @@
     border-radius: 999px;
     cursor: pointer;
     font: inherit;
-    font-size: 0.82rem;
+    font-size: var(--app-font-size-md);
     white-space: nowrap;
 }
 

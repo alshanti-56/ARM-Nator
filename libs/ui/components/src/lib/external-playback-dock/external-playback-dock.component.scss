@@ -48,11 +48,11 @@
     }
 
     .external-playback-dock__title {
-        font-size: 0.86rem;
+        font-size: var(--app-font-size-md);
     }
 
     .external-playback-dock__status {
-        font-size: 0.72rem;
+        font-size: var(--app-font-size-xs);
     }
 }
 
@@ -102,7 +102,7 @@
 .external-playback-dock__placeholder {
     display: grid;
     place-items: center;
-    color: var(--mat-sys-on-surface-variant);
+    color: var(--app-body-color);
 }
 
 .external-playback-dock__meta {
@@ -119,10 +119,10 @@
         var(--mat-sys-surface-container-highest) 80%,
         transparent
     );
-    color: var(--mat-sys-on-surface-variant);
+    color: var(--app-body-color);
     border: 1px solid
         color-mix(in srgb, var(--mat-sys-outline-variant) 70%, transparent);
-    font-size: 0.66rem;
+    font-size: var(--app-font-size-xs);
     font-weight: 700;
     letter-spacing: 0.08em;
 }
@@ -131,9 +131,9 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 0.95rem;
+    font-size: var(--app-font-size-lg);
     font-weight: 700;
-    color: var(--mat-sys-on-surface);
+    color: var(--app-heading-color);
     margin-bottom: 2px;
 }
 
@@ -141,8 +141,8 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    color: var(--mat-sys-on-surface-variant);
-    font-size: 0.78rem;
+    color: var(--app-body-color);
+    font-size: var(--app-font-size-sm);
     min-width: 0;
 
     .external-playback-dock__status-separator {

@@ -20,7 +20,7 @@
     }
 
     .section-title {
-        font-size: 1.25rem;
+        font-size: var(--app-font-size-xl);
         font-weight: 600;
         margin: 0;
         color: var(--text-primary);
@@ -123,7 +123,7 @@
     &__title {
         margin: 0;
         color: var(--text-primary);
-        font-size: 1.125rem;
+        font-size: var(--app-font-size-xl);
         font-weight: 600;
         letter-spacing: -0.02em;
     }
@@ -132,7 +132,7 @@
         max-width: 40ch;
         margin: 0;
         color: var(--text-secondary);
-        font-size: 0.9375rem;
+        font-size: var(--app-font-size-lg);
         line-height: 1.6;
     }
 
@@ -313,7 +313,7 @@ app-season-tabs {
         background: rgba(0, 0, 0, 0.85);
         padding: 2px 6px;
         border-radius: 3px;
-        font-size: 0.7rem;
+        font-size: var(--app-font-size-xs);
         font-weight: 600;
         color: white;
         z-index: 2;
@@ -380,7 +380,7 @@ app-season-tabs {
         background: rgba(0, 0, 0, 0.85);
         padding: 2px 6px;
         border-radius: 3px;
-        font-size: 0.7rem;
+        font-size: var(--app-font-size-xs);
         font-weight: 600;
         color: white;
     }
@@ -399,7 +399,7 @@ app-season-tabs {
     &__title {
         flex: 1;
         min-width: 0;
-        font-size: 0.875rem;
+        font-size: var(--app-font-size-base);
         font-weight: 600;
         margin: 0;
         color: var(--text-primary);
@@ -454,7 +454,7 @@ app-season-tabs {
     }
 
     &__plot {
-        font-size: 0.75rem;
+        font-size: var(--app-font-size-sm);
         color: var(--text-secondary);
         margin: 0 0 8px 0;
         line-height: 1.4;
@@ -465,7 +465,7 @@ app-season-tabs {
     }
 
     &__duration {
-        font-size: 0.6875rem;
+        font-size: var(--app-font-size-xs);
         color: var(--text-muted);
         display: inline-block;
         padding: 1px 6px;
@@ -528,7 +528,7 @@ app-season-tabs {
         height: 36px;
         background: rgba(255, 255, 255, 0.06);
         border-radius: 6px;
-        font-size: 0.875rem;
+        font-size: var(--app-font-size-base);
         font-weight: 600;
         color: var(--text-secondary);
         flex-shrink: 0;
@@ -593,7 +593,7 @@ app-season-tabs {
 
     &__title {
         margin: 0;
-        font-size: 0.9375rem;
+        font-size: var(--app-font-size-lg);
         font-weight: 500;
         color: var(--text-primary);
         white-space: nowrap;
@@ -619,7 +619,7 @@ app-season-tabs {
     }
 
     &__duration {
-        font-size: 0.75rem;
+        font-size: var(--app-font-size-sm);
         color: var(--text-muted);
         padding: 2px 8px;
         background: rgba(255, 255, 255, 0.06);
@@ -627,7 +627,7 @@ app-season-tabs {
     }
 
     &__progress-text {
-        font-size: 0.75rem;
+        font-size: var(--app-font-size-sm);
         font-weight: 500;
         color: var(--mat-sys-primary);
         padding: 2px 8px;
@@ -637,7 +637,7 @@ app-season-tabs {
 
     &__description {
         margin: 0;
-        font-size: 0.8125rem;
+        font-size: var(--app-font-size-md);
         color: var(--text-secondary);
         line-height: 1.4;
         display: -webkit-box;

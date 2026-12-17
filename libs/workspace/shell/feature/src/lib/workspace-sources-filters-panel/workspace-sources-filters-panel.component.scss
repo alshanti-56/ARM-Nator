@@ -31,17 +31,17 @@
 
     h2 {
         margin: 0;
-        font-size: 0.94rem;
+        font-size: var(--app-font-size-lg);
         font-weight: 600;
         letter-spacing: -0.01em;
-        color: var(--mat-sys-on-surface);
+        color: var(--app-heading-color);
     }
 }
 
 .context-header p {
     margin: 4px 0 0;
-    font-size: 0.78rem;
-    color: var(--mat-sys-on-surface-variant);
+    font-size: var(--app-font-size-sm);
+    color: var(--app-body-color);
 }
 
 // ─── Divider ──────────────────────────────────────────────────────────────────
@@ -99,11 +99,11 @@
 .panel-section-title {
     margin: 0;
     padding: 12px 0 8px;
-    font-size: 0.72rem;
+    font-size: var(--app-font-size-xs);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--mat-sys-on-surface-variant);
+    color: var(--app-body-color);
     opacity: 0.85;
 }
 
@@ -117,7 +117,7 @@
     }
 
     label {
-        font-size: 0.8rem;
+        font-size: var(--app-font-size-md);
         color: var(--app-body-color);
     }
 
@@ -129,7 +129,7 @@
         padding: 8px 12px;
         color: var(--app-on-surface);
         font: inherit;
-        font-size: 0.82rem;
+        font-size: var(--app-font-size-md);
         background: var(--app-search-bg);
         border: 1px solid var(--app-search-border);
         border-radius: 8px;
@@ -144,7 +144,7 @@
     p {
         margin: 0;
         color: var(--app-muted-color);
-        font-size: 0.72rem;
+        font-size: var(--app-font-size-xs);
         line-height: 1.5;
     }
 }
@@ -176,7 +176,7 @@
     &--paused,
     &--waiting {
         .check-status__icon {
-            color: var(--mat-sys-on-surface-variant);
+            color: var(--app-body-color);
         }
     }
 
@@ -213,7 +213,7 @@
 
 .check-status__eyebrow {
     color: var(--app-muted-color);
-    font-size: 0.72rem;
+    font-size: var(--app-font-size-xs);
     font-weight: 500;
     letter-spacing: 0;
     line-height: 1.2;
@@ -221,7 +221,7 @@
 
 .check-status__title {
     color: var(--app-on-surface);
-    font-size: 0.8rem;
+    font-size: var(--app-font-size-md);
     font-weight: 600;
     line-height: 1.35;
 }
@@ -231,7 +231,7 @@
     flex-wrap: wrap;
     gap: 4px 8px;
     color: var(--app-muted-color);
-    font-size: 0.7rem;
+    font-size: var(--app-font-size-xs);
     line-height: 1.35;
 
     span + span::before {
@@ -244,7 +244,7 @@
 .check-status__sample {
     overflow: hidden;
     color: var(--app-body-color);
-    font-size: 0.7rem;
+    font-size: var(--app-font-size-xs);
     line-height: 1.35;
     text-overflow: ellipsis;
     white-space: nowrap;

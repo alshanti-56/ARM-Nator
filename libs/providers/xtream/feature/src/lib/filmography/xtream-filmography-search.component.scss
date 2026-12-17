@@ -63,7 +63,7 @@
   }
 
   h2 {
-    font-size: 1.25rem;
+    font-size: var(--app-font-size-xl);
     margin-bottom: 16px;
   }
 
@@ -91,13 +91,13 @@
 
   &__label {
     display: block;
-    font-size: 0.9rem;
+    font-size: var(--app-font-size-base);
     font-weight: 600;
     margin-bottom: 8px;
   }
 
   &__source {
-    font-size: 0.85rem;
+    font-size: var(--app-font-size-md);
     margin-top: 10px;
   }
 
@@ -154,7 +154,7 @@
 
     small {
       color: var(--filmography-muted);
-      font-size: 0.8rem;
+      font-size: var(--app-font-size-md);
     }
   }
 

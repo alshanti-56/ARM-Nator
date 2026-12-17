@@ -14,7 +14,7 @@
     min-height: 0;
     overflow: hidden;
     background: var(--app-shell-bg, var(--mat-sys-surface));
-    color: var(--mat-sys-on-surface);
+    color: var(--app-heading-color);
 }
 
 app-workspace-shell-rail {

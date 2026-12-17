@@ -43,7 +43,7 @@
     .welcome-sources__title {
         font-family: Roboto, 'Helvetica Neue', sans-serif;
         font-weight: 500;
-        font-size: 1.5rem;
+        font-size: var(--app-font-size-2xl);
         margin: 0 0 8px 0;
         background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 50%, #2563eb 100%);
         -webkit-background-clip: text;
@@ -53,7 +53,7 @@
 
     .welcome-sources__body {
         font-family: Roboto, 'Helvetica Neue', sans-serif;
-        font-size: 0.95rem;
+        font-size: var(--app-font-size-lg);
         line-height: 1.6;
         opacity: 0.7;
         margin: 0;
@@ -112,7 +112,7 @@
 
     .source-card__name {
         font-family: Roboto, 'Helvetica Neue', sans-serif;
-        font-size: 1.05rem;
+        font-size: var(--app-font-size-lg);
         font-weight: 600;
         margin: 0;
         line-height: 1.2;
@@ -121,7 +121,7 @@
 
     .source-card__needs {
         font-family: Roboto, 'Helvetica Neue', sans-serif;
-        font-size: 0.8125rem;
+        font-size: var(--app-font-size-md);
         opacity: 0.75;
         margin: 0;
         line-height: 1.45;
@@ -140,7 +140,7 @@
 
     .source-card__chip {
         font-family: Roboto, 'Helvetica Neue', sans-serif;
-        font-size: 0.7rem;
+        font-size: var(--app-font-size-xs);
         font-weight: 500;
         padding: 3px 9px;
         border-radius: 999px;
@@ -157,7 +157,7 @@
         background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
         color: white;
         font-weight: 500;
-        font-size: 0.875rem;
+        font-size: var(--app-font-size-base);
         padding: 8px 18px;
         border-radius: 10px;
         box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);

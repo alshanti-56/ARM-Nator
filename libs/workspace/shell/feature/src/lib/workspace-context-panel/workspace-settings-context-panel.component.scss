@@ -16,10 +16,10 @@
 .panel-title {
     margin: 0;
     padding: 20px 18px 10px;
-    font-size: 13px;
+    font-size: var(--app-font-size-md);
     font-weight: 600;
     letter-spacing: 0.005em;
-    color: var(--mat-sys-on-surface-variant);
+    color: var(--app-body-color);
 }
 
 .settings-panel-body {

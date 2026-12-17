@@ -85,14 +85,14 @@
 
 .workspace-player__identity span {
     color: var(--player-toolbar-muted);
-    font-size: 0.65rem;
-    font-weight: 800;
+    font-size: var(--app-font-size-2xs);
+    font-weight: 700;
     letter-spacing: 0.12em;
 }
 
 .workspace-player__identity strong {
     overflow: hidden;
-    font-size: 0.88rem;
+    font-size: var(--app-font-size-base);
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -126,7 +126,7 @@
     color: var(--player-toolbar-muted);
     cursor: pointer;
     font: inherit;
-    font-size: 0.72rem;
+    font-size: var(--app-font-size-xs);
     pointer-events: auto;
     app-region: no-drag;
     -webkit-app-region: no-drag;
@@ -161,7 +161,7 @@
     border-radius: 6px;
     background: var(--player-toolbar-button-bg);
     color: var(--player-toolbar-muted);
-    font-size: 0.68rem;
+    font-size: var(--app-font-size-xs);
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -340,7 +340,7 @@
 }
 
 .workspace-player--mini .workspace-player__identity strong {
-    font-size: 0.8rem;
+    font-size: var(--app-font-size-md);
     font-weight: 600;
 }
 
@@ -435,7 +435,7 @@
     }
 
     .workspace-player__identity strong {
-        font-size: 0.78rem;
+        font-size: var(--app-font-size-sm);
     }
 
     .workspace-player__window-actions {
@@ -458,7 +458,7 @@
     border-radius: 6px;
     background: #452e14;
     color: #ffdca1;
-    font-size: 0.72rem;
+    font-size: var(--app-font-size-xs);
     pointer-events: none;
 }
 
