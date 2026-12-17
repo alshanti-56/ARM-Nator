@@ -89,7 +89,7 @@
     max-width: 220px;
     padding: 0 10px;
     background: var(--mat-sys-surface-container);
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    border: 1px solid color-mix(in srgb, var(--app-heading-color) 7%, transparent);
     font-size: var(--app-font-size-sm);
     font-weight: 600;
 }
@@ -133,7 +133,7 @@
     font-weight: 600;
     --mat-button-text-container-height: 34px;
     background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid color-mix(in srgb, var(--app-heading-color) 10%, transparent);
     app-region: no-drag;
 }
 
@@ -168,14 +168,14 @@
 }
 
 .refine-menu-section + .refine-menu-section {
-    border-top: 1px solid rgba(26, 27, 31, 0.08);
+    border-top: 1px solid var(--app-separator);
 }
 
 .refine-menu-filter-group-label {
     margin: 8px 16px 2px;
     padding-top: 10px;
-    border-top: 1px solid rgba(26, 27, 31, 0.1);
-    color: #5f6368;
+    border-top: 1px solid var(--app-separator);
+    color: var(--app-muted-color);
     font-size: var(--app-font-size-2xs);
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -194,12 +194,12 @@
     padding: 8px 10px;
     border: 1px solid transparent;
     border-radius: 10px;
-    color: #1a1b1f;
-    background: rgba(26, 27, 31, 0.035);
+    color: var(--app-heading-color);
+    background: color-mix(in srgb, var(--app-heading-color) 5%, transparent);
     cursor: pointer;
     font: inherit;
-    font-size: var(--app-font-size-md);
-    font-weight: 700;
+    font-size: var(--app-font-size-base);
+    font-weight: 600;
     text-align: start;
 }
 
@@ -224,10 +224,10 @@
     max-width: 132px;
     box-sizing: border-box;
     padding: 3px 8px;
-    border: 1px solid rgba(37, 99, 235, 0.32);
+    border: 1px solid var(--app-selection-border);
     border-radius: 999px;
-    color: #1d4ed8;
-    background: rgba(37, 99, 235, 0.1);
+    color: var(--app-selection-color);
+    background: var(--app-selection-surface);
     font-size: var(--app-font-size-xs);
     font-weight: 700;
     line-height: 1.2;
@@ -235,12 +235,12 @@
 }
 
 .refine-menu-section-toggle:hover {
-    background: rgba(37, 99, 235, 0.08);
+    background: var(--app-selection-surface);
 }
 
 .refine-menu-section-toggle[aria-expanded='true'] {
-    border-color: rgba(37, 99, 235, 0.28);
-    background: rgba(37, 99, 235, 0.08);
+    border-color: var(--app-selection-border);
+    background: var(--app-selection-surface);
 }
 
 .refine-menu-section-toggle mat-icon {
@@ -249,7 +249,7 @@
     justify-content: center;
     width: 18px;
     height: 18px;
-    color: #1d4ed8;
+    color: var(--app-selection-color);
     font-size: 18px;
 }
 
@@ -257,14 +257,14 @@
     width: 24px;
     height: 24px;
     border-radius: 999px;
-    color: #5f6368;
-    background: rgba(26, 27, 31, 0.07);
+    color: var(--app-muted-color);
+    background: color-mix(in srgb, var(--app-heading-color) 8%, transparent);
     font-size: 20px;
 }
 
 .refine-menu-section-toggle[aria-expanded='true'] .refine-menu-section-chevron {
-    color: #1d4ed8;
-    background: rgba(37, 99, 235, 0.16);
+    color: var(--app-selection-color);
+    background: var(--app-selection-surface-strong);
 }
 
 // Keep section content mounted while it collapses. Removing menu items with
@@ -294,7 +294,7 @@
 .refine-menu-divider {
     height: 1px;
     margin: 6px 12px;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--app-separator);
 }
 
 // The Material menu panel is rendered in the CDK overlay container, outside
@@ -333,34 +333,6 @@
     color: var(--app-heading-color);
     background: var(--mat-sys-surface-container-low);
     font: inherit;
-}
-
-// ─── Paginator — flush right, no ghost background ────────────────────────────
-mat-paginator {
-    flex: 1 1 clamp(240px, 30cqi, 360px);
-    min-width: min(100%, 240px);
-    max-width: 100%;
-    flex-shrink: 0;
-    background: transparent !important;
-    // Shrink paginator text to fit header height comfortably
-    --mat-paginator-container-size: 40px;
-    --mat-paginator-enabled-icon-color: var(
-        --app-body-color,
-        var(--mat-sys-on-surface-variant)
-    );
-    --mat-paginator-disabled-icon-color: rgba(255, 255, 255, 0.18);
-
-    ::ng-deep .mat-mdc-paginator-container {
-        min-width: 0;
-        padding: 0;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-    }
-
-    ::ng-deep .mat-mdc-paginator-page-size,
-    ::ng-deep .mat-mdc-paginator-range-label {
-        margin-inline: 0 8px;
-    }
 }
 
 @container category-content (max-width: 560px) {

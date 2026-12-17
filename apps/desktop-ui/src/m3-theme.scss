@@ -33,6 +33,11 @@ $my-typography: mat.m2-define-typography-config(
     --app-font-size-lg: 1rem;
     --app-font-size-xl: 1.25rem;
     --app-font-size-2xl: 1.5rem;
+
+    // Pop-up menus use the same text size as list rows.
+    --mat-menu-item-label-text-size: var(--app-font-size-base);
+    --mat-menu-item-label-text-line-height: 20px;
+    --mat-menu-item-label-text-weight: 500;
 }
 
 // ─── M3 Themes ───────────────────────────────────────────────────────────────

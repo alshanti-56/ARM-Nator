@@ -168,5 +168,8 @@ their original locations.
   (the player keeps its own white-on-video colors).
 - Dark mode is the main theme; light is optional. Dark text colors were brightened so each step reads at
   4.5:1 or better even on the lightest dark card: body `#aab1c3`, faded `#8a93a8`. Check dark first.
+- The Refine menu had light-only colors (dark text on the dark menu). It now uses the shared theme colors.
+  The welcome screens' light colors now follow the app's theme, not the Mac's own light/dark setting.
+  All pop-up menu options use the 14px list size.
 - Category list names now match other lists (14px). The sort chip and Refine button share one 34px height.
 - Settings rows put the control under the text when the window is narrow, instead of crushing the text.

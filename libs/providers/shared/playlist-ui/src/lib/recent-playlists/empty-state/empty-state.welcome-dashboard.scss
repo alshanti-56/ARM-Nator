@@ -333,7 +333,8 @@
     }
 }
 
-@media (prefers-color-scheme: light) {
+// Light colors follow the app's own theme (dark is the default), not the Mac's setting.
+:host-context(body:not(.dark-theme)) {
     .welcome-dashboard {
         &::before {
             background-image:
