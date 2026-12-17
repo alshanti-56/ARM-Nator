@@ -20,7 +20,8 @@ the current development handoff.
   pagination, metadata enrichment, and case-insensitive refinement values.
 - Global Search shows indexed Xtream results locally. Its explicit Search
   portals action searches connected Stalker sources; typing alone does not
-  query portals. Stalker also retains its own portal-scoped search route.
+  query portals. Inside a Stalker source, the section search asks the portal
+  and shows the results in the movie list.
 - Optional TMDB enrichment for on-demand detail views and the Dashboard
   trending rail. TMDB enrichment is separate from Xtream detail loading and
   does not scan the entire catalog when enabled.
@@ -140,7 +141,8 @@ a downloadable media stream and may fail in a generic player engine.
 Xtream routes are mounted below `/workspace/xtreams/:id` for live, VOD,
 series, search, actor/filmography, recently added, favorites, and recent
 views. Stalker routes are mounted below `/workspace/stalker/:id` for ITV, VOD,
-series, recently added, and portal search.
+series, and recently added; its `search` route opens the movie list with the
+portal search applied.
 
 ## Architecture
 
@@ -186,6 +188,16 @@ vendor/                          Vendored Embedded MPV arm64 runtime inputs
 Keep Angular features thin. Put provider-specific state in the matching
 provider library, keep shared catalog UI in `providers/shared`, and keep
 Electron or native implementation details behind typed contracts.
+
+Every source uses the same list screens. Movies, series and recently added
+render `CategoryContentViewComponent`, and live TV renders
+`PortalLiveViewComponent` (both in `providers/catalog/feature`). A source only
+supplies its data and playback through a route-provided facade:
+`PORTAL_CATALOG_FACADE` (`provideXtreamCatalogFacade`,
+`provideStalkerCatalogFacade`) and `PORTAL_LIVE_FACADE`
+(`provideXtreamLiveFacade`, `provideStalkerLiveFacade`). Detail pages share
+`PortalDetailShellComponent`. Add a screen to the shared component, not to a
+provider library.
 
 ## Database
 

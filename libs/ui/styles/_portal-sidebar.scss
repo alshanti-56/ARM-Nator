@@ -19,7 +19,6 @@
         padding: 8px 12px;
         background: var(--app-widget-header-bg, var(--mat-sys-surface-container-high));
         border-bottom: 1px solid var(--app-separator);
-        app-region: drag;
         display: flex;
         align-items: center;
         gap: 8px;
@@ -32,10 +31,6 @@
             letter-spacing: -0.01em;
             color: var(--mat-sys-on-surface);
             flex: 1;
-        }
-
-        button {
-            app-region: no-drag;
         }
 
         .switcher {

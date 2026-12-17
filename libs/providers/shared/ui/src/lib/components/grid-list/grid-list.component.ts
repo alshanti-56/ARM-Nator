@@ -9,7 +9,6 @@ import {
 } from "@angular/core";
 import { MatCardModule } from "@angular/material/card";
 import { MatIcon } from "@angular/material/icon";
-import { MatPaginatorModule, PageEvent } from "@angular/material/paginator";
 import { MatTooltip } from "@angular/material/tooltip";
 import { TranslatePipe } from "@ngx-translate/core";
 import { applyChannelNameStrip } from "@arm-nator/providers/shared/util";
@@ -210,17 +209,7 @@ function normalizeArtworkUrl(value: string | undefined): string | undefined {
           </div>
         }
       }
-    </div>
-    @if (showPaginator() && items().length > 0) {
-      <mat-paginator
-        [pageIndex]="pageIndex()"
-        [length]="totalPages() * limit()"
-        [pageSize]="limit()"
-        [pageSizeOptions]="pageSizeOptions()"
-        (page)="pageChange.emit($event)"
-        aria-label="Select page"
-      />
-    } `,
+    </div>`,
   styleUrl: "./grid-list.component.scss",
   imports: [
     TranslatePipe,
@@ -228,7 +217,6 @@ function normalizeArtworkUrl(value: string | undefined): string | undefined {
     MatCardModule,
     MatIcon,
     MatTooltip,
-    MatPaginatorModule,
     ProgressCapsuleComponent,
     WatchedBadgeComponent,
     GridReflowMotionDirective,
@@ -242,19 +230,13 @@ export class GridListComponent {
 
   readonly items = input<GridListItem[]>([]);
   readonly isLoading = input<boolean>(false);
-  readonly showPaginator = input(true);
   readonly searchTerm = input<string>("");
   readonly itemClicked = output<GridListItem>();
-  readonly pageChange = output<PageEvent>();
 
-  readonly pageIndex = input<number>(0);
-  readonly totalPages = input<number>(0);
   readonly limit = input<number>(25);
-  readonly pageSizeOptions = input<number[]>([]);
   readonly variant = input<"poster" | "logo">("poster");
   readonly type = input<"vod" | "series" | "live" | string>("");
 
-  protected readonly resolveRating = resolveGridRating;
   /** A rating of 0 means the source has no rating; don't show "0.0". */
   protected readonly resolvePosterRating = (
     item: GridListItem,

@@ -8,12 +8,6 @@ export interface CatalogueRefinements {
     yearFilter: number | null;
 }
 export interface CatalogueListState extends CatalogueRefinements { scrollTop: number }
-export interface StalkerListState {
-    scrollTop: number;
-    visibleLimit: number;
-    viewMode: 'grid' | 'list';
-    sortMode: 'server' | 'name-asc' | 'name-desc';
-}
 
 /** Session navigation memory only; it never reads or changes playback state. */
 export class CatalogueNavigationMemory<T extends { scrollTop: number } = CatalogueListState> {

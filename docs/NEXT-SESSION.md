@@ -11,9 +11,10 @@ Use the project README for supported features and this file for delivery state.
   YouTube). The Xtream "Search (this playlist)" rail icon was removed because
   the top search bar opens the same page.
 - Lists scroll instead of paging. Live TV's list view hands every channel to
-  the virtual-scrolling list. Movies, Series and the Live TV grid start with
-  100 items and add 100 more as you near the bottom (`showMoreItems` in the
-  Xtream selection store). The page-size choice is no longer stored.
+  the virtual-scrolling list. Movies and Series start with 100 items and add
+  100 more as you near the bottom (`showMoreItems` on the catalog facade); the
+  Live TV grid adds 120 logos at a time. The page-size choice is no longer
+  stored, and the poster grid no longer has page buttons.
 - Xcode's SDK moved to 27.3, so the KSPlayer Metal build needed the Metal
   Toolchain again (`xcodebuild -downloadComponent MetalToolchain`).
 - Installed in /Applications on 16 December and checked there: the labelled
@@ -139,3 +140,20 @@ their original locations.
 - Top bar: playlist picker, search box, icon buttons and logo are all 36 px tall.
 - Checked in the installed app at a window tall enough to show the whole menu; the scrolling itself was not tried in
   a short window.
+
+## One set of screens for every source (17 December 2026)
+
+- Stalker no longer has its own list screens. Movies, Series and Recently added use the shared
+  `CategoryContentViewComponent`; Live TV for Xtream and Stalker uses the new shared `PortalLiveViewComponent`.
+  Each source only supplies data and playback through a facade given in its routes (`provideStalkerCatalogFacade`,
+  `provideStalkerLiveFacade`, `provideXtreamCatalogFacade`, `provideXtreamLiveFacade`).
+- Stalker lists come from the portal page by page, newest first (`sortby: 'added'`); the shared screen asks for the
+  next page as you scroll. Stalker offers newest-first and name sorts only; the section search asks the portal.
+  Stalker's `search` route now opens the movie list with the search applied.
+- Detail pages already shared `PortalDetailShellComponent`; their data and playback stay per source.
+- Removed: the old Stalker list layout, its unused "all channels" and actor screens, the Xtream-only Live TV screen and
+  channel list, the Stalker list memory, the poster grid's page buttons, and four inner window-drag areas that
+  blocked scrolling and clicks (only the top bar and the strip above the side menu drag the window now).
+- Checked in the installed app with Xtream (Movies, a movie page, Live TV list/grid and categories). No Stalker
+  source is set up, so Stalker screens were checked by tests and the build only.
+

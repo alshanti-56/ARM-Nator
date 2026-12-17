@@ -3,11 +3,6 @@
     align-items: center;
     padding: 8px;
     gap: 4px;
-    app-region: drag;
-
-    button {
-        app-region: no-drag;
-    }
 
     .switcher {
         flex: 1;

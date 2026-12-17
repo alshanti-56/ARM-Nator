@@ -17,7 +17,6 @@ import { map } from 'rxjs/operators';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import type { PageEvent } from '@angular/material/paginator';
 import { MatTooltip } from '@angular/material/tooltip';
 import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -82,23 +81,16 @@ export class CategoryContentViewComponent implements OnInit {
     readonly detailComponent = inject(PORTAL_CATALOG_DETAIL_COMPONENT);
     readonly contentType = this.catalog.contentType;
     readonly limit = this.catalog.limit;
-    readonly pageIndex = this.catalog.pageIndex;
-    readonly pageSizeOptions = Array.from(this.catalog.pageSizeOptions);
     readonly selectedCategory = this.catalog.selectedCategory;
     readonly paginatedContent = this.catalog.paginatedContent;
     readonly selectedCategoryTitle = this.catalog.selectedCategoryTitle;
     readonly categoryItemCount = this.catalog.categoryItemCount;
     readonly selectedItem = this.catalog.selectedItem;
-    readonly totalPages = this.catalog.totalPages;
     readonly contentSortMode = this.catalog.contentSortMode;
     readonly isPaginatedContentLoading = this.catalog.isPaginatedContentLoading;
-    readonly isXtreamLoadingSubtitle = computed(
-        () =>
-            this.catalog.provider === 'xtream' &&
-            this.isPaginatedContentLoading()
-    );
+
     readonly categoryItemSubtitle = computed(() => {
-        if (this.isXtreamLoadingSubtitle()) {
+        if (this.isPaginatedContentLoading()) {
             return this.translate.instant(
                 'WORKSPACE.SHELL.XTREAM_IMPORT_LOADING'
             );
@@ -310,22 +302,6 @@ export class CategoryContentViewComponent implements OnInit {
                 this.hasAppliedInitialQueryParams = true;
                 this.catalog.setPage(pageIndex);
             });
-    }
-
-    onPageChange(event: PageEvent): void {
-        this.catalog.setLimit(event.pageSize);
-        this.catalog.setPage(event.pageIndex);
-        this.scrollGridToTop();
-
-        void this.router.navigate([], {
-            relativeTo: this.activatedRoute,
-            queryParams: {
-                page: event.pageIndex > 0 ? event.pageIndex + 1 : null,
-                limit: event.pageSize,
-            },
-            queryParamsHandling: 'merge',
-            replaceUrl: true,
-        });
     }
 
     onGridScroll(event: Event): void {
