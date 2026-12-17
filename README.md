@@ -18,6 +18,9 @@ the current development handoff.
   episode details, and shared-player playback.
 - SQLite-backed Xtream catalog storage and shared state, indexed search,
   pagination, metadata enrichment, and case-insensitive refinement values.
+- Search has one simple rule: the top search box searches the list you are
+  looking at, and on Home it searches every source. The side menu has one
+  Search, for all sources.
 - Global Search shows indexed Xtream results locally. Its explicit Search
   portals action searches connected Stalker sources; typing alone does not
   query portals. Inside a Stalker source, the section search asks the portal

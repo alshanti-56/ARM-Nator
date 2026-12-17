@@ -91,7 +91,7 @@ export class WorkspaceShellRouteStateService {
     if (this.runtime.supportsGlobalSearch) {
       links.push({
         icon: "manage_search",
-        tooltip: this.translateText("WORKSPACE.SHELL.RAIL_GLOBAL_SEARCH"),
+        tooltip: this.translateText("WORKSPACE.SHELL.SEARCH_GLOBAL_PLACEHOLDER").replace(/\.+$/, ""),
         label: "Search",
         group: "main",
         path: ["/workspace/search"],

@@ -119,13 +119,6 @@ export function buildPortalRailLinks(
                     path: [...root, 'recently-added'],
                     section: 'recently-added',
                 },
-                {
-                    icon: 'search',
-                    tooltip: 'Search (this portal)',
-                    label: 'Search',
-                    path: [...root, 'search'],
-                    section: 'search',
-                },
             ],
         };
     }

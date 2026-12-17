@@ -52,28 +52,23 @@ export class WorkspaceShellSearchService {
         }
 
         if (route.kind === 'dashboard') {
-            const dashboardContext = this.routeState.dashboardXtreamContext();
+            // On Home the top box searches every source, the same as the
+            // side menu's Search. Inside a section it searches that list.
+            const enabled = this.runtime.supportsGlobalSearch;
 
             return {
-                enabled: Boolean(dashboardContext),
-                behavior: dashboardContext ? 'advanced-only' : 'disabled',
-                context: dashboardContext,
-                section: section,
-                searchMode: dashboardContext ? 'advanced-only' : 'none',
-                placeholderKey: SEARCH_PLAYLIST_PLACEHOLDER,
-                scopeLabel: dashboardContext
-                    ? this.translateText('WORKSPACE.SHELL.RAIL_SEARCH')
+                enabled,
+                behavior: enabled ? 'advanced-only' : 'disabled',
+                context: null,
+                section: null,
+                searchMode: enabled ? 'advanced-only' : 'none',
+                placeholderKey: 'WORKSPACE.SHELL.SEARCH_GLOBAL_PLACEHOLDER',
+                scopeLabel: enabled
+                    ? this.translateText('WORKSPACE.SHELL.RAIL_GLOBAL_SEARCH')
                     : '',
                 statusLabel: '',
-                minLength: dashboardContext ? 1 : 0,
-                advancedRouteTarget: dashboardContext
-                    ? [
-                          '/workspace',
-                          'xtreams',
-                          dashboardContext.playlistId,
-                          'search',
-                      ]
-                    : null,
+                minLength: enabled ? 2 : 0,
+                advancedRouteTarget: enabled ? ['/workspace', 'search'] : null,
             };
         }
 
@@ -207,7 +202,7 @@ export class WorkspaceShellSearchService {
                     '/workspace',
                     'stalker',
                     effectiveContext.playlistId,
-                    'search',
+                    'vod',
                 ],
                 {
                     queryParams: query ? { q: query } : {},

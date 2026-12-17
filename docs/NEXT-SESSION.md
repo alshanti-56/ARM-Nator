@@ -173,3 +173,10 @@ their original locations.
   All pop-up menu options use the 14px list size.
 - Category list names now match other lists (14px). The sort chip and Refine button share one 34px height.
 - Settings rows put the control under the text when the window is narrow, instead of crushing the text.
+
+## One search rule (18 December 2026)
+
+- The top search box searches the list on screen; on Home it searches all sources (opens `/workspace/search?q=`).
+- The side menu has a single Search (all sources). The extra Stalker "Search" item, which only redirected to
+  Movies, was removed. The command palette's "search this playlist" still opens Xtream advanced search, and
+  for Stalker it opens the Movies list, where the portal search lives.
