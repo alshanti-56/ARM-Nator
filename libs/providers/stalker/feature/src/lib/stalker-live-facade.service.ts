@@ -25,6 +25,9 @@ import { readStalkerDiscoveryLiveSelection } from "@arm-nator/shared/interfaces"
 import { createStalkerPlaybackRecoveryContext } from "./stalker-playback-recovery";
 import { stalkerRowArtwork, stalkerRowTitle } from "./stalker-artwork";
 
+/** Address state set by Home to open a Stalker channel on arrival. */
+const DISCOVERY_SELECTION_STATE = "openStalkerDiscoveryItem";
+
 /**
  * Connects Stalker live channels to the shared Live TV screen.
  *
@@ -112,27 +115,31 @@ export class StalkerLiveFacadeService implements PortalLiveFacade {
       }
       untracked(() => {
         this.pendingSelection.set(null);
+        clearDiscoverySelectionState();
         const channel = this.toChannel(selection.row);
         void this.playChannel(channel, this.channels(), false);
       });
     });
   }
 
-  initialize(categoryId: string | null): void {
+  initialize(
+    categoryId: string | null,
+    sourceId: string | null,
+    navigationState: Record<string, unknown> | null,
+  ): void {
     this.store.setSelectedContentType("itv");
     this.store.setSelectedCategory(
       categoryId && categoryId !== "*" ? categoryId : null,
     );
     this.store.preloadItvChannels();
     this.playbackError.set(null);
-    const playlistId = this.store.currentPlaylist()?._id ?? "";
-    const row = readStalkerDiscoveryLiveSelection(
-      window.history.state as Record<string, unknown> | null,
-      playlistId,
-    );
-    if (row) {
+    // Only a channel that belongs to the source in the address is opened.
+    const row = sourceId
+      ? readStalkerDiscoveryLiveSelection(navigationState, sourceId)
+      : null;
+    if (row && sourceId) {
       this.pendingSelection.set({
-        playlistId,
+        playlistId: sourceId,
         row: row as StalkerCatalogRow,
       });
     }
@@ -218,6 +225,19 @@ export class StalkerLiveFacadeService implements PortalLiveFacade {
       logo: stalkerRowArtwork(row, this.store.currentPlaylist()?.portalUrl),
       source: row,
     };
+  }
+}
+
+/** Forget the Home selection so returning to this screen does not replay it. */
+function clearDiscoverySelectionState(): void {
+  try {
+    const state = (window.history.state ?? {}) as Record<string, unknown>;
+    if (!(DISCOVERY_SELECTION_STATE in state)) return;
+    const nextState = { ...state };
+    delete nextState[DISCOVERY_SELECTION_STATE];
+    window.history.replaceState(nextState, document.title);
+  } catch {
+    // History state can be unavailable in restricted contexts.
   }
 }
 

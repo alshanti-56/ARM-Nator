@@ -38,7 +38,16 @@ export interface PortalLiveFacade {
     /** Separate remembered sort/view choices per source. */
     readonly storageKeyPrefix: string;
 
-    initialize(categoryId: string | null): void;
+    /**
+     * Called when the screen opens and after each navigation to it.
+     * `sourceId` is the source named in the address (its `:id`), and
+     * `navigationState` the state the navigation carried, if any.
+     */
+    initialize(
+        categoryId: string | null,
+        sourceId: string | null,
+        navigationState: Record<string, unknown> | null
+    ): void;
     play(channel: PortalLiveChannel, options: PortalLivePlayOptions): void;
     isFavorite(channel: PortalLiveChannel): boolean;
     toggleFavorite(channel: PortalLiveChannel): void;

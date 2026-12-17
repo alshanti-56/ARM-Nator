@@ -5,11 +5,6 @@ import { provideStalkerLiveFacade } from './stalker-live-facade.service';
 
 type ComponentLoader = NonNullable<Route['loadComponent']>;
 
-const loadStalkerLiveStreamLayoutComponent: ComponentLoader = () =>
-    import('./stalker-live-stream-layout/stalker-live-stream-layout.component').then(
-        (c) => c.StalkerLiveStreamLayoutComponent
-    );
-
 const loadCategoryContentViewComponent: ComponentLoader = () =>
     import('@arm-nator/providers/catalog/feature').then(
         (c) => c.CategoryContentViewComponent
@@ -67,13 +62,20 @@ export function createStalkerRoutes(): Route[] {
                 },
                 {
                     path: 'recently-added',
-                    data: { contentType: 'vod', recentlyAdded: true },
-                    loadComponent: loadStalkerLiveStreamLayoutComponent,
+                    data: { contentType: 'vod' },
+                    providers: provideStalkerCatalogFacade('vod', {
+                        newestFirstTitle: 'PORTALS.SIDEBAR.RECENTLY_ADDED',
+                    }),
+                    children: [
+                        { path: '', loadComponent: loadCategoryContentViewComponent },
+                        { path: ':categoryId/:vodId', loadComponent: loadStalkerContentDetailComponent },
+                    ],
                 },
                 {
+                    // Search results are the movie list filtered by the
+                    // portal; the search text travels in the address (?q=).
                     path: 'search',
-                    data: { contentType: 'vod', searchRoute: true },
-                    loadComponent: loadStalkerLiveStreamLayoutComponent,
+                    redirectTo: 'vod',
                 },
             ],
         },

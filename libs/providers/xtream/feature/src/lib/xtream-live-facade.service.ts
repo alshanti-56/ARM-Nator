@@ -97,19 +97,19 @@ export class XtreamLiveFacadeService implements PortalLiveFacade {
     });
   }
 
-  initialize(categoryId: string | null): void {
+  initialize(
+    categoryId: string | null,
+    _sourceId: string | null,
+    navigationState: Record<string, unknown> | null,
+  ): void {
     const numericCategory = Number(categoryId);
     if (categoryId && Number.isFinite(numericCategory)) {
       this.store.setSelectedCategory(numericCategory);
     }
-    const requested = Number(
-      (window.history.state as Record<string, unknown> | null)?.[
-        OPEN_LIVE_ITEM_STATE
-      ],
-    );
-    this.pendingOpenItemId.set(
-      Number.isFinite(requested) && requested > 0 ? requested : null,
-    );
+    const requested = Number(navigationState?.[OPEN_LIVE_ITEM_STATE]);
+    if (Number.isFinite(requested) && requested > 0) {
+      this.pendingOpenItemId.set(requested);
+    }
     this.loadFavorites();
   }
 

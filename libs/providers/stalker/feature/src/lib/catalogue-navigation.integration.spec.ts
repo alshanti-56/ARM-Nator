@@ -1,13 +1,11 @@
 import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, NavigationStart, Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { CategoryContentViewComponent } from '@arm-nator/providers/catalog/feature';
-import { CatalogueNavigationStateService, PORTAL_CATALOG_FACADE, PORTAL_PLAYER } from '@arm-nator/providers/shared/util';
-import { StalkerFavoritesService, StalkerStore } from '@arm-nator/providers/stalker/data-access';
+import { CatalogueNavigationStateService, PORTAL_CATALOG_FACADE } from '@arm-nator/providers/shared/util';
 import { UiPerformanceService } from '@arm-nator/services';
-import { StalkerLiveStreamLayoutComponent } from './stalker-live-stream-layout/stalker-live-stream-layout.component';
 
 const query = (value: Record<string, string>) => new BehaviorSubject(convertToParamMap(value));
 
@@ -51,48 +49,4 @@ describe('catalogue navigation render restoration', () => {
         expect(router.navigate).toHaveBeenCalledWith(['20', '2001'], expect.objectContaining({ state: { catalogueOrigin: router.url }, queryParamsHandling: 'preserve' }));
     });
 
-    it('retains the Stalker render window, sort, query and offset on a detail round trip', async () => {
-        const events = new Subject<unknown>();
-        const router = { url: '/workspace/stalker/source/vod/movies?q=Fixture', events, navigate: jest.fn().mockResolvedValue(true) };
-        const route = { data: new BehaviorSubject({ contentType: 'vod' }), paramMap: query({ categoryId: 'movies' }), queryParamMap: query({ q: 'Fixture' }), snapshot: { queryParamMap: convertToParamMap({ q: 'Fixture' }) }, parent: { snapshot: { paramMap: convertToParamMap({ id: 'source' }) } } };
-        const store = {
-            currentPlaylist: signal({ _id: 'source' }), getCategoryResource: signal([]), getPaginatedContent: signal([{ id: 'movie-A', name: 'Fixture', category_id: 'movies' }]),
-            isPaginatedContentLoading: signal(false), hasMoreContent: signal(false), totalContentItems: signal(1), loadError: signal(null), selectedCategoryId: signal('movies'),
-            setSelectedContentType: jest.fn(), setSelectedCategory: jest.fn(), preloadItvChannels: jest.fn(), preloadSelectedContent: jest.fn(), setSearchPhrase: jest.fn(), setSelectedItem: jest.fn(),
-        };
-        await TestBed.configureTestingModule({ imports: [StalkerLiveStreamLayoutComponent], providers: [
-            ...provideTranslateService(), { provide: Router, useValue: router }, { provide: ActivatedRoute, useValue: route },
-            { provide: StalkerStore, useValue: store }, { provide: PORTAL_PLAYER, useValue: {} }, { provide: StalkerFavoritesService, useValue: { isFavorite: () => false, toggle: jest.fn() } },
-        ] }).overrideComponent(StalkerLiveStreamLayoutComponent, { set: { template: '<div class="stalker-list"></div>', imports: [] } }).compileComponents();
-        const memory = TestBed.inject(CatalogueNavigationStateService).stalkerLists;
-        memory.save(router.url, { scrollTop: 410, visibleLimit: 150, viewMode: 'list', sortMode: 'name-desc' });
-        const fixture = TestBed.createComponent(StalkerLiveStreamLayoutComponent);
-        fixture.detectChanges();
-        const component = fixture.componentInstance;
-        expect([component.visibleLimit(), component.viewMode(), component.sortMode(), component.search()]).toEqual([150, 'list', 'name-desc', 'Fixture']);
-        expect(fixture.nativeElement.querySelector('.stalker-list').scrollTop).toBe(410);
-        fixture.nativeElement.querySelector('.stalker-list').scrollTop = 510;
-        events.next(new NavigationStart(2, '/workspace/stalker/source/vod/movies/movie-A'));
-        expect(memory.read(router.url)?.scrollTop).toBe(510);
-        await component.play({ id: 'movie-A', name: 'Fixture', category_id: 'movies' });
-        expect(router.navigate).toHaveBeenCalledWith(['/workspace/stalker', 'source', 'vod', 'movies', 'movie-A'], { queryParamsHandling: 'preserve', state: { catalogueOrigin: router.url } });
-    });
-});
-
-describe('discovery live navigation ownership',()=>{
- afterEach(()=>{jest.restoreAllMocks();TestBed.resetTestingModule();});
- it.each(['source','other'])('opens only a live selection owned by the route source (%s)',async selectedSource=>{
-  const row={id:'opaque-live',name:'Fixture channel',cmd:'ffmpeg http://fixture.invalid/live'};
-  const router={url:'/workspace/stalker/source/itv/20',events:new Subject<unknown>(),navigate:jest.fn(),currentNavigation:signal({extras:{state:{openStalkerDiscoveryItem:{playlistId:selectedSource,providerItemId:'opaque-live',row}}}})};
-  const route={data:new BehaviorSubject({contentType:'itv'}),paramMap:query({categoryId:'20'}),queryParamMap:query({}),snapshot:{queryParamMap:convertToParamMap({})},parent:{snapshot:{paramMap:convertToParamMap({id:'source'})}}};
-  const currentPlaylist=signal<{_id:string}|undefined>(undefined);
-  const store={currentPlaylist,getCategoryResource:signal([]),getPaginatedContent:signal([]),isPaginatedContentLoading:signal(false),hasMoreContent:signal(false),totalContentItems:signal(0),loadError:signal(null),selectedCategoryId:signal('20'),setSelectedContentType:jest.fn(),setSelectedCategory:jest.fn(),preloadItvChannels:jest.fn(),preloadSelectedContent:jest.fn(),setSearchPhrase:jest.fn(),setSelectedItem:jest.fn()};
-  const play=jest.spyOn(StalkerLiveStreamLayoutComponent.prototype,'play').mockResolvedValue(undefined);
-  await TestBed.configureTestingModule({imports:[StalkerLiveStreamLayoutComponent],providers:[...provideTranslateService(),{provide:Router,useValue:router},{provide:ActivatedRoute,useValue:route},{provide:StalkerStore,useValue:store},{provide:PORTAL_PLAYER,useValue:{}},{provide:StalkerFavoritesService,useValue:{isFavorite:()=>false,toggle:jest.fn()}}]}).overrideComponent(StalkerLiveStreamLayoutComponent,{set:{template:'',imports:[]}}).compileComponents();
-  const fixture=TestBed.createComponent(StalkerLiveStreamLayoutComponent);fixture.detectChanges();expect(play).not.toHaveBeenCalled();
-  currentPlaylist.set({_id:'source'});fixture.detectChanges();
-  expect(play).toHaveBeenCalledTimes(selectedSource==='source'?1:0);
-  if(selectedSource==='source')expect(play).toHaveBeenCalledWith(row);
-  fixture.detectChanges();expect(play).toHaveBeenCalledTimes(selectedSource==='source'?1:0);
- });
 });

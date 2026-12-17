@@ -44,6 +44,14 @@ const STALKER_SORT_MODES: readonly StalkerSortMode[] = [
 const isStalkerSortMode = (mode: string | null): mode is StalkerSortMode =>
   STALKER_SORT_MODES.includes(mode as StalkerSortMode);
 
+export interface StalkerCatalogOptions {
+  /**
+   * Show the whole catalogue newest first under this title (translation key),
+   * as the "Recently added" page does.
+   */
+  readonly newestFirstTitle?: string;
+}
+
 export interface StalkerCatalogCategory {
   id: string;
   name: string;
@@ -74,7 +82,7 @@ export class StalkerCatalogFacadeService implements PortalCatalogFacade<
 
   readonly provider = "stalker" as const;
   readonly pageSizeOptions = [RENDER_STEP] as const;
-  readonly availableSortModes = STALKER_SORT_MODES;
+  readonly availableSortModes: readonly StalkerSortMode[];
   readonly supportsRatingSort = false;
   readonly loadError = this.store.loadError;
   readonly limit = this.visibleLimit.asReadonly();
@@ -87,6 +95,12 @@ export class StalkerCatalogFacadeService implements PortalCatalogFacade<
 
   readonly selectedCategory = computed<StalkerCatalogCategory>(() => {
     const id = this.store.selectedCategoryId();
+    if (this.options.newestFirstTitle) {
+      return {
+        id: "*",
+        name: this.translate.instant(this.options.newestFirstTitle),
+      };
+    }
     if (!id || id === "*") {
       return { id: "*", name: this.allItemsLabel() };
     }
@@ -141,7 +155,14 @@ export class StalkerCatalogFacadeService implements PortalCatalogFacade<
     };
   });
 
-  constructor(private readonly type: StalkerCatalogContentType) {
+  constructor(
+    private readonly type: StalkerCatalogContentType,
+    private readonly options: StalkerCatalogOptions = {},
+  ) {
+    this.availableSortModes = options.newestFirstTitle
+      ? ["date-desc"]
+      : STALKER_SORT_MODES;
+
     // The portal resolves asynchronously when a workspace route opens; start
     // loading once its details are known, and again when the category changes.
     effect(() => {
@@ -182,7 +203,12 @@ export class StalkerCatalogFacadeService implements PortalCatalogFacade<
 
   initialize(categoryId?: string | null): void {
     const saved = localStorage.getItem(SORT_STORAGE_KEY);
-    if (isStalkerSortMode(saved)) this.sortMode.set(saved);
+    if (this.options.newestFirstTitle) {
+      this.sortMode.set("date-desc");
+      categoryId = null;
+    } else if (isStalkerSortMode(saved)) {
+      this.sortMode.set(saved);
+    }
     this.routeCategoryId = categoryId ?? null;
     this.store.setSelectedContentType(this.type);
     this.store.setSelectedCategory(
@@ -221,7 +247,12 @@ export class StalkerCatalogFacadeService implements PortalCatalogFacade<
   }
 
   setContentSortMode(mode: PortalCatalogSortMode): void {
-    if (!isStalkerSortMode(mode)) return;
+    if (
+      !isStalkerSortMode(mode) ||
+      !this.availableSortModes.includes(mode)
+    ) {
+      return;
+    }
     this.sortMode.set(mode);
     localStorage.setItem(SORT_STORAGE_KEY, mode);
   }
@@ -276,11 +307,12 @@ export class StalkerCatalogFacadeService implements PortalCatalogFacade<
 
 export function provideStalkerCatalogFacade(
   type: StalkerCatalogContentType,
+  options: StalkerCatalogOptions = {},
 ): Provider[] {
   return [
     {
       provide: StalkerCatalogFacadeService,
-      useFactory: () => new StalkerCatalogFacadeService(type),
+      useFactory: () => new StalkerCatalogFacadeService(type, options),
     },
     { provide: PORTAL_CATALOG_FACADE, useExisting: StalkerCatalogFacadeService },
   ];

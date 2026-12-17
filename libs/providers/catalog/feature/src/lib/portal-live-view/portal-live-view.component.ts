@@ -134,7 +134,13 @@ export class PortalLiveViewComponent {
 
   constructor() {
     const initialize = () =>
-      this.live.initialize(this.route.snapshot.paramMap.get("categoryId"));
+      this.live.initialize(
+        this.route.snapshot.paramMap.get("categoryId"),
+        this.sourceId(),
+        (this.router.currentNavigation()?.extras.state ??
+          window.history.state ??
+          null) as Record<string, unknown> | null,
+      );
     initialize();
     // The screen is reused when only the category or the address state
     // changes (for example, opening a channel from Home).
@@ -161,6 +167,15 @@ export class PortalLiveViewComponent {
       );
       if (index >= 0) viewport.scrollToIndex(index, "smooth");
     });
+  }
+
+  /** The source named in the address, e.g. /workspace/stalker/:id/itv. */
+  private sourceId(): string | null {
+    for (const route of [...this.route.pathFromRoot].reverse()) {
+      const id = route.snapshot.paramMap.get("id");
+      if (id) return id;
+    }
+    return null;
   }
 
   setSortMode(mode: PortalChannelSortMode): void {
