@@ -26,6 +26,8 @@ export class SourcePlaybackSchedulerService {
   private readonly settings = inject(SettingsStore);
   private readonly sources = inject(Store).selectSignal(selectAllPlaylistsMeta);
   private readonly wake = signal(0);
+  /** True while a laptop runs on battery; checks pause until it is plugged in. */
+  private readonly onBattery = signal(false);
   private timer: ReturnType<typeof setTimeout> | undefined;
   private idleSince: number | null = null;
   private last: string | null = null;
@@ -33,6 +35,7 @@ export class SourcePlaybackSchedulerService {
   start(): () => void {
     if (this.stop) return this.stop;
     if (!this.checks.available()) return () => undefined;
+    this.watchPower();
     const sourceEffect = effect(() => {
       const sources = this.sources();
       this.checks.setSources(sources);
@@ -58,8 +61,11 @@ export class SourcePlaybackSchedulerService {
           : [];
       });
       untracked(() => this.checks.retainKeys(keys));
-      // Off in Settings: run nothing in the background.
-      if (this.settings.backgroundSourceChecks?.() === false) {
+      // Off in Settings, or unplugged laptop: run nothing in the background.
+      if (
+        this.settings.backgroundSourceChecks?.() === false ||
+        this.onBattery()
+      ) {
         this.idleSince = null;
         return;
       }
@@ -152,6 +158,22 @@ export class SourcePlaybackSchedulerService {
       this.stop = null;
     };
     return this.stop;
+  }
+  private watchPower(): void {
+    const nav = navigator as Navigator & {
+      getBattery?: () => Promise<{
+        charging: boolean;
+        addEventListener(type: "chargingchange", listener: () => void): void;
+      }>;
+    };
+    void nav
+      .getBattery?.()
+      .then((battery) => {
+        const update = () => this.onBattery.set(!battery.charging);
+        update();
+        battery.addEventListener("chargingchange", update);
+      })
+      .catch(() => undefined);
   }
   constructor() {
     inject(DestroyRef).onDestroy(() => this.stop?.());

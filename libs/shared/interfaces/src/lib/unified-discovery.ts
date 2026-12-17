@@ -54,6 +54,18 @@ export interface DiscoveryRanking {
   successfulAt?: Readonly<Record<string, number>>;
   language?: string;
   sourceOrder?: readonly string[];
+  /**
+   * What source checks and real viewing learned about each source, keyed by
+   * `${playlistId}:${contentType}`. Missing means untested.
+   */
+  sourceHealth?: Readonly<Record<string, DiscoverySourceHealth>>;
+}
+export type DiscoverySourceHealth = "working" | "untested" | "unstable" | "failed";
+export function discoverySourceHealthKey(
+  playlistId: string,
+  contentType: DiscoveryVersion["contentType"],
+): string {
+  return `${playlistId}:${contentType}`;
 }
 
 function discoveryWorkTitleKey(work: WorkDescriptor): string | null {
@@ -237,9 +249,21 @@ export function rankDiscoveryVersions(
   };
   const success = (v: DiscoveryVersion) =>
     ranking.successfulAt?.[catalogueIdentityKey(v.identity)] ?? 0;
+  const health = (v: DiscoveryVersion) =>
+    ranking.sourceHealth?.[
+      discoverySourceHealthKey(v.identity.playlistId, v.contentType)
+    ] ?? "untested";
+  // A source that is failing right now goes last, even above a title that
+  // once played from it; otherwise working sources beat untested and
+  // unstable ones before language and picture quality are compared.
+  const failing = (v: DiscoveryVersion) => Number(health(v) === "failed");
+  const tier = (v: DiscoveryVersion) =>
+    ({ working: 0, untested: 1, unstable: 2, failed: 3 })[health(v)];
   return [...versions].sort(
     (a, b) =>
+      failing(a) - failing(b) ||
       success(b) - success(a) ||
+      tier(a) - tier(b) ||
       Number(compatible(b)) - Number(compatible(a)) ||
       (b.resolution ?? 0) - (a.resolution ?? 0) ||
       sourceRank(a) - sourceRank(b) ||

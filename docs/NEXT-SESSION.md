@@ -188,3 +188,13 @@ their original locations.
 - A category that fails 3 background checks in a row (`SOURCE_PLAYBACK_POLICY.maxBackgroundFailures`) is not
   retried in the background. Watching from that source resets the count, so it comes back on its own.
 - Settings tick boxes stay on the same line as their text (`.setting-item__toggle` is `flex: 0 0 auto`).
+
+## Auto uses what source checks learn (18 December 2026)
+
+- Before this, background check results only showed as badges on the Sources screen; Auto ignored them.
+- `rankDiscoveryVersions` now takes `sourceHealth` (`working` / `untested` / `unstable` / `failed`, keyed by
+  `playlistId:contentType`). Order: failing sources last, then a title that played before, then working >
+  untested > unstable, then language, resolution and source order. Results older than 7 days count as untested;
+  "mixed" stays neutral. Built in `AppPortalDiscoveryService.ranking()` from `SourcePlaybackStoreService`.
+- Background checks also pause while a laptop is on battery (`navigator.getBattery()`).
+- Checked on screen: "Warrior" moved from 5gtv.online (movies check failed) to vipxtv.net (movies verified).

@@ -251,7 +251,7 @@
         "STARTUP_BEHAVIOR_FIRST_VIEW": "First available view",
         "STARTUP_BEHAVIOR_RESTORE_LAST_VIEW": "Restore last view",
         "SHOW_CAPTIONS_DESCRIPTION": "Show or hide subtitles by default",
-        "BACKGROUND_SOURCE_CHECKS_DESCRIPTION": "While nothing is playing, quietly play short samples to learn which sources work. A source that fails 3 checks in a row is left alone until you watch from it.",
+        "BACKGROUND_SOURCE_CHECKS_DESCRIPTION": "While nothing is playing and the Mac is plugged in, quietly play short samples to learn which sources work, so Auto opens a copy that plays. A source that fails 3 checks in a row is left alone until you watch from it.",
         "SHOW_EXTERNAL_PLAYBACK_BAR": "Show now playing footer",
         "SHOW_EXTERNAL_PLAYBACK_BAR_DESCRIPTION": "Keep the external-player status bar visible at the bottom of the workspace on desktop.",
         "STRIP_COUNTRY_PREFIX": "Strip country prefixes from channel names",

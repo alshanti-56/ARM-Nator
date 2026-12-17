@@ -1,9 +1,15 @@
 import { inject, Injectable } from "@angular/core";
 import { firstValueFrom } from "rxjs";
-import { PlaybackPositionService, PlaylistsService } from "@arm-nator/services";
+import {
+  PlaybackPositionService,
+  PlaylistsService,
+  SourcePlaybackStoreService,
+} from "@arm-nator/services";
 import { StalkerSessionService } from "@arm-nator/providers/stalker/data-access";
 import {
   catalogueIdentityKey,
+  discoverySourceHealthKey,
+  SOURCE_PLAYBACK_POLICY,
   playbackDiscoveryVersion,
   matchingPlaybackVersions,
   xtreamDiscoveryVersion,
@@ -11,6 +17,8 @@ import {
   trustedWorkIds,
 } from "@arm-nator/shared/interfaces";
 import type {
+  DiscoverySourceHealth,
+  SourcePlaybackCategory,
   DiscoveryRanking,
   ResolvedPortalPlayback,
   GlobalSearchResult,
@@ -29,6 +37,7 @@ export class AppPortalDiscoveryService implements PortalDiscoveryAdapter {
   private readonly playlists = inject(PlaylistsService);
   private readonly session = inject(StalkerSessionService);
   private readonly positions = inject(PlaybackPositionService);
+  private readonly sourceEvidence = inject(SourcePlaybackStoreService);
   private readonly versionsCacheKey = "discovery.known-versions.v1";
   private cachedVersions: Promise<DiscoveryVersion[]> | null = null;
   private versionWrites: Promise<void> = Promise.resolve();
@@ -308,6 +317,37 @@ export class AppPortalDiscoveryService implements PortalDiscoveryAdapter {
       sourceOrder: this.ordered(rows).map((row) => row._id),
       successfulAt,
       language: preferences?.audio?.language,
+      sourceHealth: this.sourceHealth(),
     };
+  }
+  /** What source checks and real viewing learned, for choosing a working copy. */
+  private sourceHealth(): Record<string, DiscoverySourceHealth> {
+    const contentTypes: Record<
+      SourcePlaybackCategory,
+      DiscoveryVersion["contentType"]
+    > = { movies: "movie", series: "series", live: "live" };
+    const now = Date.now();
+    const health: Record<string, DiscoverySourceHealth> = {};
+    for (const [sourceId, summaries] of this.sourceEvidence.summaries()) {
+      for (const summary of summaries) {
+        const latestAt = summary.latest?.completedAt ?? 0;
+        // Old results say little about today; treat them as untested.
+        const recent =
+          latestAt > 0 && now - latestAt <= SOURCE_PLAYBACK_POLICY.unstableWindowMs;
+        const value: DiscoverySourceHealth = !recent
+          ? "untested"
+          : summary.result === "verified"
+            ? "working"
+            : summary.result === "failed"
+              ? "failed"
+              : summary.result === "unstable"
+                ? "unstable"
+                : "untested"; // "mixed": some items play, so stay neutral
+        health[
+          discoverySourceHealthKey(sourceId, contentTypes[summary.key.category])
+        ] = value;
+      }
+    }
+    return health;
   }
 }

@@ -4,7 +4,35 @@ import {
   groupDiscoveryVersions,
   rankDiscoveryVersions,
 } from "./unified-discovery";
+test("discovery ranking prefers sources that source checks found working", () => {
+  const hd = version("hd", { resolution: 1080 }),
+    uhd = version("uhd", { resolution: 2160 }),
+    keyOf = (v: DiscoveryVersion) => catalogueIdentityKey(v.identity);
+  // A failing 4K source loses to a working HD one.
+  assert.equal(
+    rankDiscoveryVersions([uhd, hd], {
+      sourceHealth: { "uhd:movie": "failed", "hd:movie": "working" },
+    })[0],
+    hd,
+  );
+  // Failing beats an older personal success on that source.
+  assert.equal(
+    rankDiscoveryVersions([uhd, hd], {
+      successfulAt: { [keyOf(uhd)]: 5 },
+      sourceHealth: { "uhd:movie": "failed" },
+    })[0],
+    hd,
+  );
+  // Working beats untested before picture quality.
+  assert.equal(
+    rankDiscoveryVersions([uhd, hd], { sourceHealth: { "hd:movie": "working" } })[0],
+    hd,
+  );
+  // With no health known, quality still decides.
+  assert.equal(rankDiscoveryVersions([hd, uhd], {})[0], uhd);
+});
 import type { DiscoveryVersion } from "./unified-discovery";
+import { catalogueIdentityKey } from "./viewing-continuity";
 const version = (
   id: string,
   extra: Partial<DiscoveryVersion> = {},
