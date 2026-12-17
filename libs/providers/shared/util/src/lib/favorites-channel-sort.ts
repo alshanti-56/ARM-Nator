@@ -1,3 +1,4 @@
+import { appPreferences } from "@arm-nator/shared/interfaces";
 const FAVORITES_SORT_COLLATOR = new Intl.Collator(undefined, {
     numeric: true,
     sensitivity: 'base',
@@ -30,7 +31,7 @@ export function restoreFavoritesChannelSortMode(
     storageKey: string = FAVORITES_CHANNEL_SORT_STORAGE_KEY,
     fallback: FavoritesChannelSortMode = DEFAULT_FAVORITES_CHANNEL_SORT_MODE
 ): FavoritesChannelSortMode {
-    const storedValue = localStorage.getItem(storageKey);
+    const storedValue = appPreferences.getItem(storageKey);
     return isFavoritesChannelSortMode(storedValue) ? storedValue : fallback;
 }
 
@@ -38,7 +39,7 @@ export function persistFavoritesChannelSortMode(
     mode: FavoritesChannelSortMode,
     storageKey: string = FAVORITES_CHANNEL_SORT_STORAGE_KEY
 ): void {
-    localStorage.setItem(storageKey, mode);
+    appPreferences.setItem(storageKey, mode);
 }
 
 export function getFavoritesChannelSortModeTranslationKey(

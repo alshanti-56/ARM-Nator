@@ -3,6 +3,7 @@ import {
     XtreamLiveStream,
     XtreamSerieItem,
     XtreamVodStream,
+  appPreferences
 } from '@arm-nator/shared/interfaces';
 import {
     DbCategoryType,
@@ -23,7 +24,7 @@ export const hasCancelledPlaylistInitializationLock = (
 ): boolean => {
     try {
         return (
-            localStorage.getItem(
+            appPreferences.getItem(
                 cancelledPlaylistInitializationLockKey(playlistId)
             ) === 'true'
         );
@@ -34,7 +35,7 @@ export const hasCancelledPlaylistInitializationLock = (
 
 export const setCancelledPlaylistInitializationLock = (playlistId: string): void => {
     try {
-        localStorage.setItem(
+        appPreferences.setItem(
             cancelledPlaylistInitializationLockKey(playlistId),
             'true'
         );
@@ -45,7 +46,7 @@ export const setCancelledPlaylistInitializationLock = (playlistId: string): void
 
 export const clearCancelledPlaylistInitializationLock = (playlistId: string): void => {
     try {
-        localStorage.removeItem(
+        appPreferences.removeItem(
             cancelledPlaylistInitializationLockKey(playlistId)
         );
     } catch {

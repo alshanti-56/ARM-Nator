@@ -1,8 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { StorageMap } from '@ngx-pwa/local-storage';
-import { catchError, map, Observable } from 'rxjs';
-import { STORE_KEY, Theme } from '@arm-nator/shared/interfaces';
+import { catchError, map, Observable, of } from 'rxjs';
+import { appPreferences, STORE_KEY, Theme } from '@arm-nator/shared/interfaces';
 
 const PRERELEASE_KEYWORDS = [
     'beta',
@@ -64,7 +63,6 @@ function compareVersions(a: ParsedVersion, b: ParsedVersion): number {
 })
 export class SettingsService {
     private http = inject(HttpClient);
-    private storage = inject(StorageMap);
     private readonly systemThemeMediaQuery =
         typeof window !== 'undefined' && 'matchMedia' in window
             ? window.matchMedia('(prefers-color-scheme: dark)')
@@ -151,7 +149,7 @@ export class SettingsService {
      * @returns returns the value of the given key
      */
     getValueFromLocalStorage<T = unknown>(key: STORE_KEY): Observable<T> {
-        return this.storage.get(key) as Observable<T>;
+        return of(appPreferences.getJson<T>(key) as T);
     }
 
     /**
@@ -165,11 +163,10 @@ export class SettingsService {
         value: unknown,
         withCallback = false
     ): Observable<unknown> | void {
+        appPreferences.setJson(key, value);
         if (withCallback) {
-            return this.storage.set(key, value);
+            return of(undefined);
         }
-
-        this.storage.set(key, value).subscribe();
     }
 
     /**

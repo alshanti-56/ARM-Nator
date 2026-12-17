@@ -1,7 +1,5 @@
 import { signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { StorageMap } from "@ngx-pwa/local-storage";
-import { of } from "rxjs";
 import { RuntimeCapabilitiesService, SettingsStore } from "@arm-nator/services";
 import type { ResolvedPortalPlayback } from "@arm-nator/shared/interfaces";
 import { WorkspacePlayerStateService } from "../workspace-player/workspace-player-state.service";
@@ -15,7 +13,6 @@ function mountView(playback: ResolvedPortalPlayback, setUserAgent: jest.Mock) {
   TestBed.configureTestingModule({
     imports: [WebPlayerViewComponent],
     providers: [
-      { provide: StorageMap, useValue: { get: () => of(undefined) } },
       { provide: RuntimeCapabilitiesService, useValue: {} },
       { provide: SettingsStore, useValue: {} },
       {

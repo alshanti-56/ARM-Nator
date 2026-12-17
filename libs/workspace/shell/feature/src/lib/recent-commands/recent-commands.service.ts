@@ -1,7 +1,5 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
-import { StorageMap } from '@ngx-pwa/local-storage';
-import { firstValueFrom } from 'rxjs';
-import { STORE_KEY } from '@arm-nator/shared/interfaces';
+import { Injectable, computed, signal } from '@angular/core';
+import { appPreferences, STORE_KEY } from '@arm-nator/shared/interfaces';
 
 export interface RecentCommandEntry {
     id: string;
@@ -12,7 +10,6 @@ export const MAX_RECENT_COMMANDS = 5;
 
 @Injectable({ providedIn: 'root' })
 export class RecentCommandsService {
-    private readonly storage = inject(StorageMap);
     private readonly _entries = signal<readonly RecentCommandEntry[]>([]);
 
     readonly entries = computed(() => this._entries());
@@ -47,9 +44,7 @@ export class RecentCommandsService {
 
     private async loadFromStorage(): Promise<void> {
         try {
-            const raw = await firstValueFrom(
-                this.storage.get(STORE_KEY.RecentCommands)
-            );
+            const raw = appPreferences.getJson(STORE_KEY.RecentCommands);
             const parsed = this.parseStored(raw);
             if (parsed.length > 0) {
                 this._entries.set(parsed);
@@ -63,9 +58,7 @@ export class RecentCommandsService {
         entries: readonly RecentCommandEntry[]
     ): Promise<void> {
         try {
-            await firstValueFrom(
-                this.storage.set(STORE_KEY.RecentCommands, entries)
-            );
+            appPreferences.setJson(STORE_KEY.RecentCommands, entries);
         } catch (error) {
             console.error('Failed to persist recent commands:', error);
         }

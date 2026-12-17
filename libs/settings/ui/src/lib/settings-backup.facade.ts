@@ -84,6 +84,10 @@ export class SettingsBackupFacade {
 
         onImported();
         this.settingsSnackbar.open(this.buildBackupImportSummary(summary));
+        if (summary.preferencesRestored) {
+          // Restored settings and view choices take effect after a fresh start.
+          setTimeout(() => location.reload(), 2500);
+        }
 
         if (summary.errors.length > 0) {
           console.error(
@@ -107,6 +111,9 @@ export class SettingsBackupFacade {
   private buildBackupImportSummary(
     summary: PlaylistBackupImportSummary,
   ): string {
-    return `Backup import finished: ${summary.imported} imported, ${summary.merged} merged, ${summary.skipped} skipped, ${summary.failed} failed.`;
+    const preferences = summary.preferencesRestored
+      ? ` Settings restored; reloading…`
+      : "";
+    return `Backup import finished: ${summary.imported} imported, ${summary.merged} merged, ${summary.skipped} skipped, ${summary.failed} failed.${preferences}`;
   }
 }

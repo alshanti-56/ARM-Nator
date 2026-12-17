@@ -1,3 +1,4 @@
+import { appPreferences } from "@arm-nator/shared/interfaces";
 import { signal } from '@angular/core';
 import {
     persistVolume,
@@ -72,7 +73,7 @@ export class ControlsVolume {
             return;
         }
         this.initializedControllers.add(controller);
-        if (localStorage.getItem('volume') !== null) {
+        if (appPreferences.getItem('volume') !== null) {
             this.deps.apply(this.value());
             this.pendingInitialSnapshots.set(controller, snapshot);
         } else {

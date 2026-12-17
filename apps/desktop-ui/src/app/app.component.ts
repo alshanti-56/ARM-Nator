@@ -14,6 +14,7 @@ import {
     Settings,
     STORE_KEY,
     Theme,
+  appPreferences
 } from '@arm-nator/shared/interfaces';
 import { SettingsService } from '@arm-nator/settings/data-access';
 import { isTypingInInput } from '@arm-nator/providers/shared/util';
@@ -83,7 +84,7 @@ export class AppComponent implements OnInit {
                     // getInitialLanguage() and avoid the English-then-localized
                     // flash for non-English users.
                     try {
-                        localStorage.setItem(
+                        appPreferences.setItem(
                             'arm-nator:preferred-language',
                             resolvedLang
                         );

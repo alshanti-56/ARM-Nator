@@ -1,3 +1,4 @@
+import { appPreferences } from "@arm-nator/shared/interfaces";
 import { ScrollingModule, CdkVirtualScrollViewport } from "@angular/cdk/scrolling";
 import {
   ChangeDetectionStrategy,
@@ -87,7 +88,7 @@ export class PortalLiveViewComponent {
     restorePortalChannelSortMode(this.sortStorageKey),
   );
   readonly viewMode = signal<LiveViewMode>(
-    localStorage.getItem(this.viewStorageKey) === "list" ? "list" : "grid",
+    appPreferences.getItem(this.viewStorageKey) === "list" ? "list" : "grid",
   );
   readonly gridLimit = signal(GRID_RENDER_STEP);
   readonly sortLabel = computed(() =>
@@ -185,7 +186,7 @@ export class PortalLiveViewComponent {
 
   setViewMode(mode: LiveViewMode): void {
     this.viewMode.set(mode);
-    localStorage.setItem(this.viewStorageKey, mode);
+    appPreferences.setItem(this.viewStorageKey, mode);
   }
 
   play(

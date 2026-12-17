@@ -1,3 +1,4 @@
+import { appPreferences } from "@arm-nator/shared/interfaces";
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -73,6 +74,6 @@ export class ExternalPlayerInfoDialogComponent {
     }
 
     setVisibility(value: boolean) {
-        localStorage.setItem('hideExternalInfoDialog', value.toString());
+        appPreferences.setItem('hideExternalInfoDialog', value.toString());
     }
 }

@@ -1,3 +1,4 @@
+import { appPreferences } from "@arm-nator/shared/interfaces";
 const CHANNEL_LIST_SORT_COLLATOR = new Intl.Collator(undefined, {
   numeric: true,
   sensitivity: "base",
@@ -15,7 +16,7 @@ export function restorePlaylistChannelSortMode(
   storageKey: string,
   fallback: PlaylistChannelSortMode = "server",
 ): PlaylistChannelSortMode {
-  const storedValue = localStorage.getItem(storageKey);
+  const storedValue = appPreferences.getItem(storageKey);
   return isPlaylistChannelSortMode(storedValue) ? storedValue : fallback;
 }
 
@@ -23,7 +24,7 @@ export function persistPlaylistChannelSortMode(
   storageKey: string,
   mode: PlaylistChannelSortMode,
 ): void {
-  localStorage.setItem(storageKey, mode);
+  appPreferences.setItem(storageKey, mode);
 }
 
 export function getPlaylistChannelSortModeLabel(

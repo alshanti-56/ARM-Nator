@@ -10,7 +10,6 @@ export * from "./lib/electron-api.interface";
 export * from "./lib/external-player-arguments.utils";
 export * from "./lib/external-player-session.interface";
 export * from "./lib/global-search-result.interface";
-export * from "./lib/indexed-db.config";
 export * from "./lib/ipc-command.class";
 export * from "./lib/ipc-commands";
 export * from "./lib/language.enum";
@@ -103,3 +102,4 @@ export * from "./lib/source-retry-after";
 export * from "./lib/source-sample-cursor";
 
 export * from "./lib/content-metadata-sources";
+export * from "./lib/app-preferences";

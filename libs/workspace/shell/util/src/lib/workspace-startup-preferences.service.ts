@@ -3,6 +3,7 @@ import { firstValueFrom } from 'rxjs';
 import { PlaylistsService, SettingsStore } from '@arm-nator/services';
 import {
     StartupBehavior,
+  appPreferences
 } from '@arm-nator/shared/interfaces';
 import { parseWorkspaceShellRoute } from './navigation/workspace-shell-route.utils';
 
@@ -59,7 +60,7 @@ export class WorkspaceStartupPreferencesService {
         }
 
         try {
-            localStorage.setItem(
+            appPreferences.setItem(
                 LAST_RESTORABLE_ROUTE_STORAGE_KEY,
                 canonicalPath
             );
@@ -140,7 +141,7 @@ export class WorkspaceStartupPreferencesService {
 
     private readLastRestorablePath(): string | null {
         try {
-            const value = localStorage.getItem(
+            const value = appPreferences.getItem(
                 LAST_RESTORABLE_ROUTE_STORAGE_KEY
             );
             return value && value.trim().length > 0 ? value : null;

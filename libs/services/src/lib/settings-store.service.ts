@@ -1,4 +1,3 @@
-import { inject } from "@angular/core";
 import {
   patchState,
   signalStore,
@@ -6,8 +5,7 @@ import {
   withMethods,
   withState,
 } from "@ngrx/signals";
-import { StorageMap } from "@ngx-pwa/local-storage";
-import { firstValueFrom } from "rxjs";import { DEFAULT_DASHBOARD_RAILS_SETTINGS, DEFAULT_DIRECT_PLAY_PREFERENCES, DEFAULT_TMDB_SETTINGS, ElectronBridgeTrustOptions, Language, Settings, StartupBehavior, STORE_KEY, StreamFormat, Theme, VideoPlayer, normalizeDashboardRailsSettings, normalizeDirectPlayPreferences, normalizeMediaCompanionSettings, normalizeVideoPlayer } from "@arm-nator/shared/interfaces";
+import { appPreferences, DEFAULT_DASHBOARD_RAILS_SETTINGS, DEFAULT_DIRECT_PLAY_PREFERENCES, DEFAULT_TMDB_SETTINGS, ElectronBridgeTrustOptions, Language, Settings, StartupBehavior, STORE_KEY, StreamFormat, Theme, VideoPlayer, normalizeDashboardRailsSettings, normalizeDirectPlayPreferences, normalizeMediaCompanionSettings, normalizeVideoPlayer } from "@arm-nator/shared/interfaces";
 
 import { isInlinePlayer } from "@arm-nator/player/core";
 
@@ -83,7 +81,7 @@ function scheduleEmbeddedMpvPrepare(): void {
 export const SettingsStore = signalStore(
   { providedIn: "root" },
   withState<Settings>(DEFAULT_SETTINGS),
-  withMethods((store, storage = inject(StorageMap)) => {
+  withMethods((store) => {
     let settingsLoadPromise: Promise<void> | undefined;
 
     return {
@@ -93,7 +91,7 @@ export const SettingsStore = signalStore(
         }
 
         settingsLoadPromise = (async () => {
-          const stored = await firstValueFrom(storage.get(STORE_KEY.Settings));
+          const stored = appPreferences.getJson<Partial<Settings>>(STORE_KEY.Settings);
           if (stored) {
             const storedSettings = stored as Partial<Settings>;
             patchState(store, {
@@ -150,9 +148,7 @@ export const SettingsStore = signalStore(
         // Save the complete settings object, not just the partial update
         const completeSettings = this.getSettings();
         try {
-          await firstValueFrom(
-            storage.set(STORE_KEY.Settings, completeSettings),
-          );
+          appPreferences.setJson(STORE_KEY.Settings, completeSettings);
           if (
             completeSettings.livePlayer === VideoPlayer.EmbeddedMpv ||
             completeSettings.vodPlayer === VideoPlayer.EmbeddedMpv

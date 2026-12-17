@@ -363,6 +363,8 @@ export interface ElectronBridgeApi extends ElectronBridgeKsPlayerMetalApi {
     dbSetContentBackdropIfMissing: (contentId: number, backdropUrl?: string) => Promise<ElectronBridgeResult>;
     dbGetAppState: (key: string) => Promise<string | null>;
     dbSetAppState: (key: string, value: string) => Promise<ElectronBridgeResult>;
+    dbGetAppStateByPrefix?: (prefix: string) => Promise<{ key: string; value: string }[]>;
+    dbDeleteAppState?: (key: string) => Promise<ElectronBridgeResult>;
     dbGetTmdbMetadata: (mediaType: TmdbCacheMediaType, lookupKey: string, language: string) => Promise<TmdbCacheEntry | null>;
     dbSetTmdbMetadata: (entry: TmdbCacheEntry) => Promise<ElectronBridgeResult>;
     /** Row count + payload bytes for the settings cache panel */

@@ -8,7 +8,7 @@ import {
     isWindowTraceEnabled,
     trace,
 } from './services/debug-trace';
-import { store, WINDOW_BOUNDS } from './services/store.service';
+import { loadMainPreferences, store, WINDOW_BOUNDS } from './services/store.service';
 import { recordStartupMilestone } from './services/startup-performance.service';
 import { PlaybackExitCoordinator } from './services/playback-exit-coordinator';
 import { isPlaybackQuitAuthorized, requestRendererPlaybackFlush } from './services/playback-exit-flush.service';
@@ -227,10 +227,14 @@ export default class App {
         // initialization and is ready to create browser windows.
         // Some APIs can only be used after this event occurs.
         if (rendererAppName) {
-            App.initMainWindow();
-            if (App.rendererLoadingEnabled) {
-                App.startMainWindowLoad();
-            }
+            // Saved window size and player choices come from the database.
+            void loadMainPreferences().then(() => {
+                if (App.mainWindow) return;
+                App.initMainWindow();
+                if (App.rendererLoadingEnabled) {
+                    App.startMainWindowLoad();
+                }
+            });
         }
     }
 
@@ -285,6 +289,13 @@ export default class App {
         });
         App.mainWindow.setMenu(null);
         const mainWindow = App.mainWindow;
+        // Save size and position as they change, so a quit never loses them.
+        const saveBounds = () => {
+            if (!mainWindow.isDestroyed() && !mainWindow.isFullScreen())
+                store.set(WINDOW_BOUNDS, mainWindow.getNormalBounds());
+        };
+        mainWindow.on('resized', saveBounds);
+        mainWindow.on('moved', saveBounds);
         if (compositionEnabled) browserGuestRegistry.bind(mainWindow);
         mainWindow.webContents.on('before-input-event', (_event, input) => {
             // Native menu accelerators otherwise run before renderer handlers,

@@ -198,3 +198,19 @@ their original locations.
   "mixed" stays neutral. Built in `AppPortalDiscoveryService.ranking()` from `SourcePlaybackStoreService`.
 - Background checks also pause while a laptop is on battery (`navigator.getBattery()`).
 - Checked on screen: "Warrior" moved from 5gtv.online (movies check failed) to vipxtv.net (movies verified).
+
+## One place for saved preferences (18 December 2026)
+
+- Everything that used browser memory (`localStorage`), the `@ngx-pwa/local-storage` settings library, the old
+  `ngx-indexed-db` playlist store and the Electron `electron-conf` file now lives in the SQLite `app_state` table.
+  Renderer keys are `pref:<old key>`, main-process keys are `main:<KEY>`.
+- Renderer: `appPreferences` in `libs/shared/interfaces/src/lib/app-preferences.ts` (same getItem/setItem/removeItem
+  shape, plus getJson/setJson/entries). `loadAppPreferences()` runs in `apps/desktop-ui/src/main.ts` before
+  bootstrap and moves old browser data once (flag `preferences-moved-to-database-v1`), then clears it.
+  Without the Electron bridge (tests) it falls back to browser storage.
+- Main: `store` in `apps/electron-backend/src/app/services/store.service.ts` keeps the old get/set shape;
+  `loadMainPreferences()` runs before the window opens; the old `config.json` is renamed `config.json.moved-to-database`.
+  Window size is saved on resize/move, so quitting never loses it.
+- Backups now include `preferences`; importing one restores them and reloads the app.
+- Never use `localStorage` directly in new code; use `appPreferences`.
+- Checked on the real install: settings, window size, last source, sort modes and player memory all came across.

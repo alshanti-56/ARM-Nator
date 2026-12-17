@@ -29,6 +29,7 @@ import {
     PlaybackPositionData,
     XtreamSerieEpisode,
     XtreamSerieEpisodeInfo,
+  appPreferences
 } from '@arm-nator/shared/interfaces';
 import { ProgressCapsuleComponent } from '../progress-capsule/progress-capsule.component';
 import {
@@ -188,7 +189,7 @@ export class SeasonContainerComponent implements OnInit {
     }
 
     ngOnInit() {
-        const savedMode = localStorage.getItem(
+        const savedMode = appPreferences.getItem(
             EPISODE_VIEW_MODE_KEY
         ) as EpisodeViewMode;
         if (savedMode === 'grid' || savedMode === 'list') {
@@ -198,7 +199,7 @@ export class SeasonContainerComponent implements OnInit {
 
     setViewMode(mode: EpisodeViewMode) {
         this.viewMode.set(mode);
-        localStorage.setItem(EPISODE_VIEW_MODE_KEY, mode);
+        appPreferences.setItem(EPISODE_VIEW_MODE_KEY, mode);
     }
 
     hasSeasons(): boolean {

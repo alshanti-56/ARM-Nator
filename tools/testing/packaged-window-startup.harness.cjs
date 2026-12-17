@@ -24,11 +24,13 @@ Module._load = function(request, parent, isMain) {
 const App = require(process.argv[2]).default;
 Module._load = original;
 App.main(fakeElectron.app, fakeElectron.BrowserWindow);
-webHandlers['before-input-event']({}, { type: 'keyDown', key: 'r', meta: true });
-webHandlers['before-input-event']({}, { type: 'keyUp', key: 'r', meta: true });
-webHandlers['before-input-event']({}, { type: 'keyDown', key: 'c', meta: true });
-assert.deepEqual(ignoredMenus, [true, false, false]);
 (async () => {
+    // The window opens once saved preferences have loaded.
+    await new Promise(resolve => setTimeout(resolve, 0));
+    webHandlers['before-input-event']({}, { type: 'keyDown', key: 'r', meta: true });
+    webHandlers['before-input-event']({}, { type: 'keyUp', key: 'r', meta: true });
+    webHandlers['before-input-event']({}, { type: 'keyDown', key: 'c', meta: true });
+    assert.deepEqual(ignoredMenus, [true, false, false]);
     const result = await Promise.race([App.loadMainWindow().then(() => 'loaded'), new Promise(resolve => setTimeout(() => resolve('blocked'), 50))]);
     assert.equal(result, 'loaded', 'Local file loading must not wait for session service-worker cleanup');
     assert.equal(clears, 0);

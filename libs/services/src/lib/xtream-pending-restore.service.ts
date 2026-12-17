@@ -3,6 +3,7 @@ import {
     getXtreamPendingRestoreStorageKey,
     normalizeXtreamPendingRestoreState,
     XtreamPendingRestoreState,
+  appPreferences
 } from '@arm-nator/shared/interfaces';
 
 @Injectable({
@@ -15,7 +16,7 @@ export class XtreamPendingRestoreService {
         }
 
         try {
-            const rawState = localStorage.getItem(
+            const rawState = appPreferences.getItem(
                 getXtreamPendingRestoreStorageKey(playlistId)
             );
 
@@ -38,7 +39,7 @@ export class XtreamPendingRestoreService {
         }
 
         try {
-            localStorage.setItem(
+            appPreferences.setItem(
                 getXtreamPendingRestoreStorageKey(playlistId),
                 JSON.stringify(normalizeXtreamPendingRestoreState(state))
             );
@@ -53,7 +54,7 @@ export class XtreamPendingRestoreService {
         }
 
         try {
-            localStorage.removeItem(
+            appPreferences.removeItem(
                 getXtreamPendingRestoreStorageKey(playlistId)
             );
         } catch {

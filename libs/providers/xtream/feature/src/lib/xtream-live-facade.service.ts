@@ -23,7 +23,7 @@ import {
   type XtreamCredentials,
   type XtreamPlaylistData,
 } from "@arm-nator/providers/xtream/data-access";
-import { ResolvedPortalPlayback } from "@arm-nator/shared/interfaces";
+import { ResolvedPortalPlayback, appPreferences } from "@arm-nator/shared/interfaces";
 
 interface XtreamLiveRow {
   readonly category_id?: string | number;
@@ -179,7 +179,7 @@ export class XtreamLiveFacadeService implements PortalLiveFacade {
     if (!options.startPlayback) return;
     void this.portalPlayer.openResolvedPlayback(
       playback,
-      localStorage.getItem("hideExternalInfoDialog") === "true",
+      appPreferences.getItem("hideExternalInfoDialog") === "true",
     );
   }
 

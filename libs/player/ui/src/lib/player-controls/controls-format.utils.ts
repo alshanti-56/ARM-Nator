@@ -1,3 +1,4 @@
+import { appPreferences } from "@arm-nator/shared/interfaces";
 export function formatTime(value: number | null | undefined): string {
     const safeValue = Math.max(0, Math.floor(value ?? 0));
     const hours = Math.floor(safeValue / 3600);
@@ -45,7 +46,7 @@ export function speedLabel(speed: number): string {
 }
 
 export function readStoredVolume(): number {
-    const rawValue = Number(localStorage.getItem('volume') ?? '1');
+    const rawValue = Number(appPreferences.getItem('volume') ?? '1');
     if (Number.isNaN(rawValue)) {
         return 1;
     }
@@ -53,5 +54,5 @@ export function readStoredVolume(): number {
 }
 
 export function persistVolume(value: number): void {
-    localStorage.setItem('volume', String(value));
+    appPreferences.setItem('volume', String(value));
 }

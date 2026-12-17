@@ -1,3 +1,4 @@
+import { appPreferences } from "@arm-nator/shared/interfaces";
 import {
   Provider,
   computed,
@@ -202,7 +203,7 @@ export class StalkerCatalogFacadeService implements PortalCatalogFacade<
   }
 
   initialize(categoryId?: string | null): void {
-    const saved = localStorage.getItem(SORT_STORAGE_KEY);
+    const saved = appPreferences.getItem(SORT_STORAGE_KEY);
     if (this.options.newestFirstTitle) {
       this.sortMode.set("date-desc");
       categoryId = null;
@@ -254,7 +255,7 @@ export class StalkerCatalogFacadeService implements PortalCatalogFacade<
       return;
     }
     this.sortMode.set(mode);
-    localStorage.setItem(SORT_STORAGE_KEY, mode);
+    appPreferences.setItem(SORT_STORAGE_KEY, mode);
   }
 
   selectItem(item: StalkerCatalogRow): string[] | null {

@@ -9,6 +9,7 @@ import { PORTAL_PLAYER } from '@arm-nator/providers/shared/util';
 import {
     XtreamSerieEpisode,
     XtreamVodDetails,
+  appPreferences
 } from '@arm-nator/shared/interfaces';
 import { XtreamCredentials } from '../../services/xtream-api.service';
 import { XtreamUrlService } from '../../services/xtream-url.service';
@@ -27,7 +28,7 @@ export interface PlayerState {
 const initialPlayerState: PlayerState = {
     streamUrl: null,
     hideExternalInfoDialog:
-        localStorage.getItem('hideExternalInfoDialog') === 'true',
+        appPreferences.getItem('hideExternalInfoDialog') === 'true',
 };
 
 interface XtreamPlayableItem {
@@ -168,7 +169,7 @@ export function withPlayer() {
                         streamUrl,
                         title,
                         thumbnail,
-                        localStorage.getItem('hideExternalInfoDialog') ===
+                        appPreferences.getItem('hideExternalInfoDialog') ===
                             'true',
                         contentType === 'live',
                         playlist?.userAgent,
@@ -183,7 +184,7 @@ export function withPlayer() {
                  * Set hide external info dialog preference
                  */
                 setHideExternalInfoDialog(hide: boolean): void {
-                    localStorage.setItem(
+                    appPreferences.setItem(
                         'hideExternalInfoDialog',
                         String(hide)
                     );
@@ -197,7 +198,7 @@ export function withPlayer() {
                     patchState(store, {
                         streamUrl: null,
                         hideExternalInfoDialog:
-                            localStorage.getItem('hideExternalInfoDialog') ===
+                            appPreferences.getItem('hideExternalInfoDialog') ===
                             'true',
                     });
                 },

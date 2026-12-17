@@ -12,6 +12,7 @@ import {
   ResolvedPortalPlayback,
   resolveDefaultVideoPlayer,
   VideoPlayer,
+  appPreferences
 } from "@arm-nator/shared/interfaces";
 import type { ExternalPlayerName } from "@arm-nator/shared/interfaces";
 import {
@@ -43,16 +44,8 @@ export class PlayerService implements PlayerFacade {
   private readonly sourceViewing=inject(SourcePlaybackViewingObserverService,{optional:true});
 
   private readonly destroyRef = inject(DestroyRef);
-  private readonly enginePreferences = new PlaybackEnginePreferences<VideoPlayer>({
-    getItem: key => { try { return window.localStorage?.getItem(key) ?? null; } catch { return null; } },
-    setItem: (key, value) => { try { window.localStorage?.setItem(key, value); } catch { /* Storage is optional. */ } },
-    removeItem: key => { try { window.localStorage?.removeItem(key); } catch { /* Storage is optional. */ } },
-  });
-  private readonly sourcePreferences = new PlaybackSourcePreferences({
-    getItem: key => { try { return window.localStorage?.getItem(key) ?? null; } catch { return null; } },
-    setItem: (key, value) => { try { window.localStorage?.setItem(key, value); } catch { /* Storage is optional. */ } },
-    removeItem: key => { try { window.localStorage?.removeItem(key); } catch { /* Storage is optional. */ } },
-  });
+  private readonly enginePreferences = new PlaybackEnginePreferences<VideoPlayer>(appPreferences);
+  private readonly sourcePreferences = new PlaybackSourcePreferences(appPreferences);
   private sourcePreferenceScope(playback: ResolvedPortalPlayback) {
     const identity = playback.itemIdentity;
     const sourceIdentity = identity ? JSON.stringify([identity.sourceType, identity.playlistId])

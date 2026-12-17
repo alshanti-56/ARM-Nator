@@ -3,7 +3,6 @@ import { MatSnackBar } from "@angular/material/snack-bar";
 import { Router } from "@angular/router";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
 import { Store } from "@ngrx/store";
-import { StorageMap } from "@ngx-pwa/local-storage";
 import { TranslateService } from "@ngx-translate/core";
 import {
   filter,
@@ -24,6 +23,7 @@ import {
   Playlist,
   PlaylistMeta,
   STORE_KEY,
+  appPreferences,
   VideoPlayer,
   Settings,
 } from "@arm-nator/shared/interfaces";
@@ -38,7 +38,6 @@ export class PlaylistEffects {
   private dataService = inject(DataService);
   private router = inject(Router);
   private snackBar = inject(MatSnackBar);
-  private storage = inject(StorageMap);
   private store = inject(Store);
   private translate = inject(TranslateService);
   private settingsStore = inject(SettingsStore);
@@ -104,11 +103,8 @@ export class PlaylistEffects {
             );
           });
 
-        firstValueFrom(
-          this.storage.get<Partial<Settings> | undefined>(STORE_KEY.Settings, {
-            type: "object",
-            properties: {},
-          }),
+        Promise.resolve(
+          appPreferences.getJson<Partial<Settings>>(STORE_KEY.Settings),
         ).then((settings) => {
           if (!settings || Object.keys(settings).length === 0) {
             return;

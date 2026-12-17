@@ -7,7 +7,7 @@ import {
   PortalDiscoveryControlsComponent,
   UnifiedDiscoveryResultsComponent,
 } from "./unified-discovery.component";
-import { xtreamDiscoveryVersion } from "@arm-nator/shared/interfaces";
+import { xtreamDiscoveryVersion, appPreferences } from "@arm-nator/shared/interfaces";
 import type { DiscoveryVersion } from "@arm-nator/shared/interfaces";
 /* eslint-disable max-lines */
 import {
@@ -192,13 +192,13 @@ export class SearchResultsComponent implements AfterViewInit {
 
   /** Whether to group global search results by playlist */
   readonly groupByPlaylist = signal(
-    localStorage.getItem(SearchResultsComponent.GROUP_BY_STORAGE_KEY) ===
+    appPreferences.getItem(SearchResultsComponent.GROUP_BY_STORAGE_KEY) ===
       "true",
   );
 
   /** Whether to exclude content from hidden categories */
   readonly excludeHidden = signal(
-    localStorage.getItem(SearchResultsComponent.EXCLUDE_HIDDEN_STORAGE_KEY) ===
+    appPreferences.getItem(SearchResultsComponent.EXCLUDE_HIDDEN_STORAGE_KEY) ===
       "true",
   );
 
@@ -265,7 +265,7 @@ export class SearchResultsComponent implements AfterViewInit {
     const initialQuery = (data?.initialQuery ?? "").trim();
 
     if (this.isGlobalSearch) {
-      const savedFilters = localStorage.getItem(
+      const savedFilters = appPreferences.getItem(
         SearchResultsComponent.TYPE_FILTERS_STORAGE_KEY,
       );
       if (savedFilters) {
@@ -403,7 +403,7 @@ export class SearchResultsComponent implements AfterViewInit {
       series: type === "all" || type === "series",
       live: type === "all" || type === "live",
     });
-    localStorage.setItem(
+    appPreferences.setItem(
       SearchResultsComponent.TYPE_FILTERS_STORAGE_KEY,
       JSON.stringify(this.filters()),
     );
@@ -452,7 +452,7 @@ export class SearchResultsComponent implements AfterViewInit {
     this.xtreamStore.updateSearchFilter(key, value);
 
     if (this.isGlobalSearch) {
-      localStorage.setItem(
+      appPreferences.setItem(
         SearchResultsComponent.TYPE_FILTERS_STORAGE_KEY,
         JSON.stringify(this.xtreamStore.searchFilters()),
       );
@@ -701,7 +701,7 @@ export class SearchResultsComponent implements AfterViewInit {
 
   toggleGroupByPlaylist(value: boolean) {
     this.groupByPlaylist.set(value);
-    localStorage.setItem(
+    appPreferences.setItem(
       SearchResultsComponent.GROUP_BY_STORAGE_KEY,
       String(value),
     );
@@ -709,7 +709,7 @@ export class SearchResultsComponent implements AfterViewInit {
 
   toggleExcludeHidden(value: boolean) {
     this.excludeHidden.set(value);
-    localStorage.setItem(
+    appPreferences.setItem(
       SearchResultsComponent.EXCLUDE_HIDDEN_STORAGE_KEY,
       String(value),
     );

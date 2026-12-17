@@ -13,7 +13,7 @@ test('packaged window loads even when unrelated session storage cleanup would ne
     await build({ entryPoints: ['apps/electron-backend/src/app/app.ts'], bundle: true, platform: 'node', format: 'cjs', external: ['electron'], outfile: bundle, logLevel: 'silent', plugins: [{
         name: 'isolated-window-preferences', setup(build) {
             build.onResolve({ filter: /\/store\.service$/ }, () => ({ path: 'store', namespace: 'test-store' }));
-            build.onLoad({ filter: /.*/, namespace: 'test-store' }, () => ({ contents: 'export const WINDOW_BOUNDS="WINDOW_BOUNDS"; export const store={get:()=>undefined,set:()=>{}};', loader: 'js' }));
+            build.onLoad({ filter: /.*/, namespace: 'test-store' }, () => ({ contents: 'export const WINDOW_BOUNDS="WINDOW_BOUNDS"; export const store={get:()=>undefined,set:()=>{}}; export const loadMainPreferences=()=>Promise.resolve();', loader: 'js' }));
         },
     }] });
     const harness = join(directory, 'harness.cjs');

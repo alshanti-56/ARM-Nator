@@ -17,18 +17,17 @@ import {
   viewChild,
   ChangeDetectionStrategy
 } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
 import { ClipboardModule } from "@angular/cdk/clipboard";
 import { MatButtonModule } from "@angular/material/button";
 import { MatIconModule } from "@angular/material/icon";
 import { MatTooltipModule } from "@angular/material/tooltip";
-import { StorageMap } from "@ngx-pwa/local-storage";
 import { TranslatePipe } from "@ngx-translate/core";
 import {
   Channel,
   ResolvedPortalPlayback,
   Settings,
   STORE_KEY,
+  appPreferences,
   VideoPlayer,
   resolveDefaultVideoPlayer,
 } from "@arm-nator/shared/interfaces";
@@ -98,7 +97,6 @@ export class WebPlayerViewComponent {
     return this.stockPlayer()?.seekToPosition(positionSeconds) ?? false;
   }
 
-  storage = inject(StorageMap);
   private readonly runtime = inject(RuntimeCapabilitiesService);
   private readonly settingsStore = inject(SettingsStore);
 
@@ -236,9 +234,9 @@ export class WebPlayerViewComponent {
     }
   }
 
-  settings = toSignal(this.storage.get(STORE_KEY.Settings)) as Signal<
-    Settings | undefined
-  >;
+  settings = signal(
+    appPreferences.getJson<Settings>(STORE_KEY.Settings),
+  ).asReadonly() as Signal<Settings | undefined>;
 
   /**
    * Subtitle preference for the built-in web players. Read from the settings

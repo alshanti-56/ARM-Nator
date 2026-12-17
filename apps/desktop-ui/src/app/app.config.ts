@@ -26,7 +26,6 @@ import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { PlaylistEffects, playlistReducer } from '@arm-nator/providers/shared/playlist-state';
-import { NgxIndexedDBModule } from 'ngx-indexed-db';
 import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
 import {
     PORTAL_EXTERNAL_PLAYBACK,
@@ -35,7 +34,7 @@ import {
 import { PLAYLIST_PLAYER_ACTIONS } from '@arm-nator/providers/shared/playlist-util';
 import { provideXtreamDataSource } from '@arm-nator/providers/xtream/data-access';
 import { DataService } from '@arm-nator/services';
-import { dbConfig, Language } from '@arm-nator/shared/interfaces';
+import { Language, appPreferences } from '@arm-nator/shared/interfaces';
 import { AppConfig } from '../environments/environment';
 import { routes } from './app.routes';
 import { ElectronService } from './services/electron.service';
@@ -61,7 +60,7 @@ const SUPPORTED_LANGS = new Set(['en']);
 export const PREFERRED_LANGUAGE_STORAGE_KEY = 'arm-nator:preferred-language';
 export function getInitialLanguage(): string {
     try {
-        const saved = localStorage.getItem(PREFERRED_LANGUAGE_STORAGE_KEY);
+        const saved = appPreferences.getItem(PREFERRED_LANGUAGE_STORAGE_KEY);
         if (saved && SUPPORTED_LANGS.has(saved)) {
             return saved;
         }
@@ -92,7 +91,6 @@ export const appConfig: ApplicationConfig = {
         provideRouterStore(),
         ...(AppConfig.production ? [] : [provideStoreDevtools({ maxAge: 25 })]),
         importProvidersFrom(
-            NgxIndexedDBModule.forRoot(dbConfig),
             NgxSkeletonLoaderModule.forRoot({
                 animation: 'pulse',
                 loadingText: 'This item is actually loading...',

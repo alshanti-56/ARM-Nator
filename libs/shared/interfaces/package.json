@@ -6,7 +6,6 @@
     "main": "./src/index.js",
     "types": "./src/index.d.ts",
     "dependencies": {
-        "ngx-indexed-db": "23.2.0",
         "tslib": "2.9.1"
     }
 }

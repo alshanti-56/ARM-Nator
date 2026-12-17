@@ -1,3 +1,4 @@
+import { appPreferences } from "@arm-nator/shared/interfaces";
 import type Artplayer from 'artplayer';
 import {
     InlinePlaybackPlayer,
@@ -54,7 +55,7 @@ export class ArtPlayerVideoSession {
         if (!this.config.persistSharedVolume) {
             return;
         }
-        localStorage.setItem(
+        appPreferences.setItem(
             'volume',
             this.config.player.video.volume.toString()
         );

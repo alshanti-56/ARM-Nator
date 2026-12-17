@@ -1,3 +1,4 @@
+import { appPreferences } from "@arm-nator/shared/interfaces";
 export type LiveSidebarState = 'expanded' | 'collapsed';
 
 export const LIVE_SIDEBAR_STATE_STORAGE_KEY = 'live-sidebar-state';
@@ -11,7 +12,7 @@ export function restoreLiveSidebarState(
     storageKey: string = LIVE_SIDEBAR_STATE_STORAGE_KEY,
     fallback: LiveSidebarState = DEFAULT_LIVE_SIDEBAR_STATE
 ): LiveSidebarState {
-    const storedValue = localStorage.getItem(storageKey);
+    const storedValue = appPreferences.getItem(storageKey);
     return isLiveSidebarState(storedValue) ? storedValue : fallback;
 }
 
@@ -19,5 +20,5 @@ export function persistLiveSidebarState(
     state: LiveSidebarState,
     storageKey: string = LIVE_SIDEBAR_STATE_STORAGE_KEY
 ): void {
-    localStorage.setItem(storageKey, state);
+    appPreferences.setItem(storageKey, state);
 }

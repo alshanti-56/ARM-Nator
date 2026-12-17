@@ -52,6 +52,8 @@ ipcMain.handle(
     }
 );
 handleWorkerRequest('DB_GET_APP_STATE', (key: string) => ({ key }));
+handleWorkerRequest('DB_GET_APP_STATE_PREFIX', (prefix: string) => ({ prefix }));
+handleWorkerRequest('DB_DELETE_APP_STATE', (key: string) => ({ key }));
 handleWorkerRequest('DB_SET_APP_STATE', (key: string, value: string) => ({
     key,
     value,

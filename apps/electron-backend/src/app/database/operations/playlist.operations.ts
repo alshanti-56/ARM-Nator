@@ -1,4 +1,4 @@
-import { eq, inArray } from 'drizzle-orm';
+import { eq, inArray, like } from 'drizzle-orm';
 import * as schema from '@arm-nator/database/schema';
 import {
     APP_PLAYLIST_GET_PERFORMANCE_PHASE,
@@ -559,6 +559,29 @@ export async function setAppState(
             set: { value, updatedAt },
         });
 
+    return { success: true };
+}
+
+/** Every saved app preference whose key starts with `prefix`. */
+export async function getAppStateByPrefix(
+    db: AppDatabase,
+    prefix: string
+): Promise<{ key: string; value: string }[]> {
+    const rows = await db
+        .select({ key: schema.appState.key, value: schema.appState.value })
+        .from(schema.appState)
+        .where(like(schema.appState.key, `${prefix}%`));
+    // LIKE ignores case and treats % and _ as wildcards; keep exact matches.
+    return rows
+        .filter((row) => row.key.startsWith(prefix))
+        .map((row) => ({ key: row.key, value: row.value ?? '' }));
+}
+
+export async function deleteAppState(
+    db: AppDatabase,
+    key: string
+): Promise<{ success: boolean }> {
+    await db.delete(schema.appState).where(eq(schema.appState.key, key));
     return { success: true };
 }
 

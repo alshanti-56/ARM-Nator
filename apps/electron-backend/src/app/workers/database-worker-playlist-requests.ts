@@ -6,6 +6,8 @@ import {
   getAppPlaylistMetas,
   getAppPlaylists,
   getAppState,
+  getAppStateByPrefix,
+  deleteAppState,
   getPlaylist,
   setAppState,
   updatePlaylist,
@@ -84,6 +86,16 @@ export async function handlePlaylistRequest(
         case 'DB_GET_APP_STATE': {
             const payload = message.payload as { key: string };
             return getAppState(db, payload.key);
+        }
+
+        case 'DB_GET_APP_STATE_PREFIX': {
+            const payload = message.payload as { prefix: string };
+            return getAppStateByPrefix(db, payload.prefix);
+        }
+
+        case 'DB_DELETE_APP_STATE': {
+            const payload = message.payload as { key: string };
+            return deleteAppState(db, payload.key);
         }
 
         case 'DB_SET_APP_STATE': {

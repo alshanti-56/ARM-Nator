@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { PlaylistMeta } from '@arm-nator/shared/interfaces';
+import { PlaylistMeta, appPreferences } from '@arm-nator/shared/interfaces';
 
 export enum SortBy {
     DATE_ADDED = 'date',
@@ -44,7 +44,7 @@ export class SortService {
         };
 
         try {
-            const savedOptions = localStorage.getItem(SORT_OPTIONS_STORAGE_KEY);
+            const savedOptions = appPreferences.getItem(SORT_OPTIONS_STORAGE_KEY);
             if (!savedOptions) {
                 return defaultOptions;
             }
@@ -74,7 +74,7 @@ export class SortService {
 
     private saveSortOptions(options: SortOptions): void {
         try {
-            localStorage.setItem(
+            appPreferences.setItem(
                 SORT_OPTIONS_STORAGE_KEY,
                 JSON.stringify(options)
             );

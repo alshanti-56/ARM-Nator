@@ -256,6 +256,10 @@ export const preloadDatabaseApi = {
     dbGetAppState: (key: string) => ipcRenderer.invoke('DB_GET_APP_STATE', key),
     dbSetAppState: (key: string, value: string) =>
         ipcRenderer.invoke('DB_SET_APP_STATE', key, value),
+    dbGetAppStateByPrefix: (prefix: string) =>
+        ipcRenderer.invoke('DB_GET_APP_STATE_PREFIX', prefix),
+    dbDeleteAppState: (key: string) =>
+        ipcRenderer.invoke('DB_DELETE_APP_STATE', key),
     // TMDB metadata cache
     dbGetTmdbMetadata: (
         mediaType: TmdbCacheMediaType,

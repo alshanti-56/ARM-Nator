@@ -8,7 +8,7 @@ import {
 } from "@arm-nator/providers/shared/util";
 import { XtreamStore } from "@arm-nator/providers/xtream/data-access";
 import { TmdbEnrichmentService } from "@arm-nator/services";
-import { normalizeTitleKeys } from "@arm-nator/shared/interfaces";
+import { normalizeTitleKeys, appPreferences } from "@arm-nator/shared/interfaces";
 
 const SORT_STORAGE_KEY = "xtream-category-sort-mode";
 
@@ -97,7 +97,7 @@ export class XtreamCatalogFacadeService implements PortalCatalogFacade<
   });
 
   initialize(categoryId?: string | null): void {
-    const savedSortMode = localStorage.getItem(SORT_STORAGE_KEY);
+    const savedSortMode = appPreferences.getItem(SORT_STORAGE_KEY);
     if (isValidSortMode(savedSortMode)) {
       this.setContentSortMode(savedSortMode);
     }
@@ -171,7 +171,7 @@ export class XtreamCatalogFacadeService implements PortalCatalogFacade<
     }
 
     this.xtreamStore.setContentSortMode(mode);
-    localStorage.setItem(SORT_STORAGE_KEY, mode);
+    appPreferences.setItem(SORT_STORAGE_KEY, mode);
   }
 
   setMinRating(value: number | null): void {

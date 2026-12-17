@@ -1,3 +1,4 @@
+import { appPreferences } from "@arm-nator/shared/interfaces";
 const CATEGORY_SORT_COLLATOR = new Intl.Collator(undefined, {
     numeric: true,
     sensitivity: 'base',
@@ -21,7 +22,7 @@ export function restorePortalCategorySortMode(
     storageKey: string = WORKSPACE_CATEGORY_SORT_STORAGE_KEY,
     fallback: PortalCategorySortMode = DEFAULT_PORTAL_CATEGORY_SORT_MODE
 ): PortalCategorySortMode {
-    const storedValue = localStorage.getItem(storageKey);
+    const storedValue = appPreferences.getItem(storageKey);
     return isPortalCategorySortMode(storedValue) ? storedValue : fallback;
 }
 
@@ -29,7 +30,7 @@ export function persistPortalCategorySortMode(
     mode: PortalCategorySortMode,
     storageKey: string = WORKSPACE_CATEGORY_SORT_STORAGE_KEY
 ): void {
-    localStorage.setItem(storageKey, mode);
+    appPreferences.setItem(storageKey, mode);
 }
 
 export function sortPortalCategoryItems<T>(

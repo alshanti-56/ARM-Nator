@@ -1,6 +1,5 @@
 /* eslint-disable max-lines */
 import { inject, Injectable, Injector } from '@angular/core';
-import { NgxIndexedDBService } from 'ngx-indexed-db';
 import {
     combineLatest,
     defer,
@@ -12,7 +11,6 @@ import {
     switchMap,
 } from 'rxjs';
 import {
-    DbStores,
     Playlist,
     PlaylistMeta,
     PlaylistMetaUpdate,
@@ -22,8 +20,6 @@ import {
 import { PLAYLIST_DELETE_CLEANUP } from './playlist-delete-cleanup.token';
 import { RuntimeCapabilitiesService } from './runtime-capabilities.service';
 import { SOURCE_PLAYBACK_FACADE } from './source-playback/source-playback-facade.token';
-
-const SQLITE_PLAYLIST_MIGRATION_FLAG = 'playlist-storage-indexeddb-to-sqlite-v1';
 
 type PlaylistStorageElectronApi = {
     dbDeleteAllPlaylists: () => Promise<unknown>;
@@ -63,7 +59,6 @@ function portalFavoriteId(value: string | StalkerPortalItem): string {
 })
 export class PlaylistsService {
   private readonly sourceInjector = inject(Injector);
-  private readonly dbService = inject(NgxIndexedDBService);
   private readonly runtime = inject(RuntimeCapabilitiesService);
   private readonly playlistDeleteCleanups =
     inject(PLAYLIST_DELETE_CLEANUP, { optional: true }) ?? [];
@@ -94,9 +89,9 @@ export class PlaylistsService {
     }
 
     if (!this.electronMigrationPromise) {
-      this.electronMigrationPromise = (async () => {
-        await this.migrateIndexedDbPlaylistsToSqlite();
-      })();
+      // Playlists moved from browser storage to the database long ago
+      // (app_state flag playlist-storage-indexeddb-to-sqlite-v1); nothing left to move.
+      this.electronMigrationPromise = Promise.resolve();
     }
 
     return this.electronMigrationPromise;
@@ -108,41 +103,6 @@ export class PlaylistsService {
     delete playlistMeta.items;
     delete playlistMeta.header;
     return playlistMeta;
-  }
-
-  private async migrateIndexedDbPlaylistsToSqlite(): Promise<void> {
-    try {
-      const electron = this.electronApi;
-      if (!electron) {
-        return;
-      }
-
-      const alreadyMigrated = await electron.dbGetAppState(
-        SQLITE_PLAYLIST_MIGRATION_FLAG,
-      );
-      if (alreadyMigrated === "1") {
-        return;
-      }
-
-      const indexedDbPlaylists = await firstValueFrom(
-        this.dbService.getAll<Playlist>(DbStores.Playlists),
-      );
-
-      if (indexedDbPlaylists.length > 0) {
-        await electron.dbUpsertAppPlaylists(
-          indexedDbPlaylists.filter((playlist) =>
-            Boolean(
-              playlist.serverUrl || playlist.portalUrl || playlist.macAddress,
-            ),
-          ),
-        );
-        await firstValueFrom(this.dbService.clear(DbStores.Playlists));
-      }
-
-      await electron.dbSetAppState(SQLITE_PLAYLIST_MIGRATION_FLAG, "1");
-    } catch (error) {
-      console.error("Failed to migrate IndexedDB playlists to SQLite:", error);
-    }
   }
 
   private createSqliteFallbackPlaylist(

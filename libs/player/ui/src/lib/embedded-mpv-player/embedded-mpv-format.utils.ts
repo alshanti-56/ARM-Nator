@@ -1,6 +1,7 @@
 import {
     EmbeddedMpvAudioTrack,
     EmbeddedMpvBounds,
+  appPreferences
 } from '@arm-nator/shared/interfaces';
 
 export const HIDDEN_BOUNDS: EmbeddedMpvBounds = Object.freeze({
@@ -107,7 +108,7 @@ export function volumeLabel(value: number): string {
 }
 
 export function readStoredVolume(): number {
-    const rawValue = Number(localStorage.getItem('volume') ?? '1');
+    const rawValue = Number(appPreferences.getItem('volume') ?? '1');
     if (Number.isNaN(rawValue)) {
         return 1;
     }
@@ -115,7 +116,7 @@ export function readStoredVolume(): number {
 }
 
 export function persistVolume(value: number): void {
-    localStorage.setItem('volume', String(value));
+    appPreferences.setItem('volume', String(value));
 }
 
 /**

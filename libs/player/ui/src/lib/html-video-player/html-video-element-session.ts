@@ -1,4 +1,4 @@
-import { createDevLogger } from "@arm-nator/shared/interfaces";
+import { createDevLogger, appPreferences } from "@arm-nator/shared/interfaces";
 import {
   InlinePlaybackPlayer,
   type PlaybackDiagnostic,
@@ -46,7 +46,7 @@ export class HtmlVideoElementSession {
   private readonly handleVolumeChange = (): void => {
     const currentVolume = this.config.video.volume;
     debugHtmlPlayer("Volume changed to:", currentVolume);
-    localStorage.setItem("volume", currentVolume.toString());
+    appPreferences.setItem("volume", currentVolume.toString());
   };
 
   private readonly handleLoadedMetadata = (): void => {

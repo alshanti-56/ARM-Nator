@@ -1,3 +1,4 @@
+import { appPreferences } from "@arm-nator/shared/interfaces";
 const CHANNEL_SORT_COLLATOR = new Intl.Collator(undefined, {
     numeric: true,
     sensitivity: 'base',
@@ -17,7 +18,7 @@ export function restorePortalChannelSortMode(
     storageKey: string,
     fallback: PortalChannelSortMode = DEFAULT_PORTAL_CHANNEL_SORT_MODE
 ): PortalChannelSortMode {
-    const storedValue = localStorage.getItem(storageKey);
+    const storedValue = appPreferences.getItem(storageKey);
     return isPortalChannelSortMode(storedValue) ? storedValue : fallback;
 }
 
@@ -25,7 +26,7 @@ export function persistPortalChannelSortMode(
     storageKey: string,
     mode: PortalChannelSortMode
 ): void {
-    localStorage.setItem(storageKey, mode);
+    appPreferences.setItem(storageKey, mode);
 }
 
 export function getPortalChannelSortModeLabel(

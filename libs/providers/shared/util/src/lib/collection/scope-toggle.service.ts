@@ -1,3 +1,4 @@
+import { appPreferences } from "@arm-nator/shared/interfaces";
 import { Injectable, signal } from '@angular/core';
 
 export type CollectionScope = 'playlist' | 'all';
@@ -23,7 +24,7 @@ export class ScopeToggleService {
         const s = this.getScope(viewKey);
         s.set(value);
         try {
-            localStorage.setItem(STORAGE_PREFIX + viewKey, value);
+            appPreferences.setItem(STORAGE_PREFIX + viewKey, value);
         } catch {
             // storage full or unavailable
         }
@@ -31,7 +32,7 @@ export class ScopeToggleService {
 
     private readFromStorage(viewKey: string): CollectionScope {
         try {
-            const stored = localStorage.getItem(STORAGE_PREFIX + viewKey);
+            const stored = appPreferences.getItem(STORAGE_PREFIX + viewKey);
             if (stored === 'all' || stored === 'playlist') return stored;
         } catch {
             // ignore

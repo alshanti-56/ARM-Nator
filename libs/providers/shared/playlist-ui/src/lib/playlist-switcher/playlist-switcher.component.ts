@@ -40,6 +40,7 @@ import {
   getPlaylistSourceType,
   PlaylistMeta,
   PlaylistSourceType,
+  appPreferences
 } from "@arm-nator/shared/interfaces";
 import { startWith } from "rxjs";
 import { PlaylistRefreshActionService } from "../playlist-refresh-action.service";
@@ -523,7 +524,7 @@ export class PlaylistSwitcherComponent {
 
   private readPersistedSearchQuery(): string {
     try {
-      return localStorage.getItem(SEARCH_QUERY_STORAGE_KEY) ?? "";
+      return appPreferences.getItem(SEARCH_QUERY_STORAGE_KEY) ?? "";
     } catch {
       return "";
     }
@@ -531,7 +532,7 @@ export class PlaylistSwitcherComponent {
 
   private writePersistedSearchQuery(value: string): void {
     try {
-      localStorage.setItem(SEARCH_QUERY_STORAGE_KEY, value);
+      appPreferences.setItem(SEARCH_QUERY_STORAGE_KEY, value);
     } catch {
       // Ignore storage write failures.
     }
@@ -539,7 +540,7 @@ export class PlaylistSwitcherComponent {
 
   private readPersistedTypeFilters(): Record<PlaylistFilterType, boolean> {
     try {
-      const raw = localStorage.getItem(PLAYLIST_TYPE_FILTER_STORAGE_KEY);
+      const raw = appPreferences.getItem(PLAYLIST_TYPE_FILTER_STORAGE_KEY);
       if (!raw) {
         return { ...DEFAULT_PLAYLIST_TYPE_FILTERS };
       }
@@ -566,7 +567,7 @@ export class PlaylistSwitcherComponent {
     filters: Record<PlaylistFilterType, boolean>,
   ): void {
     try {
-      localStorage.setItem(
+      appPreferences.setItem(
         PLAYLIST_TYPE_FILTER_STORAGE_KEY,
         JSON.stringify(filters),
       );

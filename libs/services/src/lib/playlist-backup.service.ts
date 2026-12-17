@@ -17,6 +17,8 @@ import {
     XtreamBackupContentType,
     XtreamPendingRestoreState,
     XtreamPlaylistBackupEntry,
+    appPreferences,
+    restoreAppPreferences,
 } from '@arm-nator/shared/interfaces';
 
 export interface PlaylistBackupExportPayload {
@@ -31,6 +33,8 @@ export interface PlaylistBackupImportSummary {
     skipped: number;
     failed: number;
     errors: string[];
+    /** How many saved app preferences the backup brought back. */
+    preferencesRestored?: number;
 }
 
 export class PlaylistBackupError extends Error {
@@ -64,6 +68,7 @@ export class PlaylistBackupService {
             version: PLAYLIST_BACKUP_VERSION,
             exportedAt,
             includeSecrets: true,
+            preferences: appPreferences.entries(),
             playlists: await Promise.all(
                 playlists.map((playlist) => this.buildXtreamEntry(playlist))
             ),
@@ -141,6 +146,15 @@ export class PlaylistBackupService {
                 summary.errors.push(
                     `${entryLabel}: ${this.getErrorMessage(error)}`
                 );
+            }
+        }
+
+        const preferences = manifest.preferences;
+        if (preferences && typeof preferences === 'object' && !Array.isArray(preferences)) {
+            try {
+                summary.preferencesRestored = await restoreAppPreferences(preferences);
+            } catch (error) {
+                summary.errors.push(`Preferences: ${this.getErrorMessage(error)}`);
             }
         }
 

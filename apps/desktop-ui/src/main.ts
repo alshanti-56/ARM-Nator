@@ -1,11 +1,14 @@
 import { bootstrapApplication } from '@angular/platform-browser';
+import { loadAppPreferences } from '@arm-nator/shared/interfaces';
 import { registerAppDateLocales } from './app/app-date-locales';
 import { AppComponent } from './app/app.component';
 import { appConfig } from './app/app.config';
 
 registerAppDateLocales();
 
-bootstrapApplication(AppComponent, appConfig)
+// Saved preferences must be in memory before any screen reads them.
+loadAppPreferences()
+    .then(() => bootstrapApplication(AppComponent, appConfig))
     .then(() => {
         // Splash is rendered eagerly by index.html so the user sees something
         // immediately instead of a blank Material-grey background. Once Angular

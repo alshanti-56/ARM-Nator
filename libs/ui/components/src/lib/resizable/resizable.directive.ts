@@ -1,3 +1,4 @@
+import { appPreferences } from "@arm-nator/shared/interfaces";
 import {
     Directive,
     ElementRef,
@@ -168,12 +169,12 @@ export class ResizableDirective implements OnInit, AfterViewInit, OnDestroy {
         let widthToApply = this.defaultWidth();
 
         if (key) {
-            let stored = localStorage.getItem(key);
+            let stored = appPreferences.getItem(key);
             let sourceLegacyKey: string | null = null;
 
             if (!stored) {
                 for (const legacyKey of legacyKeys) {
-                    const legacyValue = localStorage.getItem(legacyKey);
+                    const legacyValue = appPreferences.getItem(legacyKey);
                     if (legacyValue) {
                         stored = legacyValue;
                         sourceLegacyKey = legacyKey;
@@ -186,9 +187,9 @@ export class ResizableDirective implements OnInit, AfterViewInit, OnDestroy {
                 const width = parseInt(stored, 10);
                 if (!isNaN(width)) {
                     widthToApply = this.clampWidth(width);
-                    localStorage.setItem(key, widthToApply.toString());
+                    appPreferences.setItem(key, widthToApply.toString());
                     if (sourceLegacyKey && sourceLegacyKey !== key) {
-                        localStorage.removeItem(sourceLegacyKey);
+                        appPreferences.removeItem(sourceLegacyKey);
                     }
                 }
             }
@@ -318,7 +319,7 @@ export class ResizableDirective implements OnInit, AfterViewInit, OnDestroy {
     private persistWidth(): void {
         const { key } = this.resolveStorageKey();
         if (key) {
-            localStorage.setItem(key, this.currentWidth().toString());
+            appPreferences.setItem(key, this.currentWidth().toString());
         }
     }
 

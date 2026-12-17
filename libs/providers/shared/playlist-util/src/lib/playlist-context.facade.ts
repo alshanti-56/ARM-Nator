@@ -17,7 +17,7 @@ import {
     selectPlaylistsLoadingFlag,
 } from '@arm-nator/providers/shared/playlist-state';
 import { filter } from 'rxjs';
-import { PlaylistMeta } from '@arm-nator/shared/interfaces';
+import { PlaylistMeta, appPreferences } from '@arm-nator/shared/interfaces';
 import {
     PortalProvider,
     PortalRailSection,
@@ -359,7 +359,7 @@ export class PlaylistContextFacade {
 
         try {
             this.clearLegacySectionMemory();
-            const raw = localStorage.getItem(LAST_SECTION_STORAGE_KEY);
+            const raw = appPreferences.getItem(LAST_SECTION_STORAGE_KEY);
             if (!raw) {
                 return empty;
             }
@@ -428,7 +428,7 @@ export class PlaylistContextFacade {
 
     private writeSectionMemory(memory: PlaylistSectionMemory): void {
         try {
-            localStorage.setItem(
+            appPreferences.setItem(
                 LAST_SECTION_STORAGE_KEY,
                 JSON.stringify(memory)
             );
@@ -483,7 +483,7 @@ export class PlaylistContextFacade {
 
     private readPersistedActivePlaylistId(): string | null {
         try {
-            const value = localStorage.getItem(
+            const value = appPreferences.getItem(
                 LAST_ACTIVE_PLAYLIST_STORAGE_KEY
             );
             return value && value.trim().length > 0 ? value : null;
@@ -494,7 +494,7 @@ export class PlaylistContextFacade {
 
     private writePersistedActivePlaylistId(playlistId: string): void {
         try {
-            localStorage.setItem(LAST_ACTIVE_PLAYLIST_STORAGE_KEY, playlistId);
+            appPreferences.setItem(LAST_ACTIVE_PLAYLIST_STORAGE_KEY, playlistId);
         } catch {
             // Ignore storage write failures.
         }
@@ -502,7 +502,7 @@ export class PlaylistContextFacade {
 
     private clearPersistedActivePlaylistId(): void {
         try {
-            localStorage.removeItem(LAST_ACTIVE_PLAYLIST_STORAGE_KEY);
+            appPreferences.removeItem(LAST_ACTIVE_PLAYLIST_STORAGE_KEY);
         } catch {
             // Ignore storage write failures.
         }
@@ -510,11 +510,11 @@ export class PlaylistContextFacade {
 
     private clearLegacySectionMemory(): void {
         try {
-            if (!localStorage.getItem(LEGACY_LAST_SECTION_STORAGE_KEY)) {
+            if (!appPreferences.getItem(LEGACY_LAST_SECTION_STORAGE_KEY)) {
                 return;
             }
 
-            localStorage.removeItem(LEGACY_LAST_SECTION_STORAGE_KEY);
+            appPreferences.removeItem(LEGACY_LAST_SECTION_STORAGE_KEY);
         } catch {
             // Ignore storage read/write failures.
         }

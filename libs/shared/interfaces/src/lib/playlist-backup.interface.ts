@@ -61,5 +61,7 @@ export interface PlaylistBackupManifestV1 {
     exportedAt: string;
     includeSecrets: boolean;
     settings?: PlaylistBackupSettings;
+    /** App preferences (settings, sort orders, view modes); added Dec 2026. */
+    preferences?: Record<string, string>;
     playlists: PlaylistBackupEntry[];
 }
