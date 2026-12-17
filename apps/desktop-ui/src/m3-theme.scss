@@ -34,6 +34,28 @@ $my-typography: mat.m2-define-typography-config(
     --app-font-size-xl: 1.25rem;
     --app-font-size-2xl: 1.5rem;
 
+    // One ruler for the whole app. Controls that sit in a row share a
+    // height; corners come in three sizes; spacing is 4, 8, 12, 16 or 24 px.
+    --app-control-height: 36px;
+    --app-control-height-compact: 28px;
+    --app-radius-sm: 6px;
+    --app-radius-md: 10px;
+    --app-radius-lg: 14px;
+    --app-radius-pill: 999px;
+    --app-space-1: 4px;
+    --app-space-2: 8px;
+    --app-space-3: 12px;
+    --app-space-4: 16px;
+    --app-space-6: 24px;
+
+    // Every Material button uses the shared control height.
+    --mat-button-filled-container-height: var(--app-control-height);
+    --mat-button-outlined-container-height: var(--app-control-height);
+    --mat-button-protected-container-height: var(--app-control-height);
+    --mat-button-text-container-height: var(--app-control-height);
+    --mat-button-tonal-container-height: var(--app-control-height);
+    --mat-button-toggle-height: var(--app-control-height);
+
     // Pop-up menus use the same text size as list rows.
     --mat-menu-item-label-text-size: var(--app-font-size-base);
     --mat-menu-item-label-text-line-height: 20px;
@@ -315,7 +337,7 @@ html {
     // locked to the light-mode value at html-level inheritance.
     .mat-form-field-appearance-outline .mat-mdc-text-field-wrapper {
         background: color-mix(in srgb, var(--app-widget-bg) 85%, white 7%);
-        border-radius: 10px;
+        border-radius: var(--app-radius-md);
     }
 
     .mat-mdc-form-field .mat-mdc-input-element,
@@ -326,7 +348,7 @@ html {
     .mat-mdc-form-field-subscript-wrapper {
         font-size: var(--app-font-size-xs);
         letter-spacing: 0.01em;
-        margin-top: 2px;
+        margin-top: 4px;
 
         .mat-mdc-form-field-hint-wrapper,
         .mat-mdc-form-field-error-wrapper {

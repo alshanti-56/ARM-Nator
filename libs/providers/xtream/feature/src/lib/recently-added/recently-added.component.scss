@@ -46,7 +46,7 @@
 .recently-added-page__skeleton-header {
     width: 180px;
     height: 22px;
-    border-radius: 6px;
+    border-radius: var(--app-radius-sm);
 }
 
 .recently-added-page__skeleton-track {
@@ -60,7 +60,7 @@
     flex: 0 0 var(--cover-rail-width, 160px);
     width: var(--cover-rail-width, 160px);
     aspect-ratio: 2 / 3;
-    border-radius: 12px;
+    border-radius: var(--app-radius-lg);
 }
 
 .recently-added-page__skeleton-header,
@@ -96,7 +96,7 @@
 @media (max-width: 720px) {
     .recently-added-page {
         padding: 16px 16px 32px;
-        gap: 20px;
+        gap: 16px;
     }
 
     .recently-added-page__skeleton-card {

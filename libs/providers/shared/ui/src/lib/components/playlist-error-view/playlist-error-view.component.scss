@@ -31,7 +31,7 @@
     width: 100%;
     min-height: 100%;
     padding: clamp(12px, 2.2vw, 26px);
-    gap: 14px;
+    gap: 12px;
     text-align: center;
     box-sizing: border-box;
     color: var(--app-body-color);
@@ -55,7 +55,7 @@
 }
 
 .error-view--text-only {
-    gap: 6px;
+    gap: 4px;
 }
 
 .error-view__copy {

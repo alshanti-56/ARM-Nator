@@ -19,7 +19,7 @@
 }
 
 .search-panel {
-    padding: 10px 0 0 0;
+    padding: 8px 0 0 0;
     display: flex;
     justify-content: center;
 }
@@ -68,7 +68,7 @@
 .all-channels-divider {
     height: 1px;
     background: var(--mat-sys-outline-variant);
-    margin: 0 0 6px;
+    margin: 0 0 4px;
     opacity: 0.6;
     flex-shrink: 0;
 }
@@ -92,7 +92,7 @@
 }
 
 :host ::ng-deep .search-bar div {
-    border-radius: 20px;
+    border-radius: var(--app-radius-lg);
 }
 
 :host ::ng-deep .search-bar div[matformfieldlineripple],

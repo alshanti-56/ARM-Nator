@@ -10,7 +10,7 @@
     height: min(520px, max(140px, calc(100cqh - 176px)));
     max-height: none;
     overflow: hidden;
-    border-radius: 14px;
+    border-radius: var(--app-radius-lg);
     display: flex;
     align-items: flex-end;
     justify-content: flex-end;
@@ -28,7 +28,7 @@
     grid-template-columns: var(--settings-nav-width) minmax(0, 1fr);
     overflow: hidden;
     border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: 14px;
+    border-radius: var(--app-radius-lg);
     background: rgba(24, 27, 35, 0.99);
     box-shadow: 0 16px 44px rgba(0, 0, 0, 0.46);
     backdrop-filter: blur(20px);
@@ -44,7 +44,7 @@
 }
 
 .player-settings__nav {
-    padding: clamp(7px, 1.5cqw, 10px) clamp(6px, 1.2cqw, 8px);
+    padding: clamp(8px, 1.5cqw, 8px) clamp(4px, 1.2cqw, 8px);
     min-height: 0;
     overflow-y: auto;
     border-inline-end: 1px solid rgba(255, 255, 255, 0.13);
@@ -52,7 +52,7 @@
 }
 
 .player-settings__nav-title {
-    padding: clamp(5px, 1cqw, 6px) clamp(7px, 1.4cqw, 9px) clamp(8px, 2cqw, 12px);
+    padding: clamp(4px, 1cqw, 4px) clamp(8px, 1.4cqw, 8px) clamp(8px, 2cqw, 12px);
     font-weight: 600;
 }
 
@@ -61,12 +61,12 @@
     align-items: center;
     gap: var(--settings-gap);
     width: 100%;
-    margin: 2px 0;
-    padding: clamp(6px, 1.4cqw, 8px) clamp(7px, 1.4cqw, 9px);
+    margin: 4px 0;
+    padding: clamp(4px, 1.4cqw, 8px) clamp(8px, 1.4cqw, 8px);
     color: #aeb5c5;
     background: transparent;
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--app-radius-md);
     cursor: pointer;
     font: inherit;
     text-align: start;
@@ -106,7 +106,7 @@
 }
 
 .player-settings__title {
-    margin-bottom: 2px;
+    margin-bottom: 4px;
     font-size: clamp(14px, 1.6cqw, 16px);
     font-weight: 600;
 }
@@ -118,11 +118,11 @@
 }
 
 .player-settings__subtitle {
-    margin-bottom: 14px;
+    margin-bottom: 12px;
 }
 
 .player-settings__section-label {
-    margin: 14px 0 8px;
+    margin: 12px 0 8px;
     color: #aeb5c5;
     font-size: var(--app-font-size-xs);
     font-weight: 600;
@@ -135,7 +135,7 @@
     grid-template-columns: clamp(64px, 17cqw, 82px) minmax(0, 1fr) clamp(36px, 9cqw, 42px);
     align-items: center;
     gap: var(--settings-gap);
-    margin: 9px 0;
+    margin: 8px 0;
 }
 
 .player-settings__row span {
@@ -158,18 +158,18 @@
 
 .player-settings__choices {
     display: grid;
-    gap: 6px;
+    gap: 4px;
 }
 
 .player-settings__choice,
 .player-settings__display-mode,
 .player-settings__search input {
     min-height: 34px;
-    padding: clamp(6px, 1.2cqw, 7px) clamp(7px, 1.4cqw, 9px);
+    padding: clamp(4px, 1.2cqw, 8px) clamp(8px, 1.4cqw, 8px);
     color: #f4f6fb;
     background: rgba(33, 37, 48, 0.9);
     border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: 8px;
+    border-radius: var(--app-radius-md);
     font: inherit;
     text-align: start;
     min-width: 0;
@@ -196,11 +196,11 @@
 .player-settings__search button,
 .player-settings__secondary {
     min-height: 34px;
-    padding: 7px 10px;
+    padding: 8px 8px;
     color: #f4f6fb;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: 8px;
+    border-radius: var(--app-radius-md);
     cursor: pointer;
     font: inherit;
 }
@@ -248,9 +248,9 @@
 
 .player-settings__results {
     display: grid;
-    gap: 7px;
+    gap: 8px;
     max-height: 190px;
-    margin-top: 10px;
+    margin-top: 8px;
     overflow: auto;
 }
 
@@ -259,10 +259,10 @@
     color: inherit;
     text-align: start;
     cursor: pointer;
-    padding: 9px;
+    padding: 8px;
     background: rgba(33, 37, 48, 0.9);
     border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: 8px;
+    border-radius: var(--app-radius-md);
 }
 
 .player-settings__result:disabled {
@@ -290,14 +290,14 @@
 }
 
 .player-settings__result-action {
-    margin-top: 6px;
+    margin-top: 4px;
     color: #8bb8ff;
     font-size: var(--app-font-size-xs);
     font-weight: 600;
 }
 
 .player-settings__result-file {
-    margin-top: 3px;
+    margin-top: 4px;
     color: #7f8799;
 }
 
@@ -308,7 +308,7 @@
 }
 
 .player-settings__fold {
-    margin-top: 10px;
+    margin-top: 8px;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -344,7 +344,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
     gap: var(--settings-gap);
-    margin-top: 10px;
+    margin-top: 8px;
 }
 
 .player-settings__color-row label {
@@ -359,10 +359,10 @@
 .player-settings__color-row input[type='color'] {
     width: 32px;
     height: 26px;
-    padding: 2px;
+    padding: 4px;
     background: transparent;
     border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 6px;
+    border-radius: var(--app-radius-sm);
     cursor: pointer;
 }
 
@@ -383,11 +383,11 @@
 .player-settings__sync-reset,
 .player-settings__cache-button {
     min-height: 32px;
-    padding: 5px 9px;
+    padding: 4px 8px;
     color: #f4f6fb;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: 7px;
+    border-radius: var(--app-radius-sm);
     cursor: pointer;
     font: inherit;
 }
@@ -418,7 +418,7 @@
     flex-wrap: wrap;
     gap: 12px;
     margin-top: 16px;
-    padding-top: 14px;
+    padding-top: 12px;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -427,7 +427,7 @@
 }
 
 .player-settings__cache .player-settings__status {
-    margin-top: 3px;
+    margin-top: 4px;
 }
 
 @media (max-width: 520px) {
@@ -440,7 +440,7 @@
     }
 
     .player-settings__content {
-        padding: 13px;
+        padding: 12px;
     }
 
     .player-settings__search {
@@ -459,7 +459,7 @@
 
     .player-settings__nav {
         display: flex;
-        gap: 3px;
+        gap: 4px;
         overflow-x: auto;
         border-inline-end: 0;
         border-bottom: 1px solid rgba(255, 255, 255, 0.13);
@@ -506,7 +506,7 @@
 
     .player-settings__nav {
         display: flex;
-        gap: 3px;
+        gap: 4px;
         overflow-x: auto;
         border-inline-end: 0;
         border-bottom: 1px solid rgba(255, 255, 255, 0.13);

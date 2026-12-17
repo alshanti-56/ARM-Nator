@@ -10,7 +10,7 @@
     background: var(--app-widget-bg);
     color: var(--app-heading-color);
     border: 1px solid var(--app-separator);
-    border-radius: 14px;
+    border-radius: var(--app-radius-lg);
     box-shadow:
         0 24px 48px -28px rgba(0, 0, 0, 0.5),
         0 10px 24px -18px rgba(0, 0, 0, 0.35);
@@ -21,8 +21,8 @@
 .palette-search {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 0 14px;
+    gap: 8px;
+    padding: 0 12px;
     min-height: 44px;
     cursor: text;
 }
@@ -69,8 +69,8 @@
             var(--mat-sys-outline-variant) 80%,
             transparent
         );
-    border-radius: 5px;
-    padding: 2px 5px;
+    border-radius: var(--app-radius-sm);
+    padding: 4px 4px;
     line-height: 1;
     flex-shrink: 0;
     opacity: 0.7;
@@ -87,7 +87,7 @@
     max-height: min(56vh, 480px);
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 6px;
+    padding: 4px;
     scrollbar-width: thin;
     scrollbar-color: color-mix(in srgb, var(--app-muted-color) 55%, transparent)
         transparent;
@@ -102,7 +102,7 @@
 
 .palette-group__title {
     margin: 0;
-    padding: 6px 8px 4px;
+    padding: 4px 8px 4px;
     font-size: var(--app-font-size-xs);
     font-weight: 600;
     color: var(--app-body-color);
@@ -115,11 +115,11 @@
 .palette-command {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     width: 100%;
-    padding: 7px 8px;
+    padding: 8px 8px;
     border: 1px solid transparent;
-    border-radius: 9px;
+    border-radius: var(--app-radius-md);
     background: transparent;
     color: inherit;
     text-align: left;
@@ -167,7 +167,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 7px;
+    border-radius: var(--app-radius-sm);
     background: color-mix(
         in srgb,
         var(--mat-sys-on-surface-variant) 10%,
@@ -212,7 +212,7 @@
 
 // ─── Empty State ─────────────────────────────────────────────────────────────
 .palette-empty {
-    padding: 20px 14px;
+    padding: 16px 12px;
     text-align: center;
     color: var(--app-body-color);
     font-size: var(--app-font-size-md);

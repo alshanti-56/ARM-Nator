@@ -131,7 +131,7 @@
             font-weight: 500;
             background: var(--tag-bg);
             border: 1px solid var(--tag-border);
-            border-radius: 4px;
+            border-radius: var(--app-radius-sm);
             backdrop-filter: blur(8px);
 
             &--rating {
@@ -154,7 +154,7 @@
             .label {
                 color: var(--text-muted);
                 font-weight: 400;
-                margin-bottom: 2px;
+                margin-bottom: 4px;
                 text-decoration: none;
                 display: block;
             }
@@ -176,7 +176,7 @@
         &__cast-chip {
             align-items: center;
             display: inline-flex;
-            gap: 6px;
+            gap: 4px;
             max-width: 160px;
 
             &--clickable {
@@ -250,7 +250,7 @@
                 display: flex;
                 flex-direction: column;
                 flex-shrink: 0;
-                gap: 6px;
+                gap: 4px;
                 padding: 0;
                 text-align: left;
                 width: 110px;
@@ -262,7 +262,7 @@
 
             &__similar-poster {
                 background: rgba(255, 255, 255, 0.08);
-                border-radius: 8px;
+                border-radius: var(--app-radius-md);
                 height: 165px;
                 object-fit: cover;
                 transition: transform 0.15s ease;
@@ -315,7 +315,7 @@
         display: inline-flex;
         align-items: center;
         gap: 12px;
-        padding: 10px 24px 10px 18px;
+        padding: 8px 24px 8px 16px;
         min-height: 64px;
         font-size: var(--app-font-size-lg);
         font-weight: 600;
@@ -325,7 +325,7 @@
         background-position: 0% 50%;
         color: var(--play-btn-fg);
         border: 1px solid var(--play-btn-border);
-        border-radius: 16px;
+        border-radius: var(--app-radius-lg);
         box-shadow: var(--play-btn-shadow);
         cursor: pointer;
         transition:
@@ -401,7 +401,7 @@
             justify-content: center;
             width: 34px;
             height: 34px;
-            border-radius: 999px;
+            border-radius: var(--app-radius-pill);
             background: var(--play-icon-shell-bg);
             border: 1px solid var(--play-icon-shell-border);
             box-shadow:
@@ -524,7 +524,7 @@
         // ============================================================================
 
         .content-section {
-            padding: 20px 0;
+            padding: 16px 0;
             width: 100%;
             box-sizing: border-box;
 
@@ -532,7 +532,7 @@
                 font-size: $season-title-font-size;
                 font-weight: $season-title-font-weight;
                 letter-spacing: $season-title-letter-spacing;
-                margin: 0 0 20px 0;
+                margin: 0 0 16px 0;
                 color: var(--text-primary);
             }
         }
@@ -572,7 +572,7 @@
             .episodes {
                 display: flex;
                 flex-wrap: wrap;
-                gap: 10px;
+                gap: 8px;
                 padding: 8px 0 16px;
 
                 button {
@@ -586,7 +586,7 @@
                 display: flex;
                 align-items: center;
                 gap: 12px;
-                padding: 20px 0;
+                padding: 16px 0;
                 color: var(--text-secondary);
             }
 
@@ -602,7 +602,7 @@
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 20px 0;
+            padding: 16px 0;
             color: var(--text-secondary);
             margin-top: 24px;
         }
@@ -637,7 +637,7 @@
             width: 100%;
             max-width: 560px;
             aspect-ratio: 16 / 9;
-            border-radius: 8px;
+            border-radius: var(--app-radius-md);
             overflow: hidden;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
 
@@ -689,7 +689,7 @@
 
             .trailer-wrapper {
                 max-width: 100%;
-                border-radius: 4px;
+                border-radius: var(--app-radius-sm);
             }
         }
 

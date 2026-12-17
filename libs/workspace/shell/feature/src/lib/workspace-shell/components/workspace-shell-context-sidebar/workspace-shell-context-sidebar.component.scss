@@ -10,7 +10,7 @@
     background: var(--app-rail-bg, var(--mat-sys-surface-container-low));
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
     height: 100%;
     padding: 12px;
     width: clamp(220px, 24vw, 300px);
@@ -36,7 +36,7 @@
 }
 
 .context-panel--route {
-    padding: 12px 10px 10px 12px;
+    padding: 12px 8px 8px 12px;
     overflow: visible;
 }
 
@@ -67,7 +67,7 @@
         min-width: 0 !important;
         height: auto;
         max-height: min(42vh, 300px);
-        padding: 10px 12px;
+        padding: 8px 12px;
         border-right: 0;
         border-bottom: 1px solid var(--mat-sys-outline-variant);
         overflow: hidden;

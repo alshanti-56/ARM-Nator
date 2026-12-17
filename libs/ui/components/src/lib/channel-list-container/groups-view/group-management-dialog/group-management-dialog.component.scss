@@ -7,7 +7,7 @@
 
 .mat-mdc-dialog-content {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     flex-direction: column;
     flex: 1 1 auto;
     box-sizing: border-box;
@@ -56,9 +56,9 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 0 10px;
+    padding: 0 8px;
     min-height: 36px;
-    border-radius: 10px;
+    border-radius: var(--app-radius-md);
     border: 1px solid var(--app-search-border, var(--mat-sys-outline-variant));
     background: var(--app-search-bg, var(--mat-sys-surface-container));
     cursor: text;
@@ -128,15 +128,15 @@
     min-height: 0;
     overflow-y: auto;
     border: 1px solid var(--mat-sys-outline-variant);
-    border-radius: 8px;
+    border-radius: var(--app-radius-md);
 }
 
 .group-item {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     min-height: 30px;
-    padding: 0 10px;
+    padding: 0 8px;
     cursor: pointer;
     transition: background-color 0.12s ease;
 

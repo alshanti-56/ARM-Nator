@@ -5,7 +5,7 @@
 .app-runtime-warning {
     display: grid;
     gap: 4px;
-    padding: 12px 18px;
+    padding: 12px 16px;
     color: #3d2600;
     background: #fff1c2;
     border-bottom: 1px solid #d9a928;
@@ -76,7 +76,7 @@
             var(--app-muted-color) 70%,
             transparent
         );
-        border-radius: 999px;
+        border-radius: var(--app-radius-pill);
         border: 2px solid transparent;
         background-clip: content-box;
         min-height: 32px;
@@ -100,8 +100,8 @@
     line-height: 1;
     color: var(--app-muted-color);
     font-variant-numeric: tabular-nums;
-    padding: 2px 8px;
-    border-radius: 999px;
+    padding: 4px 8px;
+    border-radius: var(--app-radius-pill);
     background: color-mix(
         in srgb,
         var(--app-muted-color, #8891a4) 18%,
@@ -122,7 +122,7 @@ body.frameless-platform .workspace-header {
 
 @media (max-width: 640px) {
     body.frameless-platform .workspace-header {
-        padding-right: 10px;
+        padding-right: 8px;
     }
 }
 
@@ -206,7 +206,7 @@ textarea,
             var(--app-muted-color) 70%,
             transparent
         );
-        border-radius: 999px;
+        border-radius: var(--app-radius-pill);
 
         &:hover {
             background-color: var(--app-muted-color);
@@ -239,7 +239,7 @@ textarea,
 .workspace-command-palette-overlay .mat-mdc-dialog-surface {
     background: transparent;
     box-shadow: none;
-    border-radius: 14px;
+    border-radius: var(--app-radius-lg);
     padding: 0;
     overflow: visible;
 }
@@ -253,7 +253,7 @@ textarea,
 .workspace-shortcuts-overlay .mat-mdc-dialog-surface {
     background: transparent;
     box-shadow: none;
-    border-radius: 14px;
+    border-radius: var(--app-radius-lg);
     padding: 0;
     overflow: visible;
 }
@@ -290,4 +290,9 @@ body.native-composition-active .workspace-player:has(.embedded-mpv-player:fullsc
 }
 body.native-composition-active .embedded-mpv-player:fullscreen {
     visibility: visible;
+}
+
+/* Form fields that should span their container. */
+.full-width {
+    width: 100%;
 }

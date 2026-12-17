@@ -22,7 +22,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: clamp(6px, 0.8cqi, 10px) clamp(8px, 1.2cqi, 14px);
+    gap: clamp(4px, 0.8cqi, 8px) clamp(8px, 1.2cqi, 12px);
 }
 
 .live-meta {
@@ -49,10 +49,10 @@
 .view-toggle {
     display: flex;
     align-items: center;
-    gap: 2px;
-    padding: 2px;
+    gap: 4px;
+    padding: 4px;
     border: 1px solid color-mix(in srgb, var(--app-separator) 78%, transparent);
-    border-radius: 11px;
+    border-radius: var(--app-radius-md);
     background: color-mix(
         in srgb,
         var(--mat-sys-surface-container) 82%,
@@ -61,8 +61,8 @@
 }
 
 .view-toggle-button {
-    width: 34px;
-    height: 34px;
+    width: var(--app-control-height);
+    height: var(--app-control-height);
     color: var(--app-muted-color);
 
     &.is-active {
@@ -76,9 +76,9 @@
 }
 
 .playback-error {
-    margin: 10px clamp(12px, 2.4cqi, 20px) 0;
-    padding: 10px 14px;
-    border-radius: 10px;
+    margin: 8px clamp(12px, 2.4cqi, 16px) 0;
+    padding: 8px 12px;
+    border-radius: var(--app-radius-md);
     font-size: var(--app-font-size-md);
     color: var(--mat-sys-on-error-container);
     background: var(--mat-sys-error-container);
@@ -98,15 +98,15 @@ app-grid-list.live-grid {
     min-width: 0;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: clamp(12px, 1.6cqi, 16px) clamp(12px, 2.4cqi, 20px)
-        clamp(16px, 2.4cqi, 20px);
+    padding: clamp(12px, 1.6cqi, 16px) clamp(12px, 2.4cqi, 16px)
+        clamp(16px, 2.4cqi, 16px);
 }
 
 .live-list {
     flex: 1;
     min-height: 0;
     width: 100%;
-    padding: clamp(6px, 1.2cqi, 8px) clamp(8px, 1.8cqi, 12px)
+    padding: clamp(4px, 1.2cqi, 8px) clamp(8px, 1.8cqi, 12px)
         clamp(12px, 2.4cqi, 16px);
     box-sizing: border-box;
 }
@@ -114,11 +114,11 @@ app-grid-list.live-grid {
 .live-loading {
     display: grid;
     align-content: start;
-    gap: 14px;
+    gap: 12px;
     flex: 1;
     min-height: 0;
     overflow: hidden;
-    padding: 16px clamp(12px, 2.4cqi, 20px);
+    padding: 16px clamp(12px, 2.4cqi, 16px);
 }
 
 .live-loading-title {
@@ -161,7 +161,7 @@ app-grid-list.live-grid {
 
 @container (max-width: 420px) {
     .live-header {
-        gap: 6px 8px;
+        gap: 4px 8px;
         padding-inline: 12px;
     }
 

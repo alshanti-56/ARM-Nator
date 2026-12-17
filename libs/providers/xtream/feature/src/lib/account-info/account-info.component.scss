@@ -9,7 +9,7 @@
   justify-content: space-between;
   gap: 12px;
   margin: 0;
-  padding: 14px 20px 12px;
+  padding: 12px 16px 12px;
   background: var(
     --app-widget-header-bg,
     var(--mat-sys-surface-container-high)
@@ -20,7 +20,7 @@
 .account-dialog__identity {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -31,7 +31,7 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: 9px;
+  border-radius: var(--app-radius-md);
   background: color-mix(
     in srgb,
     var(--app-provider-xtream, var(--mat-sys-primary)) 13%,
@@ -54,7 +54,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   margin: 0 0 1px;
   color: var(--app-muted-color);
   font-size: var(--app-font-size-xs);
@@ -72,7 +72,7 @@
 }
 
 .account-dialog__subtitle {
-  margin: 2px 0 0;
+  margin: 4px 0 0;
   color: var(--app-muted-color);
   font-size: var(--app-font-size-md);
 }
@@ -81,7 +81,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px;
+  gap: 4px;
   flex-wrap: wrap;
 }
 
@@ -89,11 +89,11 @@
 .account-dialog__trial {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-height: 24px;
   padding: 0 8px;
   border: 1px solid var(--app-separator);
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: var(--mat-sys-surface-container);
   color: var(--app-body-color);
   font-size: var(--app-font-size-xs);
@@ -131,7 +131,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  padding: 10px 20px;
+  padding: 8px 16px;
   background: var(
     --app-widget-header-bg,
     var(--mat-sys-surface-container-high)
@@ -141,11 +141,11 @@
 
 .account-stat {
   display: grid;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
-  padding: 8px 10px;
+  padding: 8px 8px;
   border: 1px solid var(--app-widget-border, var(--app-separator));
-  border-radius: 10px;
+  border-radius: var(--app-radius-md);
   background: var(--app-widget-bg, var(--mat-sys-surface-container));
   box-shadow: var(--app-widget-shadow, none);
 }
@@ -153,7 +153,7 @@
 .account-stat__label {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
   color: var(--app-muted-color);
   font-size: var(--app-font-size-sm);
@@ -180,7 +180,7 @@
   height: 4px;
   margin-top: 4px;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: var(--app-separator);
 }
 
@@ -194,15 +194,15 @@
 .account-dialog__content {
   display: block;
   margin: 0;
-  padding: 14px 20px 4px;
+  padding: 12px 16px 4px;
   background: var(--app-widget-bg, var(--mat-sys-surface));
 }
 
 .account-dialog__message {
-  margin: 0 0 20px;
-  padding: 11px 13px;
+  margin: 0 0 16px;
+  padding: 12px 12px;
   border-left: 3px solid var(--app-provider-xtream, var(--mat-sys-primary));
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: var(--mat-sys-surface-container);
 }
 
@@ -224,7 +224,7 @@
 .account-dialog__grid {
   display: grid;
   grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
-  gap: 20px;
+  gap: 16px;
   align-items: stretch;
 }
 
@@ -259,7 +259,7 @@
   height: 46px;
   min-height: 46px;
   box-sizing: border-box;
-  padding-bottom: 6px;
+  padding-bottom: 4px;
   border-bottom: 1px solid var(--app-separator);
 }
 
@@ -271,7 +271,7 @@
 }
 
 .account-section__header p {
-  margin: 2px 0 0;
+  margin: 4px 0 0;
   color: var(--app-muted-color);
   font-family: "JetBrains Mono", "Roboto Mono", monospace;
   font-size: var(--app-font-size-sm);
@@ -281,7 +281,7 @@
 .account-section__status-heading {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -371,10 +371,10 @@
 .account-copy {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   min-width: auto;
   min-height: 24px;
-  padding: 0 5px;
+  padding: 0 4px;
   color: var(--app-provider-xtream, var(--mat-sys-primary));
   font-size: var(--app-font-size-xs);
   line-height: 24px;
@@ -397,7 +397,7 @@
 
 .account-chip-section {
   display: grid;
-  gap: 5px;
+  gap: 4px;
 }
 
 .account-chip-stack {
@@ -421,14 +421,14 @@
   display: inline-flex;
   align-items: center;
   min-height: 22px;
-  padding: 0 7px;
+  padding: 0 8px;
   border: 1px solid
     color-mix(
       in srgb,
       var(--app-provider-xtream, var(--mat-sys-primary)) 18%,
       transparent
     );
-  border-radius: 7px;
+  border-radius: var(--app-radius-sm);
   background: color-mix(
     in srgb,
     var(--app-provider-xtream, var(--mat-sys-primary)) 8%,
@@ -452,9 +452,9 @@
   display: grid;
   justify-items: center;
   gap: 12px;
-  padding: 36px 20px;
+  padding: 36px 16px;
   border: 1px dashed var(--app-separator);
-  border-radius: 14px;
+  border-radius: var(--app-radius-lg);
   background: var(--mat-sys-surface-container-low);
   text-align: center;
 }
@@ -477,7 +477,7 @@
   justify-content: center;
   width: 48px;
   height: 48px;
-  border-radius: 14px;
+  border-radius: var(--app-radius-lg);
   background: color-mix(in srgb, var(--mat-sys-error) 12%, transparent);
   color: var(--mat-sys-error);
 }
@@ -489,7 +489,7 @@
 .account-skeleton {
   position: relative;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: var(--app-separator);
 }
 
@@ -513,7 +513,7 @@
 
 .account-skeleton--stat {
   min-height: 96px;
-  border-radius: 13px;
+  border-radius: var(--app-radius-lg);
 }
 
 .account-skeleton--heading {
@@ -535,7 +535,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px 20px 10px;
+  padding: 8px 16px 8px;
   border-top: 1px solid var(--app-widget-header-border, var(--app-separator));
   background: var(--app-widget-bg, var(--mat-sys-surface));
 }

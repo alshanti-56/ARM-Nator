@@ -243,7 +243,7 @@
         width: 100%;
         aspect-ratio: 2 / 3;
         object-fit: cover;
-        border-radius: 8px;
+        border-radius: var(--app-radius-md);
         box-shadow: var(--poster-shadow);
         background: var(--hero-poster-bg);
         transition: transform 0.3s ease;
@@ -252,7 +252,7 @@
     &__placeholder {
         width: 100%;
         aspect-ratio: 2 / 3;
-        border-radius: 8px;
+        border-radius: var(--app-radius-md);
         background: var(--hero-poster-bg);
         display: flex;
         flex-direction: column;
@@ -331,7 +331,7 @@
         font-weight: 500;
         background: var(--tag-bg);
         border: 1px solid var(--tag-border);
-        border-radius: 4px;
+        border-radius: var(--app-radius-sm);
         backdrop-filter: blur(8px);
 
         &--rating {
@@ -348,7 +348,7 @@
         font-size: var(--app-font-size-lg);
         line-height: 1.6;
         color: var(--text-secondary);
-        margin-bottom: 6px;
+        margin-bottom: 4px;
         max-width: 600px;
 
         // Truncate long descriptions
@@ -368,7 +368,7 @@
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        margin: 0 0 20px 0;
+        margin: 0 0 16px 0;
         padding: 4px 0;
         background: transparent;
         border: 0;
@@ -424,7 +424,7 @@
         .label {
             color: var(--text-muted);
             font-weight: 400;
-            margin-bottom: 2px;
+            margin-bottom: 4px;
             text-decoration: none;
             display: block;
         }
@@ -452,13 +452,13 @@
         align-items: center;
         gap: 12px;
         min-height: 64px;
-        padding: 10px 24px 10px 18px;
+        padding: 8px 24px 8px 16px;
         font-size: var(--app-font-size-lg);
         font-weight: 600;
         background: var(--hero-play-bg);
         color: var(--hero-play-color);
         border: none;
-        border-radius: 16px;
+        border-radius: var(--app-radius-lg);
         cursor: pointer;
         transition: all 0.2s ease;
 
@@ -522,7 +522,7 @@
         }
 
         &__content {
-            padding: clamp(56px, 8vw, 60px) clamp(16px, 3vw, 20px)
+            padding: clamp(56px, 8vw, 60px) clamp(16px, 3vw, 16px)
                 clamp(32px, 5vw, 40px);
             gap: clamp(12px, 2vw, 16px);
         }
@@ -546,7 +546,7 @@
         }
 
         &__meta {
-            gap: 12px 20px;
+            gap: 12px 16px;
         }
     }
 

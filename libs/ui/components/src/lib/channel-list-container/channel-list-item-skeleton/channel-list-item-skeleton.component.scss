@@ -12,16 +12,16 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 8px 10px 8px 12px;
+    padding: 8px 8px 8px 12px;
     border: 1px solid transparent;
-    border-radius: 12px;
+    border-radius: var(--app-radius-lg);
     background: transparent;
     box-sizing: border-box;
     overflow: hidden;
 
     &.compact {
         min-height: 52px;
-        padding-block: 7px;
+        padding-block: 8px;
     }
 }
 
@@ -37,7 +37,7 @@
     width: 44px;
     height: 44px;
     flex-shrink: 0;
-    border-radius: 10px;
+    border-radius: var(--app-radius-md);
 
     .compact & {
         width: 38px;
@@ -51,12 +51,12 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 6px;
+    gap: 4px;
 }
 
 .channel-name-skeleton {
     height: 11px;
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
     max-width: 100%;
 }
 
@@ -64,20 +64,20 @@
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: 4px;
     margin-inline-start: auto;
 }
 
 .action-button-skeleton {
     width: 34px;
     height: 34px;
-    border-radius: 10px;
+    border-radius: var(--app-radius-md);
 }
 
 @container (max-width: 360px) {
     .channel-list-item-skeleton {
-        gap: 10px;
-        padding-inline: 10px 8px;
+        gap: 8px;
+        padding-inline: 8px 8px;
     }
 
     .channel-logo-skeleton {
@@ -94,7 +94,7 @@
     .channel-list-item-skeleton {
         min-height: 52px;
         gap: 8px;
-        padding-inline: 8px 6px;
+        padding-inline: 8px 4px;
     }
 
     .channel-logo-skeleton {

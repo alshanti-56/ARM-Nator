@@ -2,10 +2,10 @@
 .account-dialog__hero {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
-    gap: 20px;
+    gap: 16px;
     align-items: stretch;
     margin: 0;
-    padding: 20px;
+    padding: 16px;
     color: var(--app-body-color);
     background: var(
         --app-widget-header-bg,
@@ -30,7 +30,7 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 7px;
+    gap: 8px;
     color: var(--app-muted-color);
     font-size: var(--app-font-size-xs);
     font-weight: 600;
@@ -61,7 +61,7 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 14px;
+    gap: 12px;
 }
 
 .account-dialog__title {
@@ -86,16 +86,16 @@
     align-items: center;
     justify-content: flex-end;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 4px;
 }
 
 .account-dialog__status-pill {
     display: inline-flex;
     align-items: center;
     min-height: 24px;
-    padding: 0 9px;
+    padding: 0 8px;
     border: 1px solid var(--app-separator);
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
     background: var(--mat-sys-surface-container);
     color: var(--app-muted-color);
     font-size: var(--app-font-size-xs);
@@ -117,9 +117,9 @@
 
 .account-dialog__message {
     margin: 0;
-    padding: 9px 11px;
+    padding: 8px 12px;
     border-left: 3px solid var(--account-dialog-accent, var(--mat-sys-primary));
-    border-radius: 7px;
+    border-radius: var(--app-radius-sm);
     background: var(--mat-sys-surface-container);
     color: var(--app-body-color);
     font-size: var(--app-font-size-md);
@@ -144,9 +144,9 @@
     align-content: start;
     gap: 4px;
     min-width: 0;
-    padding: 10px;
+    padding: 8px;
     border: 1px solid var(--app-widget-border, var(--app-separator));
-    border-radius: 11px;
+    border-radius: var(--app-radius-md);
     background: var(--app-widget-bg, var(--mat-sys-surface-container));
 }
 
@@ -156,7 +156,7 @@
     justify-content: center;
     width: 26px;
     height: 26px;
-    border-radius: 8px;
+    border-radius: var(--app-radius-md);
     background: color-mix(
         in srgb,
         var(--account-dialog-accent, var(--mat-sys-primary)) 13%,
@@ -195,7 +195,7 @@
     display: block;
     min-height: 0;
     margin: 0;
-    padding: 16px 20px 8px;
+    padding: 16px 16px 8px;
     background: var(--app-widget-bg, var(--mat-sys-surface));
 }
 
@@ -209,11 +209,11 @@
 .account-panel {
     display: grid;
     align-content: start;
-    gap: 10px;
+    gap: 8px;
     min-width: 0;
-    padding: 14px;
+    padding: 12px;
     border: 1px solid var(--app-widget-border, var(--app-separator));
-    border-radius: 12px;
+    border-radius: var(--app-radius-lg);
     background: var(--app-widget-bg, var(--mat-sys-surface-container-low));
 }
 
@@ -223,7 +223,7 @@
 
 .account-panel__header {
     display: grid;
-    gap: 3px;
+    gap: 4px;
     min-width: 0;
     padding-bottom: 8px;
     border-bottom: 1px solid var(--app-separator);
@@ -255,7 +255,7 @@
 .account-detail-row {
     display: grid;
     grid-template-columns: minmax(76px, 0.65fr) minmax(0, 1.35fr);
-    gap: 10px;
+    gap: 8px;
     align-items: center;
     min-height: 36px;
     border-bottom: 1px solid
@@ -318,10 +318,10 @@
 .account-dialog__error-state {
     display: grid;
     justify-items: center;
-    gap: 10px;
+    gap: 8px;
     padding: 28px 16px;
     border: 1px dashed var(--app-separator);
-    border-radius: 12px;
+    border-radius: var(--app-radius-lg);
     text-align: center;
 }
 
@@ -343,7 +343,7 @@
     justify-content: center;
     width: 44px;
     height: 44px;
-    border-radius: 12px;
+    border-radius: var(--app-radius-lg);
     background: color-mix(in srgb, var(--mat-sys-error) 12%, transparent);
     color: var(--mat-sys-error);
 }
@@ -352,7 +352,7 @@
     position: relative;
     min-height: 14px;
     overflow: hidden;
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
     background: var(--app-separator);
 }
 
@@ -376,7 +376,7 @@
 
 .account-skeleton--stat {
     min-height: 112px;
-    border-radius: 11px;
+    border-radius: var(--app-radius-md);
 }
 
 .account-skeleton--heading {
@@ -398,7 +398,7 @@
     align-items: center;
     justify-content: flex-end;
     gap: 12px;
-    padding: 8px 20px 10px;
+    padding: 8px 16px 8px;
     border-top: 1px solid
         var(--app-widget-header-border, var(--app-separator));
     background: var(--app-widget-bg, var(--mat-sys-surface));
@@ -443,8 +443,8 @@
 
     .account-detail-row {
         grid-template-columns: 1fr;
-        gap: 3px;
-        padding: 7px 0;
+        gap: 4px;
+        padding: 8px 0;
     }
 
     .account-detail-row dd {

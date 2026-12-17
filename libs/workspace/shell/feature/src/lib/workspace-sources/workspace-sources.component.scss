@@ -34,7 +34,7 @@
 .sources-header__actions {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex-shrink: 0;
     app-region: no-drag;
 }
@@ -59,7 +59,7 @@
         font-size: 18px;
         width: 18px;
         height: 18px;
-        margin-left: -2px;
+        margin-left: -4px;
     }
 }
 
@@ -67,7 +67,7 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: 16px 20px 20px;
+    padding: 16px 16px 16px;
 }
 
 .sources-content app-recent-playlists {
@@ -94,7 +94,7 @@
     .sources-header {
         flex-direction: column;
         align-items: flex-start;
-        padding: 10px 16px;
+        padding: 8px 16px;
         min-height: unset;
     }
 

@@ -22,7 +22,7 @@
   &__button {
     min-width: 168px;
     min-height: 40px;
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
     box-shadow: 0 4px 12px
       color-mix(in srgb, var(--mat-sys-primary) 20%, transparent);
     font-weight: 600;
@@ -38,7 +38,7 @@
     }
 
     mat-icon {
-      margin-inline-end: 2px;
+      margin-inline-end: 4px;
     }
   }
 }

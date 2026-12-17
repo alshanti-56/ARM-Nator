@@ -16,25 +16,25 @@
 }
 
 .playlists-list {
-    padding: 0 6px;
+    padding: 0 4px;
     width: 100%;
     overflow-x: hidden;
     box-sizing: border-box;
 }
 
 #skeleton-container {
-    padding-top: 10px;
+    padding-top: 8px;
     width: 100%;
 
     .skeleton-item {
         display: flex;
-        padding: 0 20px;
+        padding: 0 16px;
         height: 72px;
 
         .text {
             flex: 1;
             align-self: center;
-            padding-left: 6px;
+            padding-left: 4px;
             flex-direction: column;
             display: flex;
         }
@@ -50,7 +50,7 @@
 
 .evidence-limit {
     align-self: stretch;
-    padding: 12px 18px;
+    padding: 12px 16px;
     margin-top: auto;
     border-top: 1px solid var(--app-separator);
     font-size: var(--app-font-size-sm);
@@ -60,7 +60,7 @@
 .evidence-error {
     color: var(--mat-sys-error);
     font-size: var(--app-font-size-md);
-    padding: 8px 18px;
+    padding: 8px 16px;
 }
 
 :host {
@@ -71,7 +71,7 @@
     align-self: stretch;
     color: var(--app-muted-color);
     font-size: var(--app-font-size-xs);
-    padding: 0 16px 10px;
+    padding: 0 16px 8px;
     border-bottom: 1px solid var(--app-separator);
 }
 .source-columns__results {

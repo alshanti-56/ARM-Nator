@@ -6,21 +6,21 @@
         {{ 'HOME.PLAYLISTS.INFO_DIALOG.PLAYLIST_DETAILS' | translate }}
     </h2>
     <mat-dialog-content class="mat-typography">
-        <mat-form-field class="w-full">
+        <mat-form-field class="full-width">
             <mat-label>{{
                 'HOME.PLAYLISTS.INFO_DIALOG.TITLE' | translate
             }}</mat-label>
             <input formControlName="title" matInput />
         </mat-form-field>
         @if (playlist.serverUrl) {
-            <mat-form-field class="w-full">
+            <mat-form-field class="full-width">
                 <mat-label>{{
                     'HOME.PLAYLISTS.INFO_DIALOG.SERVER_URL' | translate
                 }}</mat-label>
                 <input matInput formControlName="serverUrl" />
             </mat-form-field>
             @if (hasXtreamCredentials) {
-                <mat-form-field class="w-full">
+                <mat-form-field class="full-width">
                     <mat-label>{{
                         'HOME.PLAYLISTS.INFO_DIALOG.AVAILABLE_PORTS'
                             | translate
@@ -34,7 +34,7 @@
             }
         }
         @if (playlist.portalUrl) {
-            <mat-form-field class="w-full">
+            <mat-form-field class="full-width">
                 <mat-label>{{
                     'HOME.STALKER_PORTAL.SERVER_URL' | translate
                 }}</mat-label>
@@ -42,7 +42,7 @@
             </mat-form-field>
         }
         @if (playlist.username) {
-            <mat-form-field class="w-full">
+            <mat-form-field class="full-width">
                 <mat-label>{{
                     'HOME.PLAYLISTS.INFO_DIALOG.USERNAME' | translate
                 }}</mat-label>
@@ -50,7 +50,7 @@
             </mat-form-field>
         }
         @if (playlist.password) {
-            <mat-form-field class="w-full">
+            <mat-form-field class="full-width">
                 <mat-label>{{
                     'HOME.PLAYLISTS.INFO_DIALOG.PASSWORD' | translate
                 }}</mat-label>
@@ -58,7 +58,7 @@
             </mat-form-field>
         }
         @if (playlist.count) {
-            <mat-form-field class="w-full">
+            <mat-form-field class="full-width">
                 <mat-label>{{
                     'HOME.PLAYLISTS.INFO_DIALOG.CHANNELS' | translate
                 }}</mat-label>
@@ -66,7 +66,7 @@
             </mat-form-field>
         }
         @if (isDesktop) {
-            <mat-form-field class="w-full">
+            <mat-form-field class="full-width">
                 <mat-label>{{
                     'HOME.PLAYLISTS.INFO_DIALOG.USER_AGENT' | translate
                 }}</mat-label>
@@ -82,7 +82,7 @@
                 </mat-select>
             </mat-form-field>
             @if (selectedUserAgentPreset() === 'custom') {
-                <mat-form-field class="w-full">
+                <mat-form-field class="full-width">
                     <mat-label>Custom user agent</mat-label>
                     <textarea
                         formControlName="userAgent"

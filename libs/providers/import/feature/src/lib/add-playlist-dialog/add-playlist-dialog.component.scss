@@ -28,7 +28,7 @@
     flex-direction: column;
     gap: 4px;
     margin: 0;
-    padding: 20px 24px 4px;
+    padding: 16px 24px 4px;
 
     &::before {
         display: none;
@@ -57,7 +57,7 @@
 .apd-method-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
+    gap: 16px;
     margin: 4px 0 16px;
 }
 
@@ -69,8 +69,8 @@
         color-mix(in srgb, var(--apd-accent) 4%, transparent)
     );
     border: 1px solid color-mix(in srgb, var(--apd-accent) 20%, transparent);
-    border-radius: 16px;
-    padding: 14px;
+    border-radius: var(--app-radius-lg);
+    padding: 12px;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -130,7 +130,7 @@
 .apd-method__head {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     min-width: 0;
 }
 
@@ -169,16 +169,16 @@
 .apd-method__chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin: 2px 0 0;
+    gap: 4px;
+    margin: 4px 0 0;
     padding: 0;
     list-style: none;
 }
 
 .apd-method__chip {
-    padding: 3px 9px;
+    padding: 4px 8px;
     border: 1px solid color-mix(in srgb, var(--apd-accent) 26%, transparent);
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
     background: color-mix(in srgb, var(--apd-accent) 14%, transparent);
     color: color-mix(in srgb, var(--apd-accent) 78%, white);
     font-size: var(--app-font-size-2xs);
@@ -210,7 +210,7 @@
         gap: 4px;
     }
 
-    .w-full,
+    .full-width,
     .mat-mdc-form-field {
         width: 100%;
     }

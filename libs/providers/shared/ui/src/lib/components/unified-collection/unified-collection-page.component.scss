@@ -29,7 +29,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 10px 16px;
+    padding: 8px 16px;
     flex-shrink: 0;
     border-bottom: 1px solid var(--app-separator);
 }
@@ -55,7 +55,7 @@
 .toggle-placeholder {
     height: 43px;
     width: 120px;
-    border-radius: 18px;
+    border-radius: var(--app-radius-lg);
     background: color-mix(in srgb, var(--mat-sys-on-surface) 6%, transparent);
 
     &--scope {

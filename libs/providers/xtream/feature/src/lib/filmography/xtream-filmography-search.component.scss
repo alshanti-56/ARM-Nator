@@ -29,7 +29,7 @@
   &__hero {
     align-items: center;
     display: flex;
-    gap: 20px;
+    gap: 16px;
     margin: 0 auto 32px;
     max-width: 860px;
   }
@@ -38,7 +38,7 @@
     align-items: center;
     background: var(--filmography-card);
     border: 1px solid var(--filmography-border);
-    border-radius: 18px;
+    border-radius: var(--app-radius-lg);
     display: inline-flex;
     flex: 0 0 64px;
     height: 64px;
@@ -85,8 +85,8 @@
   &__panel {
     background: var(--filmography-card);
     border: 1px solid var(--filmography-border);
-    border-radius: 16px;
-    padding: 20px;
+    border-radius: var(--app-radius-lg);
+    padding: 16px;
   }
 
   &__label {
@@ -98,7 +98,7 @@
 
   &__source {
     font-size: var(--app-font-size-md);
-    margin-top: 10px;
+    margin-top: 8px;
   }
 
   &__source--warning,
@@ -112,18 +112,18 @@
 
   &__candidate-list {
     display: grid;
-    gap: 10px;
+    gap: 8px;
   }
 
   &__candidate {
     align-items: center;
     background: var(--filmography-card);
     border: 1px solid var(--filmography-border);
-    border-radius: 12px;
+    border-radius: var(--app-radius-lg);
     color: var(--filmography-text);
     cursor: pointer;
     display: flex;
-    gap: 14px;
+    gap: 12px;
     padding: 12px 16px;
     text-align: left;
     transition: background 140ms ease, border-color 140ms ease;
@@ -150,7 +150,7 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
 
     small {
       color: var(--filmography-muted);
@@ -164,7 +164,7 @@
     flex-direction: column;
     justify-content: center;
     min-height: 260px;
-    padding: 40px 20px;
+    padding: 40px 16px;
     text-align: center;
 
     mat-icon {
@@ -185,7 +185,7 @@
   }
 
   &__error {
-    margin: 18px auto 0;
+    margin: 16px auto 0;
     max-width: 860px;
   }
 }

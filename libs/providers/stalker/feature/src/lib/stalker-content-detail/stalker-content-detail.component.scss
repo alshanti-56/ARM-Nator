@@ -8,18 +8,18 @@
 }
 
 .detail-error {
-    margin: 16px 20px 0;
-    padding: 10px 12px;
+    margin: 16px 16px 0;
+    padding: 8px 12px;
     border: 1px solid var(--mat-sys-error);
-    border-radius: 8px;
+    border-radius: var(--app-radius-md);
     color: var(--mat-sys-error);
 }
 
 .series-details {
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    padding: 20px 0;
+    gap: 16px;
+    padding: 16px 0;
 }
 
 .series-details__heading {
@@ -30,7 +30,7 @@
 }
 
 .series-details__heading h2 {
-    margin: 2px 0 0;
+    margin: 4px 0 0;
     color: var(--app-heading-color);
     font-size: var(--app-font-size-xl);
     font-weight: 600;
@@ -48,16 +48,16 @@
 .episode-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 4px;
 }
 
 .season-tabs button {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     padding: 8px 16px;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
     color: var(--text-secondary);
     background: transparent;
     font: inherit;
@@ -82,7 +82,7 @@
 
 .episode-list {
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
 }
 
 .episode-list__item {
@@ -93,7 +93,7 @@
     width: 100%;
     padding: 12px 16px;
     border: 1px solid transparent;
-    border-radius: 6px;
+    border-radius: var(--app-radius-sm);
     color: var(--text-primary);
     background: rgba(255, 255, 255, 0.02);
     cursor: pointer;
@@ -109,7 +109,7 @@
         flex: 0 0 auto;
         width: 36px;
         height: 36px;
-        border-radius: 6px;
+        border-radius: var(--app-radius-sm);
         color: var(--text-secondary);
         background: rgba(255, 255, 255, 0.06);
     }

@@ -1,5 +1,5 @@
 @if (variant() === 'list') {
-    <mat-nav-list class="p-0 m-0">
+    <mat-nav-list class="rail-link-list">
         @for (link of links(); track link.path.join('/')) {
             <a
                 class="portal-rail-link nav-item"
@@ -21,7 +21,7 @@
         }
     </mat-nav-list>
 } @else {
-    <nav class="flex flex-col items-center gap-2 w-full">
+    <nav class="rail-link-icons">
         @for (link of links(); track link.path.join('/')) {
             <a
                 class="portal-rail-link nav-item"

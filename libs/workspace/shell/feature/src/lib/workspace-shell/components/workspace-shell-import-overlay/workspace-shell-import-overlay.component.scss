@@ -23,8 +23,8 @@
 .workspace-loading-overlay__card {
     width: min(440px, 100%);
     display: grid;
-    gap: 14px;
-    padding: 24px 24px 20px;
+    gap: 12px;
+    padding: 24px 24px 16px;
     border-radius: 24px;
     border: 1px solid var(--app-separator, rgba(255, 255, 255, 0.12));
     background:
@@ -68,7 +68,7 @@
 
 .workspace-loading-overlay__header {
     display: grid;
-    gap: 10px;
+    gap: 8px;
     justify-items: center;
 }
 
@@ -76,8 +76,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 6px 12px;
-    border-radius: 999px;
+    padding: 4px 12px;
+    border-radius: var(--app-radius-pill);
     border: 1px solid rgba(120, 220, 255, 0.24);
     background: rgba(120, 220, 255, 0.08);
     color: rgba(164, 233, 255, 1);
@@ -124,12 +124,12 @@
 .workspace-loading-overlay__action {
     justify-self: center;
     min-width: 180px;
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
 }
 
 :host ::ng-deep .workspace-loading-overlay__card .mat-mdc-progress-bar {
     overflow: hidden;
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
 }
 
 @keyframes workspace-loading-overlay-enter {

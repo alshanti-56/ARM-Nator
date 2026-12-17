@@ -11,10 +11,10 @@
 .series-playback-navigation-controls {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px;
+    gap: 4px;
+    padding: 4px;
     border: 1px solid var(--mat-sys-outline-variant, rgba(255, 255, 255, 0.16));
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
     background: color-mix(
         in srgb,
         var(--mat-sys-surface, #101010) 76%,

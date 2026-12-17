@@ -6,14 +6,14 @@
     min-height: 0;
     overflow-y: auto;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
     justify-content: center;
 }
 
 .context-inline-status {
     margin: 0 4px 8px;
     padding: 8px 12px;
-    border-radius: 12px;
+    border-radius: var(--app-radius-lg);
     background: color-mix(
         in srgb,
         var(--app-selection-surface, var(--mat-sys-surface-container)) 72%,
@@ -51,7 +51,7 @@
     overflow: hidden;
     width: 22px;
     height: 10px;
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
     background: color-mix(
         in srgb,
         var(--app-widget-header-bg, var(--mat-sys-surface-container-high)) 52%,
@@ -99,7 +99,7 @@ mat-card-content {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: clamp(14px, 3vh, 28px) 12px clamp(20px, 4vh, 34px);
+    padding: clamp(12px, 3vh, 28px) 12px clamp(16px, 4vh, 34px);
     box-sizing: border-box;
 
     app-workspace-context-error-view {

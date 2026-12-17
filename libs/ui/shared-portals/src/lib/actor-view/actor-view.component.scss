@@ -63,7 +63,7 @@
     }
 
     &__photo {
-        border-radius: 12px;
+        border-radius: var(--app-radius-lg);
         flex-shrink: 0;
         height: 240px;
         object-fit: cover;
@@ -117,7 +117,7 @@
 
     &__grid {
         display: grid;
-        gap: 20px 16px;
+        gap: 16px 16px;
         grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     }
 
@@ -127,7 +127,7 @@
         cursor: pointer;
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 4px;
         padding: 0;
         position: relative;
         text-align: left;
@@ -144,7 +144,7 @@
     &__poster {
         aspect-ratio: 2 / 3;
         background: var(--poster-fallback-bg);
-        border-radius: 8px;
+        border-radius: var(--app-radius-md);
         object-fit: cover;
         transition:
             transform 0.15s ease,
@@ -187,7 +187,7 @@
     &__badge {
         align-items: center;
         background: rgba(0, 0, 0, 0.72);
-        border-radius: 999px;
+        border-radius: var(--app-radius-pill);
         color: #7ddb8a;
         display: inline-flex;
         font-size: var(--app-font-size-xs);
@@ -197,7 +197,7 @@
         // Playlist names can be long URLs — never overflow the poster
         max-width: calc(100% - 16px);
         overflow: hidden;
-        padding: 3px 8px;
+        padding: 4px 8px;
         position: absolute;
         text-overflow: ellipsis;
         top: 8px;
@@ -225,12 +225,12 @@
     &__filter-chip {
         background: var(--chip-bg);
         border: 1px solid var(--chip-border);
-        border-radius: 999px;
+        border-radius: var(--app-radius-pill);
         color: var(--text-muted);
         cursor: pointer;
         font-size: var(--app-font-size-md);
         font-weight: 500;
-        padding: 4px 14px;
+        padding: 4px 12px;
 
         &--active {
             border-color: transparent;

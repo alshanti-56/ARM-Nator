@@ -19,7 +19,7 @@
     container-type: inline-size;
     container-name: workspace-player;
     border: 1px solid var(--player-toolbar-border);
-    border-radius: 14px;
+    border-radius: var(--app-radius-lg);
     background: #090b10;
     box-shadow: 0 24px 80px rgb(0 0 0 / 58%);
     color: #f5f7fb;
@@ -67,8 +67,8 @@
     min-height: 52px;
     align-items: center;
     column-gap: 12px;
-    row-gap: 2px;
-    padding: 8px 10px 8px 14px;
+    row-gap: 4px;
+    padding: 8px 8px 8px 12px;
     border-bottom: 1px solid var(--player-toolbar-border);
     background: var(--player-toolbar-bg);
     color: var(--player-toolbar-fg);
@@ -119,9 +119,9 @@
     min-width: max-content;
     align-items: center;
     justify-content: center;
-    padding: 5px 8px;
+    padding: 4px 8px;
     border: 0;
-    border-radius: 7px;
+    border-radius: var(--app-radius-sm);
     background: transparent;
     color: var(--player-toolbar-muted);
     cursor: pointer;
@@ -157,8 +157,8 @@
     min-width: 0;
     flex: 1 1 0;
     overflow: hidden;
-    padding: 4px 7px;
-    border-radius: 6px;
+    padding: 4px 8px;
+    border-radius: var(--app-radius-sm);
     background: var(--player-toolbar-button-bg);
     color: var(--player-toolbar-muted);
     font-size: var(--app-font-size-xs);
@@ -185,8 +185,8 @@
 .workspace-player__window-actions button {
     width: 34px;
     height: 34px;
-    padding: 5px;
-    border-radius: 8px;
+    padding: 4px;
+    border-radius: var(--app-radius-md);
     color: var(--player-toolbar-fg);
 }
 
@@ -219,7 +219,7 @@
 
 .workspace-player__window-actions app-playback-recovery-menu {
     border: 1px solid var(--player-toolbar-border);
-    border-radius: 8px;
+    border-radius: var(--app-radius-md);
     background: var(--player-toolbar-button-bg);
     color: var(--player-toolbar-fg);
 }
@@ -281,7 +281,7 @@
     box-sizing: border-box;
     height: var(--workspace-player-mini-header-height);
     min-height: var(--workspace-player-mini-header-height);
-    padding: 2px 6px 2px 12px;
+    padding: 4px 4px 4px 12px;
     transition: opacity 180ms ease-out;
 }
 
@@ -294,7 +294,7 @@
 .workspace-player--mini .workspace-player__identity:focus-visible {
     outline: 2px solid var(--app-selection-color);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: var(--app-radius-sm);
 }
 
 .workspace-player--dragging .workspace-player__identity {
@@ -355,7 +355,7 @@
     --mat-icon-button-touch-target-display: none;
     width: 32px;
     height: 32px;
-    padding: 6px;
+    padding: 4px;
 }
 
 .workspace-player--mini .workspace-player__window-actions app-playback-recovery-menu {
@@ -412,7 +412,7 @@
 
 @container workspace-player (max-width: 720px) {
     .workspace-player__header {
-        gap: 6px;
+        gap: 4px;
         padding-inline: 8px;
     }
 
@@ -439,7 +439,7 @@
     }
 
     .workspace-player__window-actions {
-        padding-left: 2px;
+        padding-left: 4px;
     }
 
     .workspace-player__window-actions button {
@@ -455,7 +455,7 @@
     left: 12px;
     max-width: calc(100% - 24px);
     padding: 4px 8px;
-    border-radius: 6px;
+    border-radius: var(--app-radius-sm);
     background: #452e14;
     color: #ffdca1;
     font-size: var(--app-font-size-xs);

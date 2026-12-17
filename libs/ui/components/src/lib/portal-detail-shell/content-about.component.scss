@@ -17,7 +17,7 @@
 
     &__body {
         display: flex;
-        gap: 22px;
+        gap: 24px;
         align-items: flex-start;
     }
 
@@ -26,7 +26,7 @@
         width: 120px;
         aspect-ratio: 2 / 3;
         object-fit: cover;
-        border-radius: 10px;
+        border-radius: var(--app-radius-md);
         box-shadow: var(--poster-shadow, 0 8px 40px rgba(0, 0, 0, 0.5));
     }
 
@@ -38,7 +38,7 @@
     &__title {
         font-size: var(--app-font-size-lg);
         font-weight: 600;
-        margin: 0 0 10px 0;
+        margin: 0 0 8px 0;
         color: var(--text-primary, #fff);
         overflow-wrap: anywhere;
     }
@@ -54,7 +54,7 @@
         font-size: var(--app-font-size-lg);
         line-height: 1.6;
         color: var(--text-secondary, rgba(255, 255, 255, 0.7));
-        margin: 0 0 14px 0;
+        margin: 0 0 12px 0;
         max-width: 720px;
     }
 
@@ -76,7 +76,7 @@
     font-weight: 500;
     background: var(--tag-bg, rgba(255, 255, 255, 0.1));
     border: 1px solid var(--tag-border, rgba(255, 255, 255, 0.2));
-    border-radius: 4px;
+    border-radius: var(--app-radius-sm);
 
     &--rating {
         color: #ffd700;
@@ -90,7 +90,7 @@
     .label {
         color: var(--text-muted, rgba(255, 255, 255, 0.5));
         font-weight: 400;
-        margin-bottom: 2px;
+        margin-bottom: 4px;
         display: block;
     }
 
@@ -102,7 +102,7 @@
 
 @media (max-width: 800px) {
     .about {
-        padding: 20px 20px 32px;
+        padding: 16px 16px 32px;
 
         &__poster {
             width: 92px;

@@ -34,11 +34,11 @@
     transform: translate(-50%, -50%);
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px 18px;
+    gap: 8px;
+    padding: 8px 16px;
     color: #ffffff;
     background: rgba(0, 0, 0, 0.65);
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
     font-size: var(--app-font-size-lg);
     font-variant-numeric: tabular-nums;
     pointer-events: none;
@@ -82,7 +82,7 @@
     flex-direction: column;
     gap: 4px;
     // Generous bottom padding lets the scrim fall below the text and fade out.
-    padding: 20px 24px 40px;
+    padding: 16px 24px 40px;
     opacity: 0;
     // Purely informative: never intercept clicks meant for the video surface.
     pointer-events: none;
@@ -175,7 +175,7 @@
 .player-controls__timeline {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
     min-width: 0;
 }
 
@@ -192,9 +192,9 @@
 .player-controls__live-badge {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 2px 8px;
-    border-radius: 4px;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: var(--app-radius-sm);
     color: #ffffff;
     background: var(--mat-sys-error, #e53935);
     font-size: var(--app-font-size-xs);
@@ -231,9 +231,9 @@
     width: 68px;
     min-width: 68px;
     min-height: 24px;
-    padding: 0 7px;
+    padding: 0 8px;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 6px;
+    border-radius: var(--app-radius-sm);
     background: rgba(255, 255, 255, 0.08);
     color: var(--pc-text-dim);
     font-size: var(--app-font-size-xs);
@@ -290,12 +290,12 @@
 .player-controls__slider:focus-visible {
     outline: 2px solid var(--pc-accent);
     outline-offset: 4px;
-    border-radius: 4px;
+    border-radius: var(--app-radius-sm);
 }
 
 .player-controls__slider::-webkit-slider-runnable-track {
     height: 4px;
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
     background: linear-gradient(
         to right,
         var(--pc-accent) var(--slider-progress),
@@ -308,7 +308,7 @@
     appearance: none;
     width: 14px;
     height: 14px;
-    margin-top: -5px;
+    margin-top: -4px;
     border: 2px solid var(--pc-thumb-ring);
     border-radius: 50%;
     background: var(--pc-accent);
@@ -333,13 +333,13 @@
 
 .player-controls__slider::-moz-range-track {
     height: 4px;
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
     background: var(--pc-track);
 }
 
 .player-controls__slider::-moz-range-progress {
     height: 4px;
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
     background: var(--pc-accent);
 }
 
@@ -369,7 +369,7 @@
     color: var(--pc-text);
     background: var(--pc-panel-bg);
     border: 1px solid var(--pc-panel-border);
-    border-radius: 14px;
+    border-radius: var(--app-radius-lg);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     backdrop-filter: blur(18px);
 }
@@ -385,7 +385,7 @@
     // to fit it so the popover never spills past the player's edges.
     width: 168px;
     max-width: calc(100cqw - 24px);
-    padding: 12px 14px 10px;
+    padding: 12px 12px 8px;
     z-index: 3;
 }
 
@@ -425,13 +425,13 @@
     // the controls bar does the inner list start scrolling. 96px ≈ the controls
     // bar height plus the 6px gap and a little breathing room.
     max-height: min(calc(100cqh - 96px), 70vh);
-    padding: 10px 12px;
+    padding: 8px 12px;
     z-index: 3;
 }
 
 .player-controls__menu-title {
     flex: 0 0 auto;
-    padding: 0 2px 6px;
+    padding: 0 4px 4px;
     color: rgba(255, 255, 255, 0.7);
     font-size: var(--app-font-size-xs);
     font-weight: 700;
@@ -458,11 +458,11 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 8px 10px;
+    padding: 8px 8px;
     color: var(--pc-text);
     background: transparent;
     border: 0;
-    border-radius: 10px;
+    border-radius: var(--app-radius-md);
     cursor: pointer;
     font: inherit;
     text-align: left;
@@ -493,7 +493,7 @@
     bottom: calc(100% + 6px);
     width: 260px;
     max-width: min(360px, calc(100cqw - 24px));
-    padding: 12px 14px;
+    padding: 12px 12px;
     z-index: 3;
 }
 
@@ -502,7 +502,7 @@
     grid-template-columns: 78px minmax(0, 1fr) 28px;
     align-items: center;
     gap: 8px;
-    margin: 9px 0;
+    margin: 8px 0;
     color: var(--pc-text);
     font-size: var(--app-font-size-sm);
 }
@@ -521,12 +521,12 @@
 
 .player-controls__picture-reset {
     width: 100%;
-    margin-top: 6px;
-    padding: 7px 9px;
+    margin-top: 4px;
+    padding: 8px 8px;
     color: var(--pc-text);
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 8px;
+    border-radius: var(--app-radius-md);
     cursor: pointer;
     font: inherit;
 }

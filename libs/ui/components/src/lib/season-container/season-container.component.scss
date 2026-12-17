@@ -8,7 +8,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
     min-height: 32px;
     gap: clamp(8px, 2cqi, 16px);
 
@@ -30,7 +30,7 @@
     .view-toggle {
         mat-button-toggle-group {
             border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 6px;
+            border-radius: var(--app-radius-sm);
             overflow: hidden;
             background: rgba(255, 255, 255, 0.03);
 
@@ -89,12 +89,12 @@
 .empty-state-panel {
     display: grid;
     justify-items: center;
-    gap: 14px;
+    gap: 12px;
     width: min(100%, 520px);
     margin: 0 auto;
-    padding: clamp(20px, 4cqi, 32px) clamp(16px, 4cqi, 28px);
+    padding: clamp(16px, 4cqi, 32px) clamp(16px, 4cqi, 28px);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 16px;
+    border-radius: var(--app-radius-lg);
     background:
         linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03)),
         radial-gradient(circle at top, rgba(255, 255, 255, 0.06), transparent 60%);
@@ -163,7 +163,7 @@ app-season-tabs {
 // Episode Card
 .episode-card {
     background: rgba(255, 255, 255, 0.03);
-    border-radius: 6px;
+    border-radius: var(--app-radius-sm);
     overflow: hidden;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -311,7 +311,7 @@ app-season-tabs {
         bottom: 8px;
         left: 8px;
         background: rgba(0, 0, 0, 0.85);
-        padding: 2px 6px;
+        padding: 4px 4px;
         border-radius: 3px;
         font-size: var(--app-font-size-xs);
         font-weight: 600;
@@ -378,7 +378,7 @@ app-season-tabs {
         bottom: 6px;
         right: 6px;
         background: rgba(0, 0, 0, 0.85);
-        padding: 2px 6px;
+        padding: 4px 4px;
         border-radius: 3px;
         font-size: var(--app-font-size-xs);
         font-weight: 600;
@@ -416,7 +416,7 @@ app-season-tabs {
         width: 22px;
         height: 22px;
         padding: 0;
-        margin: -1px -2px 0 0;
+        margin: -1px -4px 0 0;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -468,9 +468,9 @@ app-season-tabs {
         font-size: var(--app-font-size-xs);
         color: var(--text-muted);
         display: inline-block;
-        padding: 1px 6px;
+        padding: 1px 4px;
         background: rgba(255, 255, 255, 0.08);
-        border-radius: 10px;
+        border-radius: var(--app-radius-md);
     }
 }
 
@@ -478,7 +478,7 @@ app-season-tabs {
 .episodes-list {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
     width: 100%;
 }
 
@@ -488,7 +488,7 @@ app-season-tabs {
     gap: 16px;
     padding: 12px 16px;
     background: rgba(255, 255, 255, 0.02);
-    border-radius: 6px;
+    border-radius: var(--app-radius-sm);
     cursor: pointer;
     transition: all 0.15s ease;
     border: 1px solid transparent;
@@ -527,7 +527,7 @@ app-season-tabs {
         min-width: 36px;
         height: 36px;
         background: rgba(255, 255, 255, 0.06);
-        border-radius: 6px;
+        border-radius: var(--app-radius-sm);
         font-size: var(--app-font-size-base);
         font-weight: 600;
         color: var(--text-secondary);
@@ -541,7 +541,7 @@ app-season-tabs {
         flex-shrink: 0;
         width: 96px;
         height: 54px;
-        border-radius: 6px;
+        border-radius: var(--app-radius-sm);
         overflow: hidden;
         background: rgba(255, 255, 255, 0.05);
         display: flex;
@@ -572,7 +572,7 @@ app-season-tabs {
         font-size: 0.65rem;
         font-weight: 600;
         line-height: 1.5;
-        padding: 0 5px;
+        padding: 0 4px;
         border-radius: 3px;
     }
 
@@ -601,7 +601,7 @@ app-season-tabs {
         text-overflow: ellipsis;
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 4px;
 
         .watched-icon {
             font-size: 16px;
@@ -621,18 +621,18 @@ app-season-tabs {
     &__duration {
         font-size: var(--app-font-size-sm);
         color: var(--text-muted);
-        padding: 2px 8px;
+        padding: 4px 8px;
         background: rgba(255, 255, 255, 0.06);
-        border-radius: 10px;
+        border-radius: var(--app-radius-md);
     }
 
     &__progress-text {
         font-size: var(--app-font-size-sm);
         font-weight: 500;
         color: var(--mat-sys-primary);
-        padding: 2px 8px;
+        padding: 4px 8px;
         background: color-mix(in srgb, var(--mat-sys-primary) 15%, transparent);
-        border-radius: 10px;
+        border-radius: var(--app-radius-md);
     }
 
     &__description {

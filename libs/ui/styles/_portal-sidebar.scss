@@ -67,8 +67,8 @@
             font-weight: 500;
             color: var(--app-body-color);
             background: var(--mat-sys-surface-container);
-            padding: 2px 8px;
-            border-radius: 999px;
+            padding: 4px 8px;
+            border-radius: var(--app-radius-pill);
         }
     }
 }

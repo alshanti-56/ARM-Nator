@@ -16,7 +16,7 @@
 
 // ─── Header ───────────────────────────────────────────────────────────────────
 .context-header {
-    padding: 4px 6px 10px;
+    padding: 4px 4px 8px;
     flex-shrink: 0;
 }
 
@@ -38,7 +38,7 @@
 .context-header__actions {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: 4px;
     flex-shrink: 0;
 }
 
@@ -69,9 +69,9 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    margin-top: 5px;
-    padding: 2px 0;
-    border-radius: 999px;
+    margin-top: 4px;
+    padding: 4px 0;
+    border-radius: var(--app-radius-pill);
     background: var(--mat-sys-surface-container);
     color: var(--app-body-color);
     font-size: var(--app-font-size-xs);
@@ -95,10 +95,10 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    margin: 0 6px 6px;
-    padding: 0 10px;
+    margin: 0 4px 4px;
+    padding: 0 8px;
     min-height: 36px;
-    border-radius: 10px;
+    border-radius: var(--app-radius-md);
     border: 1px solid var(--app-search-border, var(--mat-sys-outline-variant));
     background: var(--app-search-bg, var(--mat-sys-surface-container));
     flex-shrink: 0;
@@ -168,7 +168,7 @@
 .context-divider {
     height: 1px;
     background: var(--mat-sys-outline-variant);
-    margin: 0 0 6px;
+    margin: 0 0 4px;
     opacity: 0.6;
     flex-shrink: 0;
 }
@@ -190,7 +190,7 @@ app-workspace-context-category-view {
 .context-skeleton {
     display: grid;
     gap: 8px;
-    padding: 4px 6px 2px;
+    padding: 4px 4px 4px;
     overflow: hidden;
 }
 
@@ -198,10 +198,10 @@ app-workspace-context-category-view {
     display: grid;
     grid-template-columns: 12px minmax(0, 1fr) 28px;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     min-height: 36px;
-    padding: 0 10px;
-    border-radius: 12px;
+    padding: 0 8px;
+    border-radius: var(--app-radius-lg);
     background: color-mix(
         in srgb,
         var(--app-widget-header-bg, var(--mat-sys-surface-container-high)) 88%,
@@ -249,19 +249,19 @@ app-workspace-context-category-view {
 .context-skeleton__dot {
     width: 12px;
     height: 12px;
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
 }
 
 .context-skeleton__label {
     height: 9px;
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
 }
 
 .context-skeleton__count {
     justify-self: end;
     width: 22px;
     height: 9px;
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
 }
 
 @keyframes context-skeleton-shimmer {

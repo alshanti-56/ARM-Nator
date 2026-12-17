@@ -6,7 +6,7 @@
 .embedded-mpv-dock-panel {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     min-width: 0;
     animation: embedded-mpv-dock-panel-in 160ms ease-out;
 }
@@ -49,7 +49,7 @@
     display: grid;
     grid-template-columns: repeat(5, minmax(72px, 1fr));
     align-items: end;
-    gap: 10px;
+    gap: 8px;
     flex: 1 1 auto;
     min-width: 0;
 }
@@ -78,7 +78,7 @@
     color: var(--mat-sys-on-surface);
     background: transparent;
     border: 1px solid var(--embedded-mpv-border);
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
     cursor: pointer;
     font: inherit;
     font-size: var(--app-font-size-xs);
@@ -88,7 +88,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 2px;
+    padding: 4px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
@@ -101,15 +101,15 @@
 .embedded-mpv-dock-panel__chip {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     flex: 0 0 auto;
     max-width: 220px;
     height: 34px;
-    padding: 0 14px;
+    padding: 0 12px;
     color: var(--mat-sys-on-surface);
     background: transparent;
     border: 1px solid var(--embedded-mpv-border);
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
     cursor: pointer;
     font: inherit;
     font-size: var(--app-font-size-md);

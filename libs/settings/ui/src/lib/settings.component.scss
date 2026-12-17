@@ -35,7 +35,7 @@
 }
 
 .settings-page-header {
-    padding: 14px 18px 8px;
+    padding: 12px 16px 8px;
     background: transparent;
     border: 0;
     box-shadow: none;
@@ -104,8 +104,8 @@
 .settings-group__header {
     display: flex;
     align-items: flex-start;
-    gap: 14px;
-    padding: 4px 0 18px;
+    gap: 12px;
+    padding: 4px 0 16px;
     margin: 0 0 8px;
     border-bottom: 1px solid var(--settings-item-border);
 
@@ -127,7 +127,7 @@
         }
 
         p {
-            margin: 6px 0 0;
+            margin: 4px 0 0;
             color: var(--app-body-color);
             font-size: var(--app-font-size-base);
             line-height: 1.45;
@@ -136,7 +136,7 @@
 }
 
 .settings-group__footer {
-    padding: 12px 18px 16px;
+    padding: 12px 16px 16px;
     border-top: 1px solid var(--settings-item-border);
 }
 
@@ -149,9 +149,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     margin: 0;
-    padding: 18px 0;
+    padding: 16px 0;
     border-top: 1px solid var(--settings-item-border);
     background: transparent;
 
@@ -181,7 +181,7 @@
     }
 
     p {
-        margin: 3px 0 0;
+        margin: 4px 0 0;
         color: var(--settings-muted);
         font-size: var(--app-font-size-md);
         line-height: 1.45;
@@ -198,7 +198,7 @@
     min-width: 0;
 
     mat-form-field,
-    .w-full {
+    .full-width {
         width: min(100%, 340px);
     }
 }
@@ -234,7 +234,7 @@
     display: flex;
     flex: 1 1 280px;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
     color: var(--settings-muted);
     font-size: var(--app-font-size-md);
     line-height: 1.45;
@@ -273,7 +273,7 @@
         flex: 0 0 auto;
     }
 
-    gap: 10px;
+    gap: 8px;
 
     .setting-item__control {
         justify-content: stretch;
@@ -303,8 +303,8 @@
 .theme-switcher {
     width: min(100%, 360px);
     display: inline-flex;
-    padding: 3px;
-    gap: 2px;
+    padding: 4px;
+    gap: 4px;
     background: color-mix(
         in srgb,
         var(--mat-sys-surface-container-low) 80%,
@@ -312,7 +312,7 @@
     );
     border: 1px solid
         color-mix(in srgb, var(--mat-sys-outline-variant) 60%, transparent);
-    border-radius: 10px;
+    border-radius: var(--app-radius-md);
 }
 
 .theme-switcher__option {
@@ -320,11 +320,11 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 4px;
     min-height: 30px;
     padding: 4px 12px;
     border: 0;
-    border-radius: 7px;
+    border-radius: var(--app-radius-sm);
     background: transparent;
     color: var(--app-body-color);
     font: inherit;
@@ -374,12 +374,12 @@
     display: flex;
     justify-content: flex-end;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 4px;
 }
 
 .button-spinner {
     display: inline-block;
-    margin-right: 6px;
+    margin-right: 4px;
     vertical-align: middle;
 }
 
@@ -428,9 +428,9 @@
 }
 
 .settings-note {
-    margin: 12px 18px 18px;
-    padding: 10px 12px;
-    border-radius: 14px;
+    margin: 12px 16px 16px;
+    padding: 8px 12px;
+    border-radius: var(--app-radius-lg);
     font-size: var(--app-font-size-md);
     background: color-mix(in srgb, var(--mat-sys-primary) 8%, transparent);
     border: 1px solid
@@ -445,14 +445,14 @@
 
 .danger-zone {
     margin-top: 8px;
-    margin-bottom: 18px;
-    padding: 14px 16px;
+    margin-bottom: 16px;
+    padding: 12px 16px;
     background: var(--settings-item-danger-bg);
     border: 1px solid var(--settings-item-danger-border);
-    border-radius: 16px;
+    border-radius: var(--app-radius-lg);
     flex-direction: column;
     align-items: stretch;
-    gap: 14px;
+    gap: 12px;
 }
 
 .danger-zone__header {
@@ -479,8 +479,8 @@
     align-items: center;
     gap: 8px;
     min-height: 34px;
-    padding: 4px 6px 4px 12px;
-    border-radius: 12px;
+    padding: 4px 4px 4px 12px;
+    border-radius: var(--app-radius-lg);
     background: color-mix(
         in srgb,
         var(--mat-sys-surface-container-high) 78%,
@@ -512,7 +512,7 @@
         min-width: 26px;
         height: 22px;
         padding: 0 8px;
-        border-radius: 999px;
+        border-radius: var(--app-radius-pill);
         background: color-mix(
             in srgb,
             var(--mat-sys-on-surface) 10%,
@@ -522,7 +522,7 @@
         font-size: var(--app-font-size-sm);
         font-weight: 700;
         font-variant-numeric: tabular-nums;
-        margin-left: 2px;
+        margin-left: 4px;
     }
 }
 
@@ -568,7 +568,7 @@
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
-    padding: 12px 18px;
+    padding: 12px 16px;
     border-top: 1px solid var(--settings-action-bar-border);
     border-left: 0;
     border-right: 0;
@@ -582,9 +582,9 @@
 .settings-container.dialog-mode .action-bar {
     position: static;
     margin-top: 12px;
-    margin-bottom: 2px;
+    margin-bottom: 4px;
     box-shadow: none;
-    border-radius: 16px;
+    border-radius: var(--app-radius-lg);
     padding: 12px;
     border-top: 1px solid var(--settings-action-bar-border);
     justify-content: space-between;
@@ -597,8 +597,8 @@
     background: var(--app-selection-color);
     color: var(--app-selection-on-color, #fff);
     font-weight: 500;
-    padding: 0 20px;
-    border-radius: 10px;
+    padding: 0 16px;
+    border-radius: var(--app-radius-md);
     box-shadow: 0 4px 14px
         color-mix(in srgb, var(--app-selection-color) 28%, transparent);
     transition:
@@ -607,7 +607,7 @@
         opacity 0.2s ease;
 
     mat-icon {
-        margin-right: 6px;
+        margin-right: 4px;
     }
 
     &:hover:not([disabled]) {
@@ -645,14 +645,14 @@
     }
 
     .settings-page-header {
-        padding: 12px 14px;
-        border-radius: 16px;
+        padding: 12px 12px;
+        border-radius: var(--app-radius-lg);
     }
 
     .setting-item {
         grid-template-columns: 1fr;
         gap: 12px;
-        margin: 0 14px;
+        margin: 0 12px;
         padding: 12px 0;
     }
 
@@ -678,7 +678,7 @@
         position: static;
         flex-direction: column-reverse;
         align-items: stretch;
-        border-radius: 16px;
+        border-radius: var(--app-radius-lg);
         box-shadow: none;
         width: 100%;
         margin-left: 0;

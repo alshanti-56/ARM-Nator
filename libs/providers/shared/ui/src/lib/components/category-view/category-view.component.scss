@@ -6,7 +6,7 @@
     min-height: 0;
     overflow-y: auto;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
     justify-content: center;
 }
 
@@ -37,7 +37,7 @@ mat-card-content {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: clamp(14px, 3vh, 28px) 12px clamp(20px, 4vh, 34px);
+    padding: clamp(12px, 3vh, 28px) 12px clamp(16px, 4vh, 34px);
     box-sizing: border-box;
 
     app-playlist-error-view {

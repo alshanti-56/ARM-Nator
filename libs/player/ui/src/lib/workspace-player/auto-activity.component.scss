@@ -20,7 +20,7 @@
 .auto-activity > summary {
   box-sizing: border-box;
   min-height: 42px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   cursor: pointer;
   line-height: 1.3;
   user-select: none;
@@ -45,20 +45,20 @@
 }
 
 .auto-activity__status {
-  padding: 2px 7px;
+  padding: 4px 8px;
   border: 1px solid var(--player-toolbar-border, #38404c);
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
 }
 
 .auto-activity__content {
   min-width: 0;
-  padding: 0 10px 10px;
+  padding: 0 8px 8px;
 }
 
 .auto-activity__history {
   max-height: min(12rem, 30vh);
   margin: 0;
-  padding: 0 5px 0 22px;
+  padding: 0 4px 0 24px;
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
@@ -66,22 +66,22 @@
 
 .auto-activity__attempt {
   min-width: 0;
-  margin: 0 0 6px;
-  padding: 8px 10px;
+  margin: 0 0 4px;
+  padding: 8px 8px;
   border: 1px solid var(--player-toolbar-border, #38404c);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   background: var(--player-toolbar-button-bg, #222833);
 }
 
 .auto-activity__attempt h3 {
-  margin: 0 0 5px;
+  margin: 0 0 4px;
   font-size: var(--app-font-size-sm);
   font-weight: 700;
 }
 
 .auto-activity__attempt dl {
   display: grid;
-  gap: 3px;
+  gap: 4px;
   margin: 0;
   font-size: var(--app-font-size-xs);
   line-height: 1.35;
@@ -108,8 +108,8 @@
 .auto-activity__reason,
 .auto-activity__stop-reason {
   display: grid;
-  gap: 3px;
-  margin: 7px 0 0;
+  gap: 4px;
+  margin: 8px 0 0;
   font-size: var(--app-font-size-xs);
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -121,13 +121,13 @@
 }
 
 .auto-activity__stop-reason {
-  padding: 7px 9px;
+  padding: 8px 8px;
   border-inline-start: 3px solid var(--app-selection-color, #84b9ff);
   background: var(--player-toolbar-button-bg, #222833);
 }
 
 .auto-activity__empty {
-  margin: 2px 0;
+  margin: 4px 0;
   color: var(--player-toolbar-muted, #b4bdca);
   font-size: var(--app-font-size-xs);
 }
@@ -139,20 +139,20 @@
 @container workspace-player (max-width: 480px) {
   .auto-activity > summary {
     min-height: 40px;
-    padding-inline: 9px;
+    padding-inline: 8px;
   }
 
   .auto-activity__content {
-    padding-inline: 7px;
+    padding-inline: 8px;
   }
 
   .auto-activity__history {
-    padding-inline-start: 18px;
+    padding-inline-start: 16px;
   }
 
   .auto-activity__field {
     grid-template-columns: 5.5rem minmax(0, 1fr);
-    gap: 6px;
+    gap: 4px;
   }
 }
 

@@ -9,10 +9,10 @@
 }
 
 .search-panel {
-    margin-top: 10px;
+    margin-top: 8px;
     display: flex;
     justify-content: center;
-    margin-bottom: -10px;
+    margin-bottom: -8px;
     flex-shrink: 0;
 }
 
@@ -22,7 +22,7 @@
 }
 
 :host ::ng-deep .search-bar div {
-    border-radius: 20px;
+    border-radius: var(--app-radius-lg);
 }
 
 :host ::ng-deep .search-bar div[matformfieldlineripple],
@@ -37,7 +37,7 @@
     padding: 8px 8px 12px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
 }
 
 .channel-context-menu-anchor {

@@ -41,11 +41,11 @@
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, var(--hero-poster-width)) minmax(0, 1fr);
-    gap: clamp(14px, 1.7vw, 20px);
+    gap: clamp(12px, 1.7vw, 16px);
     padding: clamp(12px, 1.4vw, 16px);
     text-decoration: none;
     color: inherit;
-    border-radius: 18px;
+    border-radius: var(--app-radius-lg);
     overflow: hidden;
     isolation: isolate;
     background: var(--app-widget-header-bg, #232840);
@@ -200,7 +200,7 @@
     z-index: 2;
     width: var(--hero-poster-width);
     aspect-ratio: 2 / 3;
-    border-radius: 12px;
+    border-radius: var(--app-radius-lg);
     overflow: hidden;
     background: var(--app-widget-bg, #1e2330);
     border: 1px solid var(--app-widget-header-border, rgba(255, 255, 255, 0.1));
@@ -265,12 +265,12 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 6px;
+    gap: 4px;
     min-width: 0;
 }
 
 .hero__title {
-    margin: 6px 0 4px;
+    margin: 4px 0 4px;
     font-size: 1.75rem;
     font-weight: 600;
     line-height: 1.15;
@@ -311,15 +311,15 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    margin-top: 2px;
+    gap: 4px;
+    margin-top: 4px;
 }
 
 .hero__badge {
     display: inline-flex;
     align-items: center;
-    padding: 3px 10px;
-    border-radius: 999px;
+    padding: 4px 8px;
+    border-radius: var(--app-radius-pill);
     font-size: var(--app-font-size-xs);
     font-weight: 600;
     letter-spacing: 0.02em;
@@ -360,7 +360,7 @@
     margin-top: 12px;
     height: 4px;
     width: min(320px, 70%);
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
     background: color-mix(
         in srgb,
         var(--app-on-surface, #e6e1e5) 14%,
@@ -377,12 +377,12 @@
     display: block;
     height: 100%;
     background: var(--app-selection-color, #78adff);
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
     transition: width 0.4s ease;
 }
 
 .hero__progress-meta {
-    margin-top: 6px;
+    margin-top: 4px;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -402,13 +402,13 @@
 }
 
 .hero__cta {
-    margin-top: 14px;
+    margin-top: 12px;
     align-self: flex-start;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 10px 20px 10px 14px;
-    border-radius: 999px;
+    gap: 4px;
+    padding: 8px 16px 8px 12px;
+    border-radius: var(--app-radius-pill);
     background: var(--app-selection-color, #78adff);
     color: var(--app-selection-on-color, #071225);
     font-size: var(--app-font-size-base);
@@ -460,8 +460,8 @@
     display: grid;
     grid-template-columns: minmax(0, 160px) minmax(0, 1fr);
     gap: 24px;
-    padding: 20px;
-    border-radius: 18px;
+    padding: 16px;
+    border-radius: var(--app-radius-lg);
     background: var(--app-widget-header-bg, #232840);
     border: 1px solid var(--app-widget-header-border, rgba(255, 255, 255, 0.08));
 }
@@ -470,7 +470,7 @@
     @extend %skeleton-shimmer;
     width: 160px;
     aspect-ratio: 2 / 3;
-    border-radius: 12px;
+    border-radius: var(--app-radius-lg);
     align-self: center;
 }
 
@@ -478,7 +478,7 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 10px;
+    gap: 8px;
     min-width: 0;
 }
 
@@ -486,7 +486,7 @@
     @extend %skeleton-shimmer;
     width: 60%;
     height: 28px;
-    border-radius: 6px;
+    border-radius: var(--app-radius-sm);
 }
 
 .rails-page__skeleton-hero-title--short {
@@ -497,16 +497,16 @@
     @extend %skeleton-shimmer;
     width: 45%;
     height: 14px;
-    border-radius: 4px;
-    margin-top: 2px;
+    border-radius: var(--app-radius-sm);
+    margin-top: 4px;
 }
 
 .rails-page__skeleton-hero-cta {
     @extend %skeleton-shimmer;
     width: 160px;
     height: 36px;
-    border-radius: 999px;
-    margin-top: 14px;
+    border-radius: var(--app-radius-pill);
+    margin-top: 12px;
 }
 
 // ── Rail ghost ──────────────────────────────────────────────────────────────
@@ -521,12 +521,12 @@
     @extend %skeleton-shimmer;
     width: 180px;
     height: 22px;
-    border-radius: 6px;
+    border-radius: var(--app-radius-sm);
 }
 
 .rails-page__skeleton-track {
     display: flex;
-    gap: var(--cover-gap, 14px);
+    gap: var(--cover-gap, 12px);
     padding: 4px 0 16px;
     overflow: hidden;
 }
@@ -538,7 +538,7 @@
     flex: 0 0 var(--cover-rail-width, 172px);
     width: var(--cover-rail-width, 172px);
     aspect-ratio: 2 / 3;
-    border-radius: 12px;
+    border-radius: var(--app-radius-lg);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -556,19 +556,19 @@
 // ── Responsive ──────────────────────────────────────────────────────────────
 @media (max-width: 720px) {
     :host {
-        padding: clamp(14px, 2.4vw, 16px) clamp(14px, 2.4vw, 16px)
+        padding: clamp(12px, 2.4vw, 16px) clamp(12px, 2.4vw, 16px)
             clamp(28px, 4.8vw, 32px);
     }
 
     .rails-page {
-        gap: clamp(20px, 3.2vw, 24px);
+        gap: clamp(16px, 3.2vw, 24px);
     }
 
     .hero {
         --hero-poster-width: clamp(112px, 16vw, 128px);
         grid-template-columns: var(--hero-poster-width) minmax(0, 1fr);
-        gap: clamp(12px, 1.8vw, 14px);
-        padding: clamp(12px, 1.8vw, 14px);
+        gap: clamp(12px, 1.8vw, 12px);
+        padding: clamp(12px, 1.8vw, 12px);
     }
 
     // Skeleton hero mirrors real hero at this breakpoint.
@@ -576,8 +576,8 @@
         grid-template-columns:
             var(--hero-poster-width, clamp(112px, 16vw, 128px))
             minmax(0, 1fr);
-        gap: clamp(12px, 1.8vw, 14px);
-        padding: clamp(12px, 1.8vw, 14px);
+        gap: clamp(12px, 1.8vw, 12px);
+        padding: clamp(12px, 1.8vw, 12px);
     }
 
     .rails-page__skeleton-hero-poster {

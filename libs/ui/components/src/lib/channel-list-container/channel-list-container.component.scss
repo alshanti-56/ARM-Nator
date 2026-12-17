@@ -13,7 +13,7 @@
 
 ::ng-deep {
     .mat-mdc-tab.mdc-tab {
-        padding: 0 5px;
+        padding: 0 4px;
     }
 }
 
@@ -31,14 +31,14 @@
 .empty-source-state__icon-wrapper {
     width: 64px;
     height: 64px;
-    border-radius: 20px;
+    border-radius: var(--app-radius-lg);
     background:
         linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0)),
         rgba(127, 127, 127, 0.1);
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
     box-shadow:
         0 8px 24px -8px rgba(0, 0, 0, 0.1),
         inset 0 1px 1px rgba(255, 255, 255, 0.05);
@@ -93,7 +93,7 @@
 .context-divider {
     height: 1px;
     background: var(--mat-sys-outline-variant);
-    margin: 0 0 6px;
+    margin: 0 0 4px;
     opacity: 0.6;
     flex-shrink: 0;
 }

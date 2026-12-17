@@ -11,7 +11,7 @@
     position: relative;
     width: 100%;
     aspect-ratio: 2 / 3;
-    border-radius: 10px;
+    border-radius: var(--app-radius-md);
     overflow: hidden;
     background: color-mix(
         in srgb,
@@ -32,7 +32,7 @@
     right: 8px;
     width: 34px;
     height: 14px;
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
     background: color-mix(
         in srgb,
         var(--app-widget-header-bg, var(--mat-sys-surface-container-high)) 56%,
@@ -41,15 +41,15 @@
 }
 
 .grid-skeleton-title {
-    margin-top: 10px;
-    padding: 0 3px;
+    margin-top: 8px;
+    padding: 0 4px;
     display: grid;
-    gap: 6px;
+    gap: 4px;
 }
 
 .grid-skeleton-line {
     height: 9px;
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
     background: color-mix(
         in srgb,
         var(--app-widget-header-bg, var(--mat-sys-surface-container-high)) 52%,
@@ -71,7 +71,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 10px 16px;
+    padding: 8px 16px;
     border-bottom: 1px solid
         color-mix(
             in srgb,
@@ -83,7 +83,7 @@
 .list-skeleton-handle {
     width: 20px;
     height: 20px;
-    border-radius: 4px;
+    border-radius: var(--app-radius-sm);
     flex-shrink: 0;
     background: color-mix(
         in srgb,
@@ -95,7 +95,7 @@
 .list-skeleton-avatar {
     width: 40px;
     height: 40px;
-    border-radius: 6px;
+    border-radius: var(--app-radius-sm);
     flex-shrink: 0;
     background: color-mix(
         in srgb,
@@ -108,13 +108,13 @@
     flex: 1;
     min-width: 0;
     display: grid;
-    gap: 6px;
+    gap: 4px;
 }
 
 .list-skeleton-star {
     width: 20px;
     height: 20px;
-    border-radius: 4px;
+    border-radius: var(--app-radius-sm);
     flex-shrink: 0;
     background: color-mix(
         in srgb,

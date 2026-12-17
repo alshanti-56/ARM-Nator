@@ -223,3 +223,15 @@ their original locations.
 - Used by the Xtream and Stalker handlers (desktop and web mode), the stream inspector, the Xtream stream check, and
   TMDB (which before had no timeout at all). Xtream sign-in now gives up after 15 s instead of 30 s.
 - Grill item 12 (two state styles, three request tools): owner chose to keep them; only this timeout fix was done.
+
+## One ruler for sizes (18 December 2026)
+
+- Tokens in `apps/desktop-ui/src/m3-theme.scss` `:root`: `--app-control-height` 36px (compact 28px),
+  `--app-radius-sm/md/lg/pill` 6/10/14/999px, `--app-space-1..6` 4/8/12/16/24px. All Material buttons and
+  button toggles use the control height.
+- Every `.scss` border-radius was mapped to the three sizes (4–7→sm, 8–11→md, 12–20→lg, ≥100→pill) and every gap,
+  padding and margin under 24px snapped to 4/8/12/16 (ties go smaller). Side menu (`workspace-shell-rail*`,
+  `nav-list.scss`) and the top bar header were left untouched: snapping made the rail overflow.
+- Tailwind removed (it was used in 5 places): `.full-width` utility in `styles.scss`, rail list styles in
+  `portal-rail-links.component.scss`.
+- New styles: use the tokens, not raw px values.

@@ -25,7 +25,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: clamp(6px, 0.8cqi, 10px) clamp(8px, 1.2cqi, 14px);
+    gap: clamp(4px, 0.8cqi, 8px) clamp(8px, 1.2cqi, 12px);
 }
 
 // ─── Category meta (title + subtitle) ────────────────────────────────────────
@@ -35,7 +35,7 @@
     min-width: min(100%, 180px);
     flex-direction: column;
     align-items: flex-start;
-    gap: 2px;
+    gap: 4px;
 }
 
 .category-title {
@@ -55,7 +55,7 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 6px;
+    gap: 4px;
     flex: 1 1 clamp(160px, 24cqi, 340px);
     min-width: 0;
     max-width: min(430px, 38cqi);
@@ -68,12 +68,12 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 4px;
     flex-shrink: 0;
     box-sizing: border-box;
-    height: 34px;
-    min-height: 34px;
-    border-radius: 999px;
+    height: var(--app-control-height);
+    min-height: var(--app-control-height);
+    border-radius: var(--app-radius-pill);
     color: var(--app-body-color);
     --mdc-text-button-label-text-color: currentColor;
     --mat-text-button-state-layer-color: currentColor;
@@ -87,7 +87,7 @@
 
 .refinement-chip {
     max-width: 220px;
-    padding: 0 10px;
+    padding: 0 8px;
     background: var(--mat-sys-surface-container);
     border: 1px solid color-mix(in srgb, var(--app-heading-color) 7%, transparent);
     font-size: var(--app-font-size-sm);
@@ -131,7 +131,7 @@
     padding: 0 12px;
     font-size: var(--app-font-size-sm);
     font-weight: 600;
-    --mat-button-text-container-height: 34px;
+    --mat-button-text-container-height: var(--app-control-height);
     background: transparent;
     border: 1px solid color-mix(in srgb, var(--app-heading-color) 10%, transparent);
     app-region: no-drag;
@@ -143,8 +143,8 @@
     justify-content: center;
     min-width: 18px;
     height: 18px;
-    padding: 0 5px;
-    border-radius: 999px;
+    padding: 0 4px;
+    border-radius: var(--app-radius-pill);
     font-size: var(--app-font-size-xs);
     font-weight: 700;
     line-height: 1;
@@ -163,7 +163,7 @@
 }
 
 .refine-menu-section {
-    padding: 5px 8px;
+    padding: 4px 8px;
     overflow: hidden;
 }
 
@@ -172,8 +172,8 @@
 }
 
 .refine-menu-filter-group-label {
-    margin: 8px 16px 2px;
-    padding-top: 10px;
+    margin: 8px 16px 4px;
+    padding-top: 8px;
     border-top: 1px solid var(--app-separator);
     color: var(--app-muted-color);
     font-size: var(--app-font-size-2xs);
@@ -191,9 +191,9 @@
     grid-template-columns: 20px max-content minmax(0, 1fr) 24px;
     align-items: center;
     gap: 8px;
-    padding: 8px 10px;
+    padding: 8px 8px;
     border: 1px solid transparent;
-    border-radius: 10px;
+    border-radius: var(--app-radius-md);
     color: var(--app-heading-color);
     background: color-mix(in srgb, var(--app-heading-color) 5%, transparent);
     cursor: pointer;
@@ -223,9 +223,9 @@
     width: max-content;
     max-width: 132px;
     box-sizing: border-box;
-    padding: 3px 8px;
+    padding: 4px 8px;
     border: 1px solid var(--app-selection-border);
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
     color: var(--app-selection-color);
     background: var(--app-selection-surface);
     font-size: var(--app-font-size-xs);
@@ -256,7 +256,7 @@
 .refine-menu-section-toggle .refine-menu-section-chevron {
     width: 24px;
     height: 24px;
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
     color: var(--app-muted-color);
     background: color-mix(in srgb, var(--app-heading-color) 8%, transparent);
     font-size: 20px;
@@ -293,7 +293,7 @@
 
 .refine-menu-divider {
     height: 1px;
-    margin: 6px 12px;
+    margin: 4px 12px;
     background: var(--app-separator);
 }
 
@@ -313,7 +313,7 @@
 .refine-year-input-row {
     display: grid;
     grid-template-columns: 1fr auto;
-    gap: 6px 8px;
+    gap: 4px 8px;
     align-items: center;
     padding: 8px 16px 12px;
 }
@@ -327,9 +327,9 @@
 .refine-year-input-row input {
     width: 112px;
     box-sizing: border-box;
-    padding: 7px 9px;
+    padding: 8px 8px;
     border: 1px solid var(--app-separator);
-    border-radius: 6px;
+    border-radius: var(--app-radius-sm);
     color: var(--app-heading-color);
     background: var(--mat-sys-surface-container-low);
     font: inherit;
@@ -337,7 +337,7 @@
 
 @container category-content (max-width: 560px) {
     .category-content-header {
-        gap: 6px 8px;
+        gap: 4px 8px;
         padding-inline: 12px;
     }
 
@@ -364,7 +364,7 @@
 
 @container category-content (max-width: 420px) {
     .refine-action {
-        padding-inline: 9px;
+        padding-inline: 8px;
 
         > span:not(.refine-count) {
             display: none;
@@ -383,8 +383,8 @@ app-grid-list {
     min-width: 0;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: clamp(12px, 1.6cqi, 16px) clamp(12px, 2.4cqi, 20px)
-        clamp(16px, 2.4cqi, 20px);
+    padding: clamp(12px, 1.6cqi, 16px) clamp(12px, 2.4cqi, 16px)
+        clamp(16px, 2.4cqi, 16px);
     display: block;
     --cover-grid-min-width: clamp(
         calc(var(--catalog-cover-grid-min-width) * 0.78),
@@ -409,6 +409,6 @@ app-grid-list {
     }
 
     app-grid-list {
-        padding-inline: clamp(10px, 2.5vw, 16px);
+        padding-inline: clamp(8px, 2.5vw, 16px);
     }
 }

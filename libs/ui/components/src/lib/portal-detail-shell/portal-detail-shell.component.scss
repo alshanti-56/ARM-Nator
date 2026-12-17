@@ -99,10 +99,10 @@
     display: inline-flex;
     min-height: 36px;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     padding: 4px 8px;
     border: 1px solid transparent;
-    border-radius: 8px;
+    border-radius: var(--app-radius-md);
     background: transparent;
     color: var(--text-secondary);
     cursor: pointer;
@@ -159,15 +159,15 @@
     }
 
     .shell__episodes {
-        padding: 0 20px;
+        padding: 0 16px;
     }
 
     .shell__detail-back {
-        padding: 12px 20px 0;
+        padding: 12px 16px 0;
     }
 
     .shell__extras {
-        padding: 0 20px 32px;
+        padding: 0 16px 32px;
     }
 }
 

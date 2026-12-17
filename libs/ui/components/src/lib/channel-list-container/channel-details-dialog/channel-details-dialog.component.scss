@@ -6,9 +6,9 @@
 // ─── Hero header ────────────────────────────────────────────────────────────
 .channel-dialog__hero {
     margin: 0;
-    padding: 20px 20px 18px;
+    padding: 16px 16px 16px;
     display: grid;
-    gap: 18px;
+    gap: 16px;
     background:
         var(--app-accent-gradient),
         var(--app-widget-header-bg, var(--mat-sys-surface-container-high));
@@ -17,7 +17,7 @@
 
 .channel-dialog__hero-copy {
     display: grid;
-    gap: 10px;
+    gap: 8px;
 }
 
 .channel-dialog__eyebrow {
@@ -35,7 +35,7 @@
 .channel-dialog__eyebrow-mark {
     width: 8px;
     height: 8px;
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
     background: var(--mat-sys-primary);
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--mat-sys-primary) 14%, transparent);
 }
@@ -44,20 +44,20 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 14px;
+    gap: 12px;
 }
 
 .channel-dialog__headline-text {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     min-width: 0;
 }
 
 .channel-dialog__logo {
     width: 48px;
     height: 48px;
-    border-radius: 12px;
+    border-radius: var(--app-radius-lg);
     object-fit: contain;
     background: var(--mat-sys-surface-container);
     border: 1px solid var(--app-separator);
@@ -84,7 +84,7 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 6px;
+    gap: 4px;
     flex-shrink: 0;
 }
 
@@ -93,8 +93,8 @@
     align-items: center;
     justify-content: center;
     min-height: 26px;
-    padding: 0 10px;
-    border-radius: 999px;
+    padding: 0 8px;
+    border-radius: var(--app-radius-pill);
     border: 1px solid var(--app-separator);
     background: var(--mat-sys-surface-container);
     color: var(--app-body-color);
@@ -126,14 +126,14 @@
 .channel-dialog__hero-stats {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
+    gap: 8px;
 }
 
 .channel-stat {
     display: grid;
     gap: 4px;
-    padding: 12px 14px;
-    border-radius: 12px;
+    padding: 12px 12px;
+    border-radius: var(--app-radius-lg);
     border: 1px solid var(--app-widget-border, transparent);
     background: var(--app-widget-bg, var(--mat-sys-surface-container));
     box-shadow: var(--app-widget-shadow, none);
@@ -147,7 +147,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 10px;
+    border-radius: var(--app-radius-md);
     background: color-mix(in srgb, var(--mat-sys-primary) 12%, transparent);
     color: var(--mat-sys-primary);
 
@@ -191,14 +191,14 @@
 // ─── Content area ───────────────────────────────────────────────────────────
 .channel-dialog__content {
     margin: 0;
-    padding: 20px;
+    padding: 16px;
     background: var(--app-widget-bg, var(--mat-sys-surface));
 }
 
 .channel-dialog__grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    gap: 12px;
 }
 
 // ─── URL block ──────────────────────────────────────────────────────────────
@@ -206,8 +206,8 @@
     display: flex;
     align-items: flex-start;
     gap: 8px;
-    padding: 10px 10px 10px 14px;
-    border-radius: 10px;
+    padding: 8px 8px 8px 12px;
+    border-radius: var(--app-radius-md);
     border: 1px solid var(--app-separator);
     background: var(--mat-sys-surface-container);
 
@@ -235,9 +235,9 @@
 // ─── Detail panels ──────────────────────────────────────────────────────────
 .channel-panel {
     display: grid;
-    gap: 14px;
+    gap: 12px;
     padding: 16px;
-    border-radius: 16px;
+    border-radius: var(--app-radius-lg);
     border: 1px solid var(--app-widget-border, transparent);
     background: var(--app-widget-bg, var(--mat-sys-surface-container-low));
     box-shadow: var(--app-widget-shadow, none);
@@ -320,7 +320,7 @@
 // ─── Chip sections (sub-group headers) ──────────────────────────────────────
 .channel-chip-section {
     display: grid;
-    gap: 10px;
+    gap: 8px;
     padding-top: 4px;
 }
 
@@ -337,17 +337,17 @@
 
 // ─── Footer actions ─────────────────────────────────────────────────────────
 .channel-dialog__actions {
-    padding: 0 20px 20px;
+    padding: 0 16px 16px;
     display: flex;
     justify-content: flex-end;
-    gap: 10px;
+    gap: 8px;
     border-top: 1px solid var(--app-widget-header-border, rgba(255, 255, 255, 0.05));
     background: var(--app-widget-bg, var(--mat-sys-surface));
 }
 
 .channel-dialog__close {
     min-width: 100px;
-    border-radius: 999px;
+    border-radius: var(--app-radius-pill);
 }
 
 // ─── Responsive breakpoints ─────────────────────────────────────────────────
