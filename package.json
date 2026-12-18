@@ -62,6 +62,7 @@
     "@ngrx/signals": "22.0.1",
     "@ngrx/store": "22.0.1",
     "@ngrx/store-devtools": "22.0.1",
+    "@phosphor-icons/web": "^2.1.2",
     "artplayer": "5.4.0",
     "artplayer-plugin-hls-control": "1.1.0",
     "axios": "1.22.0",

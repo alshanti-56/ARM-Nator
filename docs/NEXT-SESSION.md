@@ -241,3 +241,14 @@ their original locations.
 - All app text uses Apple's system font (`$app-font-stack` in `m3-theme.scss`, body in `styles.scss`):
   `-apple-system, BlinkMacSystemFont, system-ui`. DM Sans, Roboto and Crimson Pro are removed (files and packages).
   JetBrains Mono stays for technical text. Subtitles were never affected (players use the system or their own fonts).
+
+## Icons: Phosphor (18 December 2026)
+
+- `apps/desktop-ui/src/app/phosphor-icons.ts` maps Material icon names to Phosphor and swaps them centrally with a
+  MutationObserver (started in `main.ts`), so templates still write `<mat-icon>play_arrow</mat-icon>`, including
+  names bound at runtime. The Angular text node is moved into a hidden `.ph-source` span (Angular removes nodes with
+  `node.remove()`, so this is safe). Unknown names keep the Material glyph (Material font stays as fallback).
+- `name:fill` in the map picks Phosphor's filled style. Side menu: selected item filled, others outline
+  (rules at the end of `styles.scss`). Movies uses `film-slate` instead of the custom slate-reel glyph; Home is `house`.
+- New icon? Add its Material name to the map, or it falls back to Material.
+- Owner preference: distinctive design, not Apple as the standard.

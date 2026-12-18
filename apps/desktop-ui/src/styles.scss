@@ -22,6 +22,9 @@
 
 // ─── Third-party ─────────────────────────────────────────────────────────────
 @import 'material-design-icons-iconfont/dist/material-design-icons.css';
+// Phosphor draws the icons (see app/phosphor-icons.ts); Material stays as fallback.
+@import '@phosphor-icons/web/regular/style.css';
+@import '@phosphor-icons/web/fill/style.css';
 
 @font-face {
     font-family: 'ARM-Nator Custom Icons';
@@ -283,4 +286,27 @@ body.native-composition-active .embedded-mpv-player:fullscreen {
 /* Form fields that should span their container. */
 .full-width {
     width: 100%;
+}
+
+/* Phosphor icons inside <mat-icon>: hide the Material name, keep the box. */
+mat-icon.ph-mapped > .ph-source {
+    display: none;
+}
+
+mat-icon.ph-mapped {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* The selected side-menu item shows its icon filled. */
+.nav-item.active mat-icon.ph-mapped,
+.nav-item.is-active mat-icon.ph-mapped,
+.nav-item[aria-current='page'] mat-icon.ph-mapped {
+    font-family: 'Phosphor-Fill' !important;
+}
+
+/* Unselected side-menu items always show outlines (e.g. the Favorites heart). */
+.nav-item:not(.active):not(.is-active):not([aria-current='page']) mat-icon.ph-mapped:not(.arm-play-badge) {
+    font-family: 'Phosphor' !important;
 }

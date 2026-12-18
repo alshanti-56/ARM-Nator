@@ -37,8 +37,9 @@ export class WorkspaceShellRailLinksComponent {
         return link.icon;
     }
 
-    isCustomIcon(link: PortalRailLink): boolean {
-        return link.icon === 'arm_open_slate_reel';
+    isCustomIcon(_link: PortalRailLink): boolean {
+        // Movies now uses the Phosphor film-slate icon like every other item.
+        return false;
     }
 
     isCompoundIcon(link: PortalRailLink): boolean {

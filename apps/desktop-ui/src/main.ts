@@ -2,11 +2,13 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { loadAppPreferences } from '@arm-nator/shared/interfaces';
 import { registerAppDateLocales } from './app/app-date-locales';
 import { AppComponent } from './app/app.component';
+import { startPhosphorIcons } from './app/phosphor-icons';
 import { appConfig } from './app/app.config';
 
 registerAppDateLocales();
 
 // Saved preferences must be in memory before any screen reads them.
+startPhosphorIcons();
 loadAppPreferences()
     .then(() => bootstrapApplication(AppComponent, appConfig))
     .then(() => {
