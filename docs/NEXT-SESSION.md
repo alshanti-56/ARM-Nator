@@ -252,3 +252,8 @@ their original locations.
   (rules at the end of `styles.scss`). Movies uses `film-slate` instead of the custom slate-reel glyph; Home is `house`.
 - New icon? Add its Material name to the map, or it falls back to Material.
 - Owner preference: distinctive design, not Apple as the standard.
+
+## Decision: app ID (18 December 2026)
+
+- Keep `com.fourgray.arm-nator` for now. Change it to the owner's own ID together with signing/notarising (item 27),
+  so the one-time Dock/permissions redo happens once. Data in `~/.arm-nator` does not depend on the ID.
