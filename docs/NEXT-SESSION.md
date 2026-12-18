@@ -257,3 +257,12 @@ their original locations.
 
 - Keep `com.fourgray.arm-nator` for now. Change it to the owner's own ID together with signing/notarising (item 27),
   so the one-time Dock/permissions redo happens once. Data in `~/.arm-nator` does not depend on the ID.
+
+## Owner decisions on the "bad choices" review (finished 18 December 2026)
+
+Done: search (7), background checks (8, plus smarter Auto ranking), one storage (11), timeouts (12), size standard
+and Tailwind removal (13), unused packages (15), real bold then SF Pro (16-17), Phosphor icons (19), unused phone/web
+icons (22). Keep as is / skipped, don't re-propose without a reason: 1-5, player engines (6, skipped for now),
+Electron vs Den (9-10: keep Electron), big files (14), translations (18), old-name leftovers and YouTube referer (21),
+version bumps (23), CI (24), tool updates (25), KSPlayer build cache (26), signing (27). App ID (20) changes only
+together with signing.
