@@ -6,7 +6,8 @@
 @include mat.app-background();
 
 // ─── Typography ─────────────────────────────────────────────────────────────
-$app-font-stack: "'DM Sans', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
+// Apple's system font (SF Pro): sharpest on Mac screens and matches native apps.
+$app-font-stack: "-apple-system, BlinkMacSystemFont, system-ui, 'Helvetica Neue', sans-serif";
 
 $my-typography: mat.m2-define-typography-config(
     $font-family: $app-font-stack,

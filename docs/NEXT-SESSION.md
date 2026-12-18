@@ -235,3 +235,9 @@ their original locations.
 - Tailwind removed (it was used in 5 places): `.full-width` utility in `styles.scss`, rail list styles in
   `portal-rail-links.component.scss`.
 - New styles: use the tokens, not raw px values.
+
+## Font: SF Pro (18 December 2026)
+
+- All app text uses Apple's system font (`$app-font-stack` in `m3-theme.scss`, body in `styles.scss`):
+  `-apple-system, BlinkMacSystemFont, system-ui`. DM Sans, Roboto and Crimson Pro are removed (files and packages).
+  JetBrains Mono stays for technical text. Subtitles were never affected (players use the system or their own fonts).

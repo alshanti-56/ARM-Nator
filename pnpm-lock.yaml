@@ -340,16 +340,7 @@ importers:
       '@eslint/js':
         specifier: 10.0.1
         version: 10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))
-      '@fontsource/crimson-pro':
-        specifier: 5.3.1
-        version: 5.3.1
-      '@fontsource/dm-sans':
-        specifier: 5.3.1
-        version: 5.3.1
       '@fontsource/jetbrains-mono':
-        specifier: 5.3.1
-        version: 5.3.1
-      '@fontsource/roboto':
         specifier: 5.3.1
         version: 5.3.1
       '@ngrx/eslint-plugin':
@@ -1888,17 +1879,8 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fontsource/crimson-pro@5.3.1':
-    resolution: {integrity: sha512-8BWpPLZ05un+zPJFj1x85TBY/3jfdZMOtjNCqItpIjOhQ11i4dT+pzvNm7G7eVA3TqtAxEbsQKxiIWPiqmgvmg==}
-
-  '@fontsource/dm-sans@5.3.1':
-    resolution: {integrity: sha512-qe5M3z4+aqz7XsfqUCCNnLDnjb1K/NbejQMdgtEECgT2skQLzFpStZrJFPkNRUoNhZaejt6xba57uA+FRyEzJg==}
-
   '@fontsource/jetbrains-mono@5.3.1':
     resolution: {integrity: sha512-3OfoLKmS/+uhTMWUhJRlrzkw/1L0fFQ76nMa6KEa4XooF2vI1h8kFIf2G7LOt9GMiYnXWHBfFKwDjrpjqy/5bQ==}
-
-  '@fontsource/roboto@5.3.1':
-    resolution: {integrity: sha512-tkzW42hwQnrcWdr3yjZldgTslD3z9l8z93BE478r/hAWTDKoq4fZR6tgAaGVheYH8j+M/ffa8R8iaDPsau2fyw==}
 
   '@harperfast/extended-iterable@1.0.5':
     resolution: {integrity: sha512-4ScXlphaKEa49RpHmqwATq9QI9aUTdWVYDlJkzxhsD7ShJP+pHCYLznMO9n/wREY8jPjRZ59wLJY6HM5yB5Gkw==}
@@ -8999,13 +8981,7 @@ snapshots:
     optionalDependencies:
       '@noble/hashes': 1.8.0
 
-  '@fontsource/crimson-pro@5.3.1': {}
-
-  '@fontsource/dm-sans@5.3.1': {}
-
   '@fontsource/jetbrains-mono@5.3.1': {}
-
-  '@fontsource/roboto@5.3.1': {}
 
   '@harperfast/extended-iterable@1.0.5':
     optional: true

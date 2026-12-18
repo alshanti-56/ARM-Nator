@@ -18,7 +18,7 @@
     }
 
     .title {
-        font-family: Roboto, 'Helvetica Neue', sans-serif;
+        font-family: inherit;
         font-weight: 500;
         margin: 0 0 12px 0;
         background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 50%, #2563eb 100%);
@@ -32,7 +32,7 @@
     }
 
     .description {
-        font-family: Roboto, 'Helvetica Neue', sans-serif;
+        font-family: inherit;
         font-size: var(--app-font-size-lg);
         line-height: 1.6;
         margin: 0 0 32px 0;

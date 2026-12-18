@@ -118,7 +118,7 @@
     }
 
     .welcome-dashboard__title {
-        font-family: Roboto, 'Helvetica Neue', sans-serif;
+        font-family: inherit;
         font-weight: 600;
         font-size: clamp(1.4rem, 3.4vh, 2.1rem);
         margin: 0;
@@ -130,7 +130,7 @@
     }
 
     .welcome-dashboard__tagline {
-        font-family: Roboto, 'Helvetica Neue', sans-serif;
+        font-family: inherit;
         font-size: clamp(0.95rem, 1.9vh, 1.05rem);
         font-weight: 500;
         opacity: 0.85;
@@ -139,7 +139,7 @@
     }
 
     .welcome-dashboard__description {
-        font-family: Roboto, 'Helvetica Neue', sans-serif;
+        font-family: inherit;
         font-size: clamp(0.8125rem, 1.7vh, 0.9375rem);
         opacity: 0.65;
         margin: 0;
@@ -260,7 +260,7 @@
     }
 
     .feature-card__title {
-        font-family: Roboto, 'Helvetica Neue', sans-serif;
+        font-family: inherit;
         font-size: var(--app-font-size-base);
         font-weight: 600;
         margin: 0;
@@ -269,7 +269,7 @@
     }
 
     .feature-card__desc {
-        font-family: Roboto, 'Helvetica Neue', sans-serif;
+        font-family: inherit;
         font-size: var(--app-font-size-sm);
         opacity: 0.7;
         margin: 0;
